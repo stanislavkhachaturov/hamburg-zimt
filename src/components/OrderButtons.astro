@@ -1,0 +1,23 @@
+---
+import { contacts, whatsappHref } from "../config/site";
+
+interface Props {
+  class?: string;
+  showNumber?: boolean;
+}
+const { class: cls = "", showNumber = true } = Astro.props;
+---
+
+<div class={`flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center ${cls}`}>
+  <a class="btn btn-primary" href={contacts.phone.href} data-goal="call">Позвонить</a>
+  <a class="btn btn-secondary" href={whatsappHref} target="_blank" rel="noopener" data-goal="whatsapp">
+    Написать в WhatsApp
+  </a>
+  {
+    showNumber && (
+      <a class="text-[0.9375rem] font-medium underline decoration-1 underline-offset-4 sm:ml-3" href={contacts.phone.href}>
+        {contacts.phone.display}
+      </a>
+    )
+  }
+</div>

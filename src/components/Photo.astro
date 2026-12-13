@@ -1,0 +1,73 @@
+---
+// Кадр сайта. Если в public/images/ лежит файл с именем `file`, показывается фото.
+// Пока файла нет — заглушка в стиле вёрстки с подсказкой, что снять.
+import fs from "node:fs";
+import path from "node:path";
+
+interface Props {
+  file: string;
+  ratio: "4:5" | "5:4" | "3:2";
+  title: string;
+  shot: string;
+  caption?: string;
+  alt: string;
+  tone?: "cream" | "burgundy";
+  class?: string;
+  eager?: boolean;
+}
+
+const { file, ratio, title, shot, caption, alt, tone = "cream", class: cls = "", eager = false } = Astro.props;
+const exists = fs.existsSync(path.join(process.cwd(), "public", "images", file));
+const [w, h] = ratio.split(":").map(Number);
+---
+
+<figure class={cls}>
+  <div class="photo-frame relative overflow-hidden" data-tone={tone} style={`aspect-ratio: ${w} / ${h}`}>
+    {
+      exists ? (
+        <img
+          src={`/images/${file}`}
+          alt={alt}
+          class="absolute inset-0 h-full w-full object-cover"
+          loading={eager ? "eager" : "lazy"}
+          decoding="async"
+        />
+      ) : (
+        <div class="photo-placeholder absolute inset-0 flex flex-col justify-between p-5 md:p-7" role="img" aria-label={alt}>
+          <span class="photo-meta">Здесь будет фото</span>
+          <div class="max-w-[26ch]">
+            <p class="font-display text-[clamp(1.5rem,2.4vw,2.25rem)] leading-[1.1]">{title}</p>
+            <p class="photo-meta mt-3">{shot}</p>
+          </div>
+          <span class="photo-meta">{file}, {ratio}</span>
+        </div>
+      )
+    }
+  </div>
+  {caption && <figcaption class="mt-3 text-sm font-medium leading-snug opacity-80">{caption}</figcaption>}
+</figure>
+
+<style>
+  .photo-frame[data-tone="cream"] {
+    background: var(--color-cream-deep);
+    color: var(--color-wood);
+  }
+  .photo-frame[data-tone="burgundy"] {
+    background: var(--color-burgundy-ink);
+    color: var(--color-cream);
+  }
+  .photo-placeholder::before {
+    content: "";
+    position: absolute;
+    inset: 10px;
+    border: 1px solid currentColor;
+    opacity: 0.22;
+    pointer-events: none;
+  }
+  .photo-meta {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    font-weight: 500;
+    opacity: 0.72;
+  }
+</style>
