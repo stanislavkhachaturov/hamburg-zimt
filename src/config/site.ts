@@ -36,9 +36,9 @@ export const metaNote =
 export const contacts = {
   phone: {
     // display — как показывать на сайте, href — номер для ссылки tel: (+7 и 10 цифр без пробелов)
-    display: "+7 (000) 000-00-00",
-    href: "tel:+70000000000",
-    placeholder: true,
+    display: "+7 (989) 611-00-19",
+    href: "tel:+79896110019",
+    placeholder: false,
   },
   whatsapp: {
     // Номер в международном формате без «+», пробелов и скобок

@@ -1,23 +1,23 @@
 ---
 // Текст из поста хозяйки «Давайте знакомиться», почти дословно.
-import Photo from "../Photo.astro";
 import { site, brandRu } from "../../config/site";
 ---
 
 <section id="history" aria-labelledby="history-title" class="wrap pb-28 pt-8 md:pb-32 md:pt-12" tabindex="-1">
   <div class="grid-12 gap-y-12">
-    <div class="order-last col-span-4 md:col-span-4 lg:order-none lg:col-span-5">
-      <div class="lg:sticky lg:top-10">
-        <Photo
-          file="hostess-portrait.jpg"
-          ratio="4:5"
-          title="Хозяйка пекарни"
-          shot="Портрет при дневном свете: на кухне с выпечкой или на фоне Винсад. Без фильтров."
-          caption="Около 20 лет в Германии, теперь Кавминводы."
-          alt={brandRu.enabled ? `Хозяйка пекарни «${brandRu.text}»` : `Хозяйка пекарни ${site.name}`}
-        />
+    <!-- Портрета хозяйки нет: на десктопе её слова стоят крупно в закреплённой колонке, на телефоне цитата остаётся в тексте. -->
+    <figure class="hidden lg:col-span-5 lg:block">
+      <div class="sticky top-10 border-t rule pt-8">
+        <blockquote>
+          <p class="max-w-[16ch] font-display text-[clamp(2.25rem,3.4vw,3.25rem)] leading-[1.14] text-burgundy">
+            Но&nbsp;как бы далеко мы&nbsp;ни&nbsp;уезжали, частичка родины всегда остаётся внутри нас.
+          </p>
+        </blockquote>
+        <figcaption class="mt-8 text-sm font-medium leading-snug text-wood-soft">
+          Хозяйка пекарни {brandRu.enabled ? `«${brandRu.text}»` : site.name}. Около 20&nbsp;лет в&nbsp;Германии, теперь Кавминводы.
+        </figcaption>
       </div>
-    </div>
+    </figure>
 
     <div class="col-span-4 md:col-span-6 lg:col-span-6 lg:col-start-7">
       <h2 id="history-title" class="section-title">Давайте знакомиться</h2>
@@ -34,13 +34,13 @@ import { site, brandRu } from "../../config/site";
         </p>
       </div>
 
-      <blockquote class="my-12 border-l-0 md:my-14">
+      <blockquote class="my-12 border-l-0 md:my-14 lg:hidden">
         <p class="font-display text-[clamp(1.75rem,3vw,2.5rem)] leading-[1.22] text-burgundy max-w-[24ch]">
           Но&nbsp;как бы далеко мы&nbsp;ни&nbsp;уезжали, частичка родины всегда остаётся внутри нас.
         </p>
       </blockquote>
 
-      <div class="measure space-y-5">
+      <div class="measure space-y-5 lg:mt-5">
         <p>
           Для меня Германия&nbsp;— это не&nbsp;только архитектура, красивые улочки и&nbsp;рождественские ярмарки. Это аромат свежей выпечки
           по&nbsp;утрам, запах корицы и&nbsp;сливочного масла, маленькие уютные пекарни, чашечка кофе и&nbsp;любимая булочка, вкус которой
