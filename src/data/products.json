@@ -43,6 +43,7 @@
     "price": null,
     "facts": {
       "ingredients": null,
+      "allergens": null,
       "weight": null,
       "shelfLife": null,
       "nutrition": null,
@@ -83,6 +84,7 @@
     "price": null,
     "facts": {
       "ingredients": null,
+      "allergens": null,
       "weight": null,
       "shelfLife": null,
       "nutrition": null,
@@ -122,6 +124,7 @@
     "price": null,
     "facts": {
       "ingredients": null,
+      "allergens": null,
       "weight": null,
       "shelfLife": null,
       "nutrition": null,

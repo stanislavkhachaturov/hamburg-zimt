@@ -3,7 +3,7 @@ import Logo from "./Logo.astro";
 import { contacts, nav, brandFull } from "../config/site";
 ---
 
-<header class="wrap flex items-center justify-between gap-6 pb-6 pt-5 md:pb-8 md:pt-6 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+<header class="wrap flex flex-wrap items-center justify-between gap-x-4 pb-6 pt-5 sm:gap-x-6 md:pb-8 md:pt-6 lg:grid lg:grid-cols-[1fr_auto_1fr]">
   <a href="/" class="shrink-0" aria-label={`${brandFull}, на главную`}>
     <Logo variant="horizontal" class="w-[150px] md:w-[210px]" />
   </a>
@@ -20,7 +20,54 @@ import { contacts, nav, brandFull } from "../config/site";
       }
     </ul>
   </nav>
-  <a class="link-nav justify-self-end text-[0.9375rem] font-medium text-burgundy underline decoration-1 underline-offset-4 hover:text-burgundy-ink" href={contacts.phone.href} data-goal="call">
-    <span class="sm:hidden">Позвонить</span><span class="hidden sm:inline">{contacts.phone.display}</span>
-  </a>
+  <div class="flex items-center gap-4 justify-self-end sm:gap-8">
+    <button
+      type="button"
+      id="menu-toggle"
+      class="link-nav min-w-[3.5rem] justify-end text-[0.9375rem] underline decoration-1 underline-offset-4 lg:hidden"
+      aria-expanded="false"
+      aria-controls="menu-panel"
+      hidden
+    >
+      Меню
+    </button>
+    <a class="link-nav text-[0.9375rem] font-medium text-burgundy underline decoration-1 underline-offset-4 hover:text-burgundy-ink" href={contacts.phone.href} data-goal="call">
+      <span class="sm:hidden">Позвонить</span><span class="hidden sm:inline">{contacts.phone.display}</span>
+    </a>
+  </div>
+  <nav id="menu-panel" aria-label="Разделы сайта" class="order-last mt-4 hidden basis-full border-t rule lg:hidden">
+    <ul class="md:flex md:gap-8">
+      {
+        nav.map((n) => (
+          <li class="border-b rule md:border-b-0">
+            <a class="link-nav w-full min-h-12 text-[1.0625rem] md:w-auto md:text-[0.9375rem]" href={n.href}>
+              {n.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
 </header>
+
+<script>
+  const toggle = document.getElementById("menu-toggle") as HTMLButtonElement | null;
+  const panel = document.getElementById("menu-panel");
+  if (toggle && panel) {
+    toggle.hidden = false;
+    const set = (open: boolean) => {
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.textContent = open ? "Закрыть" : "Меню";
+      panel.classList.toggle("hidden", !open);
+    };
+    toggle.addEventListener("click", () => set(toggle.getAttribute("aria-expanded") !== "true"));
+    panel.addEventListener("click", (e) => { if ((e.target as HTMLElement).closest("a")) set(false); }, true);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
+        set(false);
+        toggle.focus();
+      }
+    });
+    matchMedia("(min-width: 1024px)").addEventListener("change", (e) => { if (e.matches) set(false); });
+  }
+</script>

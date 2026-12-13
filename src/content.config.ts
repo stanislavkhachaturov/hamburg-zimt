@@ -32,6 +32,7 @@ const products = defineCollection({
     // preparation — способ допекания, только у позиций с замороженными заготовками.
     facts: z.object({
       ingredients: z.string().nullable(),
+      allergens: z.string().nullable(),
       weight: z.string().nullable(),
       shelfLife: z.string().nullable(),
       nutrition: z.string().nullable(),

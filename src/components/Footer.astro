@@ -1,24 +1,17 @@
 ---
 import Logo from "./Logo.astro";
-import { site, brandRu, contacts, links, nav, seller, legalPages, analytics, isPlaceholder, metaNote } from "../config/site";
+import { site, brandRu, contacts, links, nav, sellerDetails, legalPages, analytics, metaNote } from "../config/site";
 const year = new Date().getFullYear();
-
-const sellerRows = [
-  { label: "Продавец", value: seller.name },
-  { label: "Статус", value: seller.status },
-  { label: "Регистрация", value: seller.registration },
-  { label: "Адрес", value: seller.address },
-  { label: "Режим работы", value: seller.hours },
-].filter((r) => r.value);
+const hasSeller = sellerDetails.length > 0;
 ---
 
 <footer class="bg-cream-deep text-wood">
   <div class="wrap grid-12 gap-y-10 pb-8 pt-16 md:gap-y-12 md:pb-10 md:pt-24">
-    <div class="col-span-4 md:col-span-6 lg:col-span-3">
+    <div class="col-span-4 md:col-span-6 lg:col-span-4">
       <Logo variant="round" class="w-[148px] md:w-[168px]" />
     </div>
 
-    <div class="col-span-4 sm:col-span-2 md:col-span-3 lg:col-span-3">
+    <div class="col-span-4 sm:col-span-2 md:col-span-3 lg:col-span-4">
       <h2 class="text-sm font-medium text-wood-soft">Заказ и&nbsp;связь</h2>
       <ul class="mt-2">
         <li><a class="link-nav" href={links.phone} data-goal="call">{contacts.phone.display}</a></li>
@@ -28,7 +21,7 @@ const sellerRows = [
       <p class="mt-4 max-w-[34ch] text-[0.8125rem] leading-snug text-wood-soft">* {metaNote}</p>
     </div>
 
-    <nav class="col-span-4 sm:col-span-2 md:col-span-3 lg:col-span-2" aria-label="Разделы в подвале">
+    <nav class="col-span-4 sm:col-span-2 md:col-span-3 lg:col-span-3" aria-label="Разделы в подвале">
       <h2 class="text-sm font-medium text-wood-soft">Разделы</h2>
       <ul class="mt-2">
         {
@@ -42,27 +35,14 @@ const sellerRows = [
         }
       </ul>
     </nav>
-
-    <div class="col-span-4 md:col-span-6 lg:col-span-4">
-      <h2 class="text-sm font-medium text-wood-soft">Сведения о&nbsp;продавце</h2>
-      <dl class="mt-4 space-y-2.5 text-[0.9375rem] leading-snug">
-        {
-          sellerRows.map((r) => (
-            <div class="grid grid-cols-[7.5rem_1fr] gap-3">
-              <dt class="text-wood-soft">{r.label}</dt>
-              <dd class={isPlaceholder(r.value) ? "text-wood-soft" : ""}>{r.value}</dd>
-            </div>
-          ))
-        }
-        <div class="grid grid-cols-[7.5rem_1fr] gap-3">
-          <dt class="text-wood-soft">Эл. почта</dt>
-          <dd class="-my-3"><a class="link-nav" href={links.email}>{contacts.email.address}</a></dd>
-        </div>
-      </dl>
-    </div>
   </div>
-  <div class="wrap">
-    <div class="flex flex-col gap-2 border-t border-wood/20 py-6 text-sm text-wood-soft md:flex-row md:items-center md:justify-between">
+  <div class="wrap border-t border-wood/20">
+    <p class="max-w-[68ch] pt-6 text-[0.8125rem] leading-relaxed text-wood-soft">
+      {hasSeller ? `Продавец: ${sellerDetails.join(", ")}. ` : "Связь с продавцом: "}{hasSeller ? "Эл. почта" : "эл. почта"}{" "}
+      <a class="link-quiet font-normal text-[0.8125rem] text-wood" href={links.email}>{contacts.email.address}</a>, телефон{" "}
+      <a class="link-quiet font-normal text-[0.8125rem] text-wood" href={links.phone} data-goal="call">{contacts.phone.display}</a>.
+    </p>
+    <div class="flex flex-col gap-2 py-4 text-sm text-wood-soft md:flex-row md:items-center md:justify-between">
       <p>
         © {year} {site.tagline}{brandRu.enabled && ` «${brandRu.text}»`} {brandRu.enabled ? "(" : ""}<span lang="de">{site.name}</span>{brandRu.enabled ? ")" : ""}
       </p>

@@ -1,5 +1,4 @@
 // Все контакты, реквизиты и общие настройки сайта живут здесь.
-// Всё с пометкой placeholder: true — заглушки, заменить до публикации.
 
 export const site = {
   name: "Hamburg & Zimt",
@@ -41,18 +40,15 @@ export const contacts = {
     // display — как показывать на сайте, href — ссылка tel: (+7 и 10 цифр без пробелов)
     display: "+7 (989) 611-00-19",
     href: `tel:+${phoneDigits}`,
-    placeholder: false,
   },
   whatsapp: {
     // Тот же номер, что у телефона
     number: phoneDigits,
     message: "Здравствуйте! Хочу заказать выпечку «Гамбург и корица».",
-    placeholder: false,
   },
   email: {
     // Электронная почта обязательна для любого сайта (ч. 2 ст. 10 149-ФЗ)
-    address: "name@example.com",
-    placeholder: true,
+    address: "elena.sakladni@gmail.com",
   },
 };
 
@@ -64,18 +60,25 @@ export const links = {
 
 export const priceNote = "Стоимость и сроки уточним по телефону.";
 
-// Сведения о продавце (физлицо: самозанятая или ИП). Заполнить, когда решится статус.
-// Пустая строка "" скрывает поле. Значения в квадратных скобках показываются как заглушки.
+// Сведения о продавце (ст. 9 ЗоЗПП, п. 8 Правил продажи, ст. 10 149-ФЗ). Показываются в подвале одной строкой
+// вместе с почтой и телефоном. Пустая строка "" скрывает поле: заполнить, когда владелица оформит статус.
 export const seller = {
-  name: "[ФИО продавца]",
+  // ФИО продавца
+  name: "",
   // «Самозанятая, плательщик налога на профессиональный доход» или «Индивидуальный предприниматель»
-  status: "[Статус: самозанятая или ИП]",
-  // Для самозанятой — ИНН, для ИП — ОГРНИП и ИНН
-  registration: "[ИНН или ОГРНИП]",
-  // Какой адрес достаточен для физлица (ст. 10 149-ФЗ), уточнить у юриста
-  address: "[Адрес]",
-  hours: "[Режим работы]",
+  status: "",
+  // Для самозанятой ИНН, для ИП ОГРНИП и ИНН, например «ИНН 000000000000»
+  registration: "",
+  // Адрес: какой достаточен для физлица (ст. 10 149-ФЗ), уточнить у юриста
+  address: "",
+  // Режим работы, например «Ежедневно, 9:00–20:00»
+  hours: "",
 };
+
+// Заполненные сведения о продавце по порядку, пустые пропускаются.
+export const sellerDetails = Object.values(seller).filter(Boolean);
+// Оператор персональных данных для политики и согласия: продавец без режима работы, плюс почта.
+export const operatorDetails = [seller.name, seller.status, seller.registration, seller.address, contacts.email.address].filter(Boolean);
 
 // Яндекс Метрика. Не включать, пока владелица не подала уведомление в Роскомнадзор
 // и не опубликованы политика и согласие. Счётчик грузится только после «Принять» в баннере.
@@ -97,15 +100,6 @@ export const nav = [
   { href: "/#faq", label: "Вопросы" },
 ];
 
-export const isPlaceholder = (v: string) => v.startsWith("[");
-
-const placeholders = [
-  contacts.phone.placeholder && "телефон",
-  contacts.whatsapp.placeholder && "WhatsApp",
-  contacts.email.placeholder && "e-mail",
-  Object.values(seller).some(isPlaceholder) && "реквизиты продавца",
-].filter(Boolean);
-
-if (placeholders.length && import.meta.env.PROD) {
-  console.warn(`\n[Hamburg & Zimt] Заглушки в src/config/site.ts: ${placeholders.join(", ")}\n`);
+if (sellerDetails.length === 0 && import.meta.env.PROD) {
+  console.warn("\n[Hamburg & Zimt] Сведения о продавце в src/config/site.ts (seller) пока пусты: в подвале только почта и телефон\n");
 }

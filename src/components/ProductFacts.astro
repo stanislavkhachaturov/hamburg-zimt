@@ -4,6 +4,7 @@
 interface Props {
   facts: {
     ingredients: string | null;
+    allergens: string | null;
     weight: string | null;
     shelfLife: string | null;
     nutrition: string | null;
@@ -15,6 +16,7 @@ interface Props {
 const { facts, class: cls = "" } = Astro.props;
 const rows = [
   { label: "Состав", value: facts.ingredients },
+  { label: "Аллергены", value: facts.allergens },
   { label: "Масса", value: facts.weight },
   { label: "Срок годности", value: facts.shelfLife },
   { label: "Пищевая ценность", value: facts.nutrition },

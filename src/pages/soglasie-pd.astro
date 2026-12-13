@@ -1,12 +1,12 @@
 ---
 // Согласие — отдельный документ, не часть политики (ч. 1 ст. 9 152-ФЗ). Текст пишет владелица с юристом.
 import Legal from "../layouts/Legal.astro";
-import { legalPages, seller, contacts } from "../config/site";
+import { legalPages, operatorDetails } from "../config/site";
 ---
 
 <Legal title={legalPages.consent.title}>
   <h2>Кому даётся согласие</h2>
-  <p class="slot">{seller.name}, {seller.registration}, {seller.address}, {contacts.email.address}</p>
+  <p class="slot">{operatorDetails.join(", ")}</p>
 
   <h2>Цели обработки</h2>
   <p class="slot">[Цели]</p>
