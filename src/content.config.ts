@@ -26,12 +26,16 @@ const products = defineCollection({
     composition: z.array(z.string()),
     formats: z.array(z.object({ id: z.string(), title: z.string(), text: z.string() })),
     photo,
-    // Обязательные сведения о товаре (ст. 10 ЗоЗПП, ТР ТС 022/2011). null — «уточните при заказе».
+    // Обязательные сведения о товаре (п. 2 ст. 10 ЗоЗПП, ТР ТС 022/2011). null — «уточните при заказе».
+    // preparation — способ допекания, только у позиций с замороженными заготовками.
     facts: z.object({
       ingredients: z.string().nullable(),
       allergens: z.string().nullable(),
       weight: z.string().nullable(),
       shelfLife: z.string().nullable(),
+      nutrition: z.string().nullable(),
+      storage: z.string().nullable(),
+      preparation: z.string().nullable().optional(),
     }),
     order: z.number(),
     featured: z.boolean().default(false),

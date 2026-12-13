@@ -1,11 +1,15 @@
 ---
 // Обязательные сведения о товаре. Пока владелица не заполнила поле в src/data/products.json, показываем «уточните при заказе».
+// preparation есть только у позиций с заготовками; если поля нет в products.json, строка не показывается.
 interface Props {
   facts: {
     ingredients: string | null;
     allergens: string | null;
     weight: string | null;
     shelfLife: string | null;
+    nutrition: string | null;
+    storage: string | null;
+    preparation?: string | null;
   };
   class?: string;
 }
@@ -15,6 +19,9 @@ const rows = [
   { label: "Аллергены", value: facts.allergens },
   { label: "Масса", value: facts.weight },
   { label: "Срок годности", value: facts.shelfLife },
+  { label: "Пищевая ценность", value: facts.nutrition },
+  { label: "Условия хранения", value: facts.storage },
+  ...(facts.preparation !== undefined ? [{ label: "Как допечь заготовки", value: facts.preparation }] : []),
 ];
 ---
 
