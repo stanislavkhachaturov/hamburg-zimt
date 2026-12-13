@@ -1,4 +1,4 @@
-// Все контакты и общие тексты сайта живут здесь.
+// Все контакты, реквизиты и общие настройки сайта живут здесь.
 // Всё с пометкой placeholder: true — заглушки, заменить до публикации.
 
 export const site = {
@@ -6,7 +6,17 @@ export const site = {
   tagline: "Дом немецкой выпечки",
   location: "Винсады, Кавминводы",
   description:
-    "Домашняя немецкая выпечка на заказ: гамбургские Franzbrötchen с корицей, брецели, ванильные полумесяцы. Винсады, Кавминводы.",
+    "Домашняя немецкая выпечка на заказ: гамбургские булочки с корицей, немецкие крендели, ванильные рогалики. Винсады, Кавминводы.",
+};
+
+// Русская строка бренда рядом с вордмарком первого экрана.
+// Латинский бренд без русского дубля допустим только после регистрации товарного знака,
+// поэтому строка по умолчанию включена. Решение за владелицей.
+export const brandRu = {
+  enabled: true,
+  text: "Гамбург и корица",
+  // true — русская строка над латинской (вариант, который Роспотребнадзор называет предпочтительным)
+  first: false,
 };
 
 export const contacts = {
@@ -27,35 +37,63 @@ export const contacts = {
     username: "username",
     placeholder: true,
   },
+  email: {
+    // Электронная почта обязательна для любого сайта (ч. 2 ст. 10 149-ФЗ)
+    address: "name@example.com",
+    placeholder: true,
+  },
 };
 
 export const links = {
   phone: contacts.phone.href,
   whatsapp: `https://wa.me/${contacts.whatsapp.number}?text=${encodeURIComponent(contacts.whatsapp.message)}`,
   telegram: `https://t.me/${contacts.telegram.username}`,
+  email: `mailto:${contacts.email.address}`,
 };
 
 export const priceNote = "Стоимость и сроки уточним по телефону.";
 
-// Сведения о продавце для подвала. Заполнить, когда решится статус (самозанятая или ИП).
+// Сведения о продавце (физлицо: самозанятая или ИП). Заполнить, когда решится статус.
+// Пустая строка "" скрывает поле. Значения в квадратных скобках показываются как заглушки.
 export const seller = {
-  placeholder: true,
-  lines: ["ФИО продавца", "ИНН или ОГРНИП", "Статус: самозанятая или ИП"],
+  name: "[ФИО продавца]",
+  // «Самозанятая, плательщик налога на профессиональный доход» или «Индивидуальный предприниматель»
+  status: "[Статус: самозанятая или ИП]",
+  // Для самозанятой — ИНН, для ИП — ОГРНИП и ИНН
+  registration: "[ИНН или ОГРНИП]",
+  // Какой адрес достаточен для физлица (ст. 10 149-ФЗ), уточнить у юриста
+  address: "[Адрес]",
+  hours: "[Режим работы]",
+};
+
+// Яндекс Метрика. Не включать, пока владелица не подала уведомление в Роскомнадзор
+// и не опубликованы политика и согласие. Счётчик грузится только после «Принять» в баннере.
+export const analytics = {
+  enabled: false,
+  yandexMetrikaId: null as number | null,
+};
+
+export const legalPages = {
+  policy: { href: "/politika-pd/", title: "Политика обработки персональных данных" },
+  consent: { href: "/soglasie-pd/", title: "Согласие на обработку персональных данных" },
 };
 
 export const nav = [
-  { href: "#history", label: "История" },
-  { href: "#baking", label: "Выпечка" },
-  { href: "#delivery", label: "Доставка" },
-  { href: "#order", label: "Как заказать" },
-  { href: "#faq", label: "Вопросы" },
+  { href: "/#history", label: "История" },
+  { href: "/#baking", label: "Выпечка" },
+  { href: "/#delivery", label: "Доставка" },
+  { href: "/#order", label: "Как заказать" },
+  { href: "/#faq", label: "Вопросы" },
 ];
+
+export const isPlaceholder = (v: string) => v.startsWith("[");
 
 const placeholders = [
   contacts.phone.placeholder && "телефон",
   contacts.whatsapp.placeholder && "WhatsApp",
   contacts.telegram.placeholder && "Telegram",
-  seller.placeholder && "реквизиты продавца",
+  contacts.email.placeholder && "e-mail",
+  Object.values(seller).some(isPlaceholder) && "реквизиты продавца",
 ].filter(Boolean);
 
 if (placeholders.length && import.meta.env.PROD) {

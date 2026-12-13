@@ -1,37 +1,66 @@
 ---
 // Шрифтовой вордмарк первого экрана: надпись от поля до поля, как вывеска над витриной.
-// Это не замена логотипу: логотип стоит в шапке и подвале.
+// Русская строка — равноправная вторая строка вывески, тем же шрифтом, кеглем и цветом.
+// Включается и меняет порядок в src/config/site.ts (brandRu).
+import { site, brandRu } from "../config/site";
+
+const latin = { lang: "de", head: "Hamburg", joint: "&", tail: "Zimt" };
+const [ruHead, ...ruRest] = brandRu.text.split(" ");
+const ruTail = ruRest.slice(1).join(" ");
+const russian = { lang: "ru", head: ruHead, joint: ruRest[0] ?? "", tail: ruTail };
+const lines = brandRu.enabled ? (brandRu.first ? [russian, latin] : [latin, russian]) : [latin];
 ---
 
-<div class="wordmark-box">
-  <p class="wordmark-hero font-display text-burgundy" aria-hidden="true">
-    <span lang="de">
-      Hamburg <br class="md:hidden" />
-      <span class="amp">&amp;</span> Zimt
-    </span>
+<div class="wordmark-box" data-lines={lines.length}>
+  <p class="wordmark font-display text-burgundy">
+    <span class="sr-only">{brandRu.enabled ? `${site.name}, ${brandRu.text}` : site.name}</span>
+    {
+      lines.map((l) => (
+        <span class="wm-line" lang={l.lang} aria-hidden="true">
+          {l.head} <br class="md:hidden" />
+          <span class="joint">{l.joint}</span> {l.tail}
+        </span>
+      ))
+    }
   </p>
 </div>
 
 <style>
-  /* Размер считается от ширины контейнера, чтобы надпись всегда шла от поля до поля. */
+  /* Кегль считается от ширины контейнера: самая длинная строка идёт от поля до поля. */
   .wordmark-box {
     container-type: inline-size;
   }
-  .wordmark-hero {
-    font-size: 21.6cqi;
+  .wordmark {
+    --wm: 21.6cqi;
+    font-size: var(--wm);
     line-height: 0.9;
     letter-spacing: -0.025em;
     white-space: nowrap;
   }
-  @media (min-width: 768px) {
-    .wordmark-hero {
-      font-size: min(12.75cqi, 15.5rem);
-      line-height: 0.86;
-      letter-spacing: -0.02em;
-    }
+  .wordmark-box[data-lines="2"] .wordmark {
+    --wm: 22cqi;
   }
-  .amp {
+  .wm-line {
+    display: block;
+  }
+  .wm-line + .wm-line {
+    margin-top: 0.12em;
+  }
+  .joint {
     font-size: 0.82em;
     color: var(--color-wood);
+  }
+  @media (min-width: 768px) {
+    .wordmark {
+      --wm: min(12.75cqi, 15.5rem);
+      line-height: 0.92;
+      letter-spacing: -0.02em;
+    }
+    .wordmark-box[data-lines="2"] .wordmark {
+      --wm: min(11.35cqi, 13rem);
+    }
+    .wm-line + .wm-line {
+      margin-top: 0.07em;
+    }
   }
 </style>

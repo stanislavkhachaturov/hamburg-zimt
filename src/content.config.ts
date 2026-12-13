@@ -16,6 +16,8 @@ const photo = z.object({
 const products = defineCollection({
   loader: file("src/data/products.json"),
   schema: z.object({
+    // title — русское название (по закону идёт первым), name — немецкое, вторым и не крупнее
+    title: z.string(),
     name: z.string(),
     pronunciation: z.string(),
     subtitle: z.string(),
@@ -24,6 +26,13 @@ const products = defineCollection({
     composition: z.array(z.string()),
     formats: z.array(z.object({ id: z.string(), title: z.string(), text: z.string() })),
     photo,
+    // Обязательные сведения о товаре (ст. 10 ЗоЗПП, ТР ТС 022/2011). null — «уточните при заказе».
+    facts: z.object({
+      ingredients: z.string().nullable(),
+      allergens: z.string().nullable(),
+      weight: z.string().nullable(),
+      shelfLife: z.string().nullable(),
+    }),
     order: z.number(),
     featured: z.boolean().default(false),
     available: z.boolean().default(true),

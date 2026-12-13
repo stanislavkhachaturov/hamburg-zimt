@@ -3,6 +3,7 @@
 import type { CollectionEntry } from "astro:content";
 import Photo from "../Photo.astro";
 import OrderButtons from "../OrderButtons.astro";
+import ProductFacts from "../ProductFacts.astro";
 import { priceNote } from "../../config/site";
 
 interface Props {
@@ -13,17 +14,19 @@ const notes = ["Хрустящие края и нежная серединка",
 ---
 
 <section id="baking" aria-labelledby="featured-title" class="on-burgundy bg-burgundy text-cream" data-layers tabindex="-1">
-  <div class="wrap grid-12 min-h-screen items-center gap-y-12 py-20 lg:py-14">
+  <div class="wrap grid-12 min-h-screen items-center gap-y-12 py-20 lg:py-10">
     <div class="col-span-4 md:col-span-6 lg:col-span-5">
       <p class="text-sm font-medium opacity-75">Сердце пекарни</p>
-      <h2 id="featured-title" class="section-title mt-3" lang="de">{p.name}</h2>
-      <p class="mt-3 text-[0.9375rem] opacity-75">{p.pronunciation}, {p.subtitle}</p>
-      <p class="measure mt-7 opacity-90">{p.lead}</p>
-      <ol class="mt-8 border-t border-cream/20" aria-label="Из чего состоит">
+      <h2 id="featured-title" class="mt-3">
+        <span class="block font-display text-[clamp(2.25rem,3.7vw,3.25rem)] leading-[1.04] tracking-[-0.01em]">{p.title}</span>
+        <span class="mt-2 block font-display text-[clamp(1.5rem,2vw,1.75rem)] leading-tight opacity-80" lang="de">{p.name}</span>
+      </h2>
+      <p class="measure mt-5 opacity-90">{p.lead}</p>
+      <ol class="mt-6 border-t border-cream/20" aria-label="Из чего состоит">
         {
           p.composition.map((c, i) => (
-            <li class="flex items-baseline justify-between gap-6 border-b border-cream/20 py-3.5">
-              <span class="font-display text-[1.25rem] leading-tight" data-layer>
+            <li class="flex items-baseline justify-between gap-6 border-b border-cream/20 py-2.5">
+              <span class="font-display text-[1.1875rem] leading-tight" data-layer>
                 {c}
               </span>
               {notes[i] && <span class="hidden max-w-[17ch] shrink-0 text-right text-sm leading-snug opacity-75 sm:block">{notes[i]}</span>}
@@ -31,7 +34,7 @@ const notes = ["Хрустящие края и нежная серединка",
           ))
         }
       </ol>
-      <div class="mt-8 grid gap-2 sm:grid-cols-2 sm:gap-8">
+      <div class="mt-6 grid gap-2 sm:grid-cols-2 sm:gap-8">
         {
           p.formats.map((f) => (
             <p class="text-[0.9375rem]">
@@ -40,14 +43,26 @@ const notes = ["Хрустящие края и нежная серединка",
           ))
         }
       </div>
-      <OrderButtons class="mt-9" />
+      <OrderButtons class="mt-7" />
       <p class="mt-3 text-sm opacity-75">{priceNote}</p>
     </div>
-    <div class="col-span-4 md:col-span-6 lg:col-span-6 lg:col-start-7">
-      <div data-layers-frame>
+    <div class="col-span-4 md:col-span-6 lg:col-span-5 lg:col-start-8">
+      <div data-layers-frame class="featured-frame">
         <Photo file={p.photo.file} ratio={p.photo.ratio} tone="burgundy" title={p.photo.title} shot={p.photo.shot} alt={p.photo.alt} />
       </div>
       <p class="mt-3 text-sm font-medium opacity-75">{p.photo.caption}</p>
+      <ProductFacts facts={p.facts} class="mt-6 border-t border-cream/20 pt-5" />
     </div>
   </div>
 </section>
+
+<style>
+  /* На десктопе секция закрепляется, поэтому кадр с подписью и сведениями должен помещаться в экран. */
+  @media (min-width: 1024px) {
+    .featured-frame,
+    .featured-frame + p,
+    .featured-frame ~ dl {
+      max-width: calc((100vh - 300px) * 0.8);
+    }
+  }
+</style>

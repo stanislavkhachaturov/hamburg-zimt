@@ -1,0 +1,22 @@
+---
+// Согласие — отдельный документ, не часть политики (ч. 1 ст. 9 152-ФЗ). Текст пишет владелица с юристом.
+import Legal from "../layouts/Legal.astro";
+import { legalPages, seller, contacts } from "../config/site";
+---
+
+<Legal title={legalPages.consent.title}>
+  <h2>Кому даётся согласие</h2>
+  <p class="slot">{seller.name}, {seller.registration}, {seller.address}, {contacts.email.address}</p>
+
+  <h2>Цели обработки</h2>
+  <p class="slot">[Цели]</p>
+
+  <h2>Перечень данных</h2>
+  <p class="slot">[Данные]</p>
+
+  <h2>Действия с&nbsp;данными и&nbsp;способы обработки</h2>
+  <p class="slot">[Действия и способы]</p>
+
+  <h2>Срок действия и&nbsp;отзыв согласия</h2>
+  <p class="slot">[Срок и порядок отзыва]</p>
+</Legal>

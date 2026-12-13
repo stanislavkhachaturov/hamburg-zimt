@@ -1,0 +1,56 @@
+---
+// Страница юридического документа. Тексты не генерируются: владелица готовит их с юристом.
+// Пока документ не утверждён, страница закрыта от индексации и показывает места под разделы.
+import Base from "./Base.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import CookieConsent from "../components/CookieConsent.astro";
+import { site } from "../config/site";
+
+interface Props {
+  title: string;
+  ready?: boolean;
+}
+const { title, ready = false } = Astro.props;
+---
+
+<Base title={`${title} — ${site.name}`} description={`${title}. ${site.name}, ${site.tagline.toLowerCase()}.`}>
+  {!ready && <meta slot="head" name="robots" content="noindex" />}
+  <Header />
+  <main id="main" tabindex="-1" class="wrap pb-28 pt-12 md:pb-36 md:pt-20">
+    <div class="grid-12">
+      <article class="col-span-4 md:col-span-6 lg:col-span-8 lg:col-start-3">
+        <h1 class="font-display text-[clamp(2rem,4.4vw,3.5rem)] leading-[1.08]">{title}</h1>
+        {
+          !ready && (
+            <p class="measure mt-8 bg-cream-deep px-5 py-4 text-wood">
+              Документ готовится. Текст утверждает владелица вместе с&nbsp;юристом до&nbsp;запуска сайта.
+            </p>
+          )
+        }
+        <div class="legal mt-12">
+          <slot />
+        </div>
+      </article>
+    </div>
+  </main>
+  <Footer />
+  <CookieConsent />
+</Base>
+
+<style>
+  .legal :global(h2) {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    line-height: 1.2;
+    margin-top: 2.5rem;
+  }
+  .legal :global(p),
+  .legal :global(li) {
+    max-width: 38rem;
+    margin-top: 0.75rem;
+  }
+  .legal :global(.slot) {
+    color: var(--color-wood-soft);
+  }
+</style>

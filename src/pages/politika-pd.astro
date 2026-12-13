@@ -1,0 +1,22 @@
+---
+// Места под разделы политики. Текст пишет владелица с юристом; агентам его не сочинять.
+import Legal from "../layouts/Legal.astro";
+import { legalPages, seller, contacts } from "../config/site";
+---
+
+<Legal title={legalPages.policy.title}>
+  <h2>Оператор</h2>
+  <p class="slot">{seller.name}, {seller.status}, {seller.registration}, {seller.address}, {contacts.email.address}</p>
+
+  <h2>Какие данные обрабатываются и&nbsp;зачем</h2>
+  <p class="slot">[Перечень данных и цели обработки]</p>
+
+  <h2>Сервисы, через которые проходят данные</h2>
+  <p class="slot">[Хостинг сайта, Яндекс Метрика (если включена) и другие реально подключённые сервисы]</p>
+
+  <h2>Правовые основания и&nbsp;сроки хранения</h2>
+  <p class="slot">[Основания и сроки]</p>
+
+  <h2>Права пользователя и&nbsp;как с&nbsp;нами связаться</h2>
+  <p class="slot">[Порядок обращений и отзыва согласия; электронная почта оператора: {contacts.email.address}]</p>
+</Legal>

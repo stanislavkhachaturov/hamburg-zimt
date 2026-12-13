@@ -3,7 +3,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 
 // Одно signature-движение: «слои» Franzbrötchen. Плюс плавный скролл Lenis.
-// При prefers-reduced-motion, без JS и уже 1024 px всё показано статично.
+// При prefers-reduced-motion, без JS, уже 1024 px и ниже 860 px всё показано статично.
 export function initMotion() {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   if (reduce.matches) return;
@@ -15,9 +15,11 @@ export function initMotion() {
   gsap.ticker.add((time) => lenis.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
 
-  document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
+  document.querySelectorAll<HTMLAnchorElement>('a[href^="#"], a[href^="/#"]').forEach((a) => {
     a.addEventListener("click", (e) => {
-      const id = a.getAttribute("href");
+      const href = a.getAttribute("href") ?? "";
+      if (href.startsWith("/#") && location.pathname !== "/") return;
+      const id = href.replace(/^\//, "");
       if (!id || id === "#") return;
       const target = document.querySelector<HTMLElement>(id);
       if (!target) return;
@@ -28,7 +30,7 @@ export function initMotion() {
   });
 
   const mm = gsap.matchMedia();
-  mm.add("(min-width: 1024px)", () => {
+  mm.add("(min-width: 1024px) and (min-height: 860px)", () => {
     const section = document.querySelector<HTMLElement>("[data-layers]");
     if (!section) return;
     const frame = section.querySelector<HTMLElement>("[data-layers-frame]");

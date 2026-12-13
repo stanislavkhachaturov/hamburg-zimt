@@ -1,6 +1,6 @@
 ---
 import OrderButtons from "../OrderButtons.astro";
-import { contacts, priceNote } from "../../config/site";
+import { contacts, links, priceNote } from "../../config/site";
 
 const steps = [
   { title: "Позвоните или напишите", text: "По\u00A0телефону, в\u00A0WhatsApp или Telegram." },
@@ -37,6 +37,9 @@ const steps = [
         href={contacts.phone.href}
         data-goal="call">{contacts.phone.display}</a
       >
+      <p class="mt-4 text-[0.9375rem] text-wood-soft">
+        Электронная почта: <a class="text-wood underline decoration-1 underline-offset-4 hover:text-burgundy" href={links.email}>{contacts.email.address}</a>
+      </p>
     </div>
     <OrderButtons class="col-span-4 md:col-span-6 lg:col-span-5 lg:justify-end" />
   </div>

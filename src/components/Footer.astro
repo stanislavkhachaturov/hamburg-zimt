@@ -1,26 +1,35 @@
 ---
 import Logo from "./Logo.astro";
-import { site, contacts, links, nav, seller } from "../config/site";
+import { site, brandRu, contacts, links, nav, seller, legalPages, analytics, isPlaceholder } from "../config/site";
 const year = new Date().getFullYear();
+
+const sellerRows = [
+  { label: "Продавец", value: seller.name },
+  { label: "Статус", value: seller.status },
+  { label: "Регистрация", value: seller.registration },
+  { label: "Адрес", value: seller.address },
+  { label: "Режим работы", value: seller.hours },
+].filter((r) => r.value);
 ---
 
 <footer class="bg-cream-deep text-wood">
   <div class="wrap grid-12 gap-y-12 pb-10 pt-20 md:pt-24">
-    <div class="col-span-4 md:col-span-2 lg:col-span-3">
+    <div class="col-span-4 md:col-span-6 lg:col-span-3">
       <Logo variant="round" class="w-[148px] md:w-[168px]" />
     </div>
 
-    <div class="col-span-2 md:col-span-2 lg:col-span-3">
-      <h2 class="text-sm font-medium text-wood-soft">Заказ</h2>
+    <div class="col-span-4 sm:col-span-2 md:col-span-3 lg:col-span-3">
+      <h2 class="text-sm font-medium text-wood-soft">Заказ и&nbsp;связь</h2>
       <ul class="mt-4 space-y-2.5">
-        <li><a class="link-nav" href={contacts.phone.href} data-goal="call">{contacts.phone.display}</a></li>
+        <li><a class="link-nav" href={links.phone} data-goal="call">{contacts.phone.display}</a></li>
         <li><a class="link-nav" href={links.whatsapp} target="_blank" rel="noopener" data-goal="whatsapp">WhatsApp</a></li>
         <li><a class="link-nav" href={links.telegram} target="_blank" rel="noopener" data-goal="telegram">Telegram</a></li>
+        <li><a class="link-nav" href={links.email}>{contacts.email.address}</a></li>
       </ul>
       <p class="mt-6 text-sm text-wood-soft">{site.location}</p>
     </div>
 
-    <nav class="col-span-2 md:col-span-2 lg:col-span-2" aria-label="Разделы в подвале">
+    <nav class="col-span-4 sm:col-span-2 md:col-span-3 lg:col-span-2" aria-label="Разделы в подвале">
       <h2 class="text-sm font-medium text-wood-soft">Разделы</h2>
       <ul class="mt-4 space-y-2.5">
         {
@@ -35,18 +44,42 @@ const year = new Date().getFullYear();
       </ul>
     </nav>
 
-    <div class="col-span-4 md:col-span-6 lg:col-span-4" data-slot="seller">
+    <div class="col-span-4 md:col-span-6 lg:col-span-4">
       <h2 class="text-sm font-medium text-wood-soft">Сведения о&nbsp;продавце</h2>
-      <ul class="mt-4 space-y-1.5 text-[0.9375rem]">
-        {seller.lines.map((l) => <li class={seller.placeholder ? "text-wood-soft" : ""}>{l}</li>)}
-      </ul>
-      <slot name="legal" />
+      <dl class="mt-4 space-y-2.5 text-[0.9375rem] leading-snug">
+        {
+          sellerRows.map((r) => (
+            <div class="grid grid-cols-[7.5rem_1fr] gap-3">
+              <dt class="text-wood-soft">{r.label}</dt>
+              <dd class={isPlaceholder(r.value) ? "text-wood-soft" : ""}>{r.value}</dd>
+            </div>
+          ))
+        }
+        <div class="grid grid-cols-[7.5rem_1fr] gap-3">
+          <dt class="text-wood-soft">Эл. почта</dt>
+          <dd><a class="link-nav" href={links.email}>{contacts.email.address}</a></dd>
+        </div>
+      </dl>
     </div>
   </div>
   <div class="wrap">
-    <div class="flex flex-col gap-2 border-t border-wood/20 py-6 text-sm text-wood-soft sm:flex-row sm:justify-between">
-      <p>© {year} <span lang="de">{site.name}</span>, {site.tagline.toLowerCase()}</p>
-      <slot name="legal-links" />
+    <div class="flex flex-col gap-3 border-t border-wood/20 py-6 text-sm text-wood-soft md:flex-row md:items-center md:justify-between">
+      <p>
+        © {year} <span lang="de">{site.name}</span>{brandRu.enabled && ` (${brandRu.text})`}, {site.tagline.toLowerCase()}
+      </p>
+      <ul class="flex flex-wrap gap-x-6 gap-y-2">
+        <li><a class="underline decoration-1 underline-offset-4 hover:text-burgundy" href={legalPages.policy.href}>{legalPages.policy.title}</a></li>
+        <li><a class="underline decoration-1 underline-offset-4 hover:text-burgundy" href={legalPages.consent.href}>{legalPages.consent.title}</a></li>
+        {
+          analytics.enabled && (
+            <li>
+              <button type="button" class="underline decoration-1 underline-offset-4 hover:text-burgundy" data-cookie-settings>
+                Настройки cookie
+              </button>
+            </li>
+          )
+        }
+      </ul>
     </div>
   </div>
 </footer>

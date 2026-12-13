@@ -1,0 +1,79 @@
+---
+// Баннер согласия на Яндекс Метрику. Показывается, только когда analytics.enabled = true и задан номер счётчика.
+// Счётчик грузится после «Принять»; выбор хранится в браузере; «Настройки cookie» в подвале открывают баннер снова.
+import { analytics, legalPages } from "../config/site";
+const active = analytics.enabled && analytics.yandexMetrikaId;
+---
+
+{
+  active && (
+    <div
+      id="cookie-consent"
+      class="fixed inset-x-3 bottom-3 z-40 hidden max-w-xl bg-wood p-5 text-cream md:inset-x-auto md:bottom-6 md:left-6 md:p-6"
+      role="dialog"
+      aria-live="polite"
+      aria-label="Согласие на cookie"
+      data-metrika-id={analytics.yandexMetrikaId}
+    >
+      <p class="text-[0.9375rem] leading-relaxed">
+        Сайт может использовать Яндекс Метрику, чтобы понимать, как им пользуются. Она включится, только если вы согласитесь. Подробнее
+        в&nbsp;
+        <a class="underline underline-offset-4" href={legalPages.policy.href}>
+          политике обработки персональных данных
+        </a>
+        .
+      </p>
+      <div class="mt-4 grid grid-cols-2 gap-3">
+        <button type="button" class="btn border border-cream/60 text-cream hover:bg-cream hover:text-wood" data-consent="accepted">
+          Принять
+        </button>
+        <button type="button" class="btn border border-cream/60 text-cream hover:bg-cream hover:text-wood" data-consent="rejected">
+          Отклонить
+        </button>
+      </div>
+    </div>
+  )
+}
+
+<script>
+  const KEY = "hz-cookie-consent";
+  const banner = document.getElementById("cookie-consent");
+  const id = Number(banner?.dataset.metrikaId);
+  const w = window as any;
+
+  const loadMetrika = () => {
+    if (w.ym) return;
+    w.ym = function () {
+      (w.ym.a = w.ym.a || []).push(arguments);
+    };
+    w.ym.l = Date.now();
+    const s = document.createElement("script");
+    s.async = true;
+    s.src = "https://mc.yandex.ru/metrika/tag.js";
+    document.head.appendChild(s);
+    // Вебвизор выключен; в цели передаются только названия кнопок, без телефонов и имён.
+    w.ym(id, "init", { clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: false });
+    document.addEventListener("click", (e) => {
+      const goal = (e.target as HTMLElement).closest<HTMLElement>("[data-goal]")?.dataset.goal;
+      if (goal) w.ym(id, "reachGoal", goal);
+    });
+  };
+
+  if (banner && id) {
+    const saved = localStorage.getItem(KEY);
+    if (saved === "accepted") loadMetrika();
+    if (!saved) banner.classList.remove("hidden");
+
+    banner.querySelectorAll<HTMLButtonElement>("[data-consent]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const choice = b.dataset.consent!;
+        localStorage.setItem(KEY, choice);
+        banner.classList.add("hidden");
+        if (choice === "accepted") loadMetrika();
+        else if (w.ym) location.reload();
+      }),
+    );
+
+    document.querySelectorAll("[data-cookie-settings]").forEach((b) => b.addEventListener("click", () => banner.classList.remove("hidden")));
+  }
+</script>

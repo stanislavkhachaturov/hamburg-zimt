@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import Photo from "../Photo.astro";
+import ProductFacts from "../ProductFacts.astro";
 import { priceNote, links } from "../../config/site";
 
 interface Props {
@@ -45,12 +46,12 @@ const { products } = Astro.props;
                   : "col-span-4 md:col-span-6 lg:col-span-5 lg:col-start-8"
               }
             >
-              <h3 id={`p-${p.name}`} class="product-title text-burgundy" lang="de">
-                {p.name}
+              <h3 id={`p-${p.name}`}>
+                <span class="product-title block text-burgundy">{p.title}</span>
+                <span class="mt-2 block font-display text-[1.375rem] leading-tight text-wood-soft" lang="de">
+                  {p.name}
+                </span>
               </h3>
-              <p class="mt-2 text-[0.9375rem] text-wood-soft">
-                {p.pronunciation}, {p.subtitle}
-              </p>
               <p class="mt-6 font-display text-[1.375rem] leading-[1.38] md:text-[1.5rem]">{p.lead}</p>
               <div class="measure mt-5 space-y-4">
                 {p.description.map((d) => (
@@ -62,7 +63,8 @@ const { products } = Astro.props;
                   <li>{c}</li>
                 ))}
               </ul>
-              <p class="mt-7 border-t rule pt-4 text-sm text-wood-soft">
+              <ProductFacts facts={p.facts} class="mt-7 border-t rule pt-5" />
+              <p class="mt-6 text-sm text-wood-soft">
                 {priceNote}
                 <a class="link-quiet ml-1 text-wood" href={links.phone} data-goal="call">
                   Позвонить
