@@ -1,0 +1,86 @@
+name: Деплой в Yandex Object Storage
+
+# Собирает сайт и выгружает dist/ в бакет при каждом пуше в main.
+# Можно запустить и вручную: вкладка Actions → этот workflow → Run workflow.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Два деплоя подряд не идут одновременно: второй ждёт, пока закончится первый.
+concurrency:
+  group: deploy-yandex
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Сборка и выгрузка в бакет
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      YC_BUCKET: ${{ vars.YC_BUCKET }}
+      PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
+    steps:
+      - name: Проверить настройки деплоя
+        id: config
+        env:
+          HAS_KEY_ID: ${{ secrets.YC_ACCESS_KEY_ID != '' }}
+          HAS_SECRET: ${{ secrets.YC_SECRET_ACCESS_KEY != '' }}
+        run: |
+          missing=()
+          [[ -n "$YC_BUCKET" ]] || missing+=("переменная YC_BUCKET")
+          [[ "$HAS_KEY_ID" == "true" ]] || missing+=("секрет YC_ACCESS_KEY_ID")
+          [[ "$HAS_SECRET" == "true" ]] || missing+=("секрет YC_SECRET_ACCESS_KEY")
+
+          # Адрес сайта для canonical и og:image. Бакет называется как домен,
+          # поэтому без отдельной переменной берём https://<имя бакета>.
+          site_url="${PUBLIC_SITE_URL:-}"
+          if [[ -z "$site_url" && -n "$YC_BUCKET" ]]; then
+            site_url="https://${YC_BUCKET}"
+          fi
+          echo "PUBLIC_SITE_URL=${site_url}" >> "$GITHUB_ENV"
+
+          if ((${#missing[@]})); then
+            list=$(printf '%s, ' "${missing[@]}")
+            list="${list%, }"
+            msg="Сайт будет собран, но не выгружен: в настройках репозитория не заданы ${list}. Settings → Secrets and variables → Actions. Подробно: README, раздел «Хостинг и деплой»."
+            echo "::notice title=Деплой пропущен::${msg}"
+            {
+              echo "### Деплой пропущен"
+              echo
+              echo "${msg}"
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Установить зависимости
+        run: npm ci
+
+      - name: Собрать сайт
+        run: npm run build
+
+      - name: Выгрузить dist в бакет
+        if: steps.config.outputs.ready == 'true'
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.YC_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.YC_SECRET_ACCESS_KEY }}
+        run: |
+          bash scripts/deploy-yandex.sh
+          {
+            echo "### Сайт выгружен в бакет ${YC_BUCKET}"
+            echo
+            echo "- Технический адрес: http://${YC_BUCKET}.website.yandexcloud.net/"
+            echo "- Свой домен (после настройки DNS и сертификата): https://${YC_BUCKET}/"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,29 @@
+---
+// Собирается в dist/404.html. В бакете Object Storage этот файл указан как страница ошибки.
+import Base from "../layouts/Base.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import CookieConsent from "../components/CookieConsent.astro";
+import { site, contacts } from "../config/site";
+---
+
+<Base title={`Страница не найдена — ${site.name}`} description={`Такой страницы нет. ${site.name}, ${site.tagline.toLowerCase()}.`}>
+  <meta slot="head" name="robots" content="noindex" />
+  <Header />
+  <main id="main" tabindex="-1" class="wrap pb-28 pt-12 md:pb-36 md:pt-20">
+    <div class="grid-12">
+      <div class="col-span-4 md:col-span-6 lg:col-span-8 lg:col-start-3">
+        <h1 class="font-display text-[clamp(2rem,4.4vw,3.5rem)] leading-[1.08]">Такой страницы нет</h1>
+        <p class="measure mt-8">
+          Возможно, ссылка устарела или в&nbsp;адресе опечатка. Всё о&nbsp;выпечке и&nbsp;заказе есть на&nbsp;главной странице.
+        </p>
+        <p class="measure mt-4">
+          Заказать по&nbsp;телефону: <a class="link-quiet text-wood" href={contacts.phone.href} data-goal="call">{contacts.phone.display}</a>
+        </p>
+        <a class="btn btn-primary mt-10" href="/">На главную</a>
+      </div>
+    </div>
+  </main>
+  <Footer />
+  <CookieConsent />
+</Base>

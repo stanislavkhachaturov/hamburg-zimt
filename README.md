@@ -15,11 +15,39 @@ npm run build     # готовый сайт в папке dist/
 npm run preview   # посмотреть собранный dist/
 ```
 
-## Публикация на Vercel
+## Хостинг и деплой
 
-Ничего настраивать не нужно: Vercel сам определяет Astro, команда сборки `npm run build`, папка `dist`.
+Сайт лежит в бакете **Yandex Object Storage** с включённым хостингом статического сайта. Бакет называется как домен (например, `hamburg-zimt.ru`), HTTPS даёт бесплатный сертификат Let's Encrypt из Certificate Manager, привязанный прямо к бакету. CDN нет: так сайт отдаётся с общего адреса `website.yandexcloud.net`, у которого больше шансов открыться в режиме белых списков мобильного интернета.
 
-Адрес сайта для ссылок в превью (og-картинка, canonical) Vercel подставит сам. Если подключён свой домен, задайте переменную окружения `PUBLIC_SITE_URL`, например `https://ваш-домен.ru`.
+**Как работает деплой.** При каждом пуше в `main` GitHub Actions ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)) ставит зависимости, выполняет `npm run build` и скриптом [`scripts/deploy-yandex.sh`](scripts/deploy-yandex.sh) синхронизирует `dist/` с бакетом по S3 API (`https://storage.yandexcloud.net`, регион `ru-central1`):
+
+- у каждого файла правильный `Content-Type` по расширению;
+- `_astro/` (файлы с хешем в имени: стили, скрипты, шрифты) кэшируются браузером на год, HTML не кэшируется (`no-cache`), остальные файлы из `public/` на час;
+- сначала загружаются ассеты, потом HTML, в конце из бакета удаляются файлы, которых больше нет в `dist/`.
+
+Запустить деплой вручную: вкладка **Actions** → «Деплой в Yandex Object Storage» → **Run workflow**. Результат и адрес сайта видны в сводке запуска.
+
+**Настройки репозитория** (Settings → Secrets and variables → Actions):
+
+| Где | Имя | Значение |
+|---|---|---|
+| Variables | `YC_BUCKET` | Имя бакета, оно же домен: `hamburg-zimt.ru` |
+| Secrets | `YC_ACCESS_KEY_ID` | Идентификатор статического ключа сервисного аккаунта |
+| Secrets | `YC_SECRET_ACCESS_KEY` | Секретный ключ того же ключа |
+| Variables, необязательно | `PUBLIC_SITE_URL` | Адрес сайта для canonical и картинки превью. Если не задан, берётся `https://<YC_BUCKET>` |
+
+Пока этих настроек нет, workflow собирает сайт и завершается успешно с пометкой «Деплой пропущен», ничего не выгружая.
+
+**Бакет.** Хостинг включён, главная страница `index.html`, страница ошибки `404.html`. Страницы собираются как `папка/index.html`, поэтому адреса вида `/politika-pd/` открываются сами, а `/politika-pd` без слэша бакет перенаправляет на адрес со слэшем. Несуществующий адрес показывает `src/pages/404.astro`.
+
+Пошаговая настройка аккаунта, бакета, ключей, домена и сертификата для владелицы ведётся в документах проекта (`docs/yandex-cloud-deploy.md`).
+
+Выгрузить вручную со своего компьютера (нужен [AWS CLI](https://yandex.cloud/ru/docs/storage/tools/aws-cli)):
+
+```bash
+npm run build
+YC_BUCKET=hamburg-zimt.ru AWS_ACCESS_KEY_ID=... AWS_SECRET_ACCESS_KEY=... bash scripts/deploy-yandex.sh
+```
 
 ## Где что менять
 
@@ -37,6 +65,7 @@ npm run preview   # посмотреть собранный dist/
 | Доставка и самовывоз | `src/components/sections/Delivery.astro` |
 | Как заказать | `src/components/sections/HowToOrder.astro` |
 | Вопросы и ответы | `src/components/sections/Faq.astro` |
+| Страница «Такой страницы нет» (404) | `src/pages/404.astro` |
 | Политика и согласие на обработку персональных данных | `src/pages/politika-pd.astro`, `src/pages/soglasie-pd.astro`. Тексты готовит владелица с юристом; когда текст утверждён, поставьте `ready` в `<Legal ... ready>`, чтобы снять запрет индексации |
 
 При сборке в консоли появляется список оставшихся заглушек из `site.ts`.
