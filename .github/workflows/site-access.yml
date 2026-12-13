@@ -1,0 +1,57 @@
+name: Аварийное закрытие и открытие сайта
+
+# Ручной запуск: Actions → этот workflow → Run workflow → выбрать действие.
+# close — посетители получают 403, деплой и консоль работают; open — вернуть доступ; status — посмотреть.
+# Ключу из секретов нужна роль storage.configurer на бакет (кроме storage.editor для деплоя).
+# Подробно: docs/ddos-cost-plan.md в документах проекта.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "close — закрыть сайт, open — открыть, status — проверить"
+        type: choice
+        required: true
+        default: status
+        options:
+          - status
+          - close
+          - open
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-access
+  cancel-in-progress: false
+
+jobs:
+  access:
+    name: "Доступ к сайту: ${{ inputs.action }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      YC_BUCKET: ${{ vars.YC_BUCKET }}
+    steps:
+      - name: Проверить настройки
+        env:
+          HAS_KEY_ID: ${{ secrets.YC_ACCESS_KEY_ID != '' }}
+          HAS_SECRET: ${{ secrets.YC_SECRET_ACCESS_KEY != '' }}
+        run: |
+          missing=()
+          [[ -n "$YC_BUCKET" ]] || missing+=("переменная YC_BUCKET")
+          [[ "$HAS_KEY_ID" == "true" ]] || missing+=("секрет YC_ACCESS_KEY_ID")
+          [[ "$HAS_SECRET" == "true" ]] || missing+=("секрет YC_SECRET_ACCESS_KEY")
+          if ((${#missing[@]})); then
+            list=$(printf '%s, ' "${missing[@]}")
+            echo "::error title=Нет настроек::Не заданы ${list%, }. Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v7
+
+      - name: Выполнить действие
+        env:
+          ACTION: ${{ inputs.action }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.YC_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.YC_SECRET_ACCESS_KEY }}
+        run: bash scripts/site-access.sh "$ACTION"

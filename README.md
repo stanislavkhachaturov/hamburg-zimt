@@ -42,6 +42,10 @@ npm run preview   # посмотреть собранный dist/
 
 Пошаговая настройка аккаунта, бакета, ключей, домена и сертификата для владелицы ведётся в документах проекта (`docs/yandex-cloud-deploy.md`).
 
+**Аварийное закрытие.** Workflow [`.github/workflows/site-access.yml`](.github/workflows/site-access.yml) запускается вручную (Actions → «Аварийное закрытие и открытие сайта» → Run workflow) с действием `close`, `open` или `status`. Скрипт [`scripts/site-access.sh`](scripts/site-access.sh) ставит на бакет политику доступа, которая пропускает только ключ деплоя и консоль: посетители получают 403, деплой продолжает работать. `open` снимает только эту политику. Секреты те же, что у деплоя; сервисному аккаунту кроме `storage.editor` нужна роль `storage.configurer` на бакет. Отклонённые запросы Object Storage тоже тарифицирует, закрытие убирает плату за трафик. План на случай атаки и роста расходов — `docs/ddos-cost-plan.md` в документах проекта.
+
+**MCP Яндекс Облака для Cursor.** В [`.cursor/mcp.json`](.cursor/mcp.json) подключены официальные серверы через `@yandex-cloud/mcp` (версия закреплена): `yandex-cloud-docs` без входа, `yandex-cloud-toolkit` и `yandex-cloud-functions` со входом через браузер (OAuth, действуют с правами вошедшего). Токенов и ключей в файле нет. Нужен Node.js 18+. Настройка и вход — `docs/yandex-cloud-deploy.md`, шаг 16.
+
 Выгрузить вручную со своего компьютера (нужен [AWS CLI](https://yandex.cloud/ru/docs/storage/tools/aws-cli)):
 
 ```bash
