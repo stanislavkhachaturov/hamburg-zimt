@@ -2,7 +2,7 @@
 # Выгружает собранный сайт (dist/) в бакет Yandex Object Storage по S3 API.
 #
 # Нужны переменные окружения:
-#   YC_BUCKET              имя бакета (совпадает с доменом, например hamburg-zimt.ru)
+#   YC_BUCKET              имя бакета (совпадает с адресом сайта, например www.hamburg-zimt.ru)
 #   AWS_ACCESS_KEY_ID      идентификатор статического ключа сервисного аккаунта
 #   AWS_SECRET_ACCESS_KEY  секретный ключ
 # Необязательные: DIST (по умолчанию dist), S3_ENDPOINT (по умолчанию https://storage.yandexcloud.net).

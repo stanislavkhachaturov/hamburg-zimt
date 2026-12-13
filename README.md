@@ -17,7 +17,7 @@ npm run preview   # посмотреть собранный dist/
 
 ## Хостинг и деплой
 
-Сайт лежит в бакете **Yandex Object Storage** с включённым хостингом статического сайта. Бакет называется как домен (например, `hamburg-zimt.ru`), HTTPS даёт бесплатный сертификат Let's Encrypt из Certificate Manager, привязанный прямо к бакету. CDN нет: так сайт отдаётся с общего адреса `website.yandexcloud.net`, у которого больше шансов открыться в режиме белых списков мобильного интернета.
+Сайт лежит в бакете **Yandex Object Storage** с включённым хостингом статического сайта. Основной адрес — `www.<домен>`, бакет с сайтом называется так же (например, `www.hamburg-zimt.ru`); второй, пустой бакет `hamburg-zimt.ru` переадресует адрес без www на основной. DNS остаётся бесплатным у регистратора: CNAME для `www`, записи A/AAAA голого домена на адрес `website.yandexcloud.net` (его раз в неделю сверяет `.github/workflows/dns-check.yml`). HTTPS даёт бесплатный сертификат Let's Encrypt из Certificate Manager, привязанный прямо к бакету. CDN нет: так сайт отдаётся с общего адреса `website.yandexcloud.net`, у которого больше шансов открыться в режиме белых списков мобильного интернета.
 
 **Как работает деплой.** При каждом пуше в `main` GitHub Actions ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)) ставит зависимости, выполняет `npm run build` и скриптом [`scripts/deploy-yandex.sh`](scripts/deploy-yandex.sh) синхронизирует `dist/` с бакетом по S3 API (`https://storage.yandexcloud.net`, регион `ru-central1`):
 
@@ -31,7 +31,7 @@ npm run preview   # посмотреть собранный dist/
 
 | Где | Имя | Значение |
 |---|---|---|
-| Variables | `YC_BUCKET` | Имя бакета, оно же домен: `hamburg-zimt.ru` |
+| Variables | `YC_BUCKET` | Имя основного бакета, оно же адрес сайта: `www.hamburg-zimt.ru` |
 | Secrets | `YC_ACCESS_KEY_ID` | Идентификатор статического ключа сервисного аккаунта |
 | Secrets | `YC_SECRET_ACCESS_KEY` | Секретный ключ того же ключа |
 | Variables, необязательно | `PUBLIC_SITE_URL` | Адрес сайта для canonical и картинки превью. Если не задан, берётся `https://<YC_BUCKET>` |
@@ -46,7 +46,7 @@ npm run preview   # посмотреть собранный dist/
 
 ```bash
 npm run build
-YC_BUCKET=hamburg-zimt.ru AWS_ACCESS_KEY_ID=... AWS_SECRET_ACCESS_KEY=... bash scripts/deploy-yandex.sh
+YC_BUCKET=www.hamburg-zimt.ru AWS_ACCESS_KEY_ID=... AWS_SECRET_ACCESS_KEY=... bash scripts/deploy-yandex.sh
 ```
 
 ## Где что менять

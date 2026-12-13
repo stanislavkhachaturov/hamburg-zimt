@@ -1,0 +1,52 @@
+name: Проверка адреса без www
+
+# Адрес без www указывает записью A на текущий IP website.yandexcloud.net.
+# Яндекс этот IP не документирует, поэтому раз в неделю сверяем его
+# и проверяем переадресацию на www. Красный запуск = письмо владелице.
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: startsWith(vars.YC_BUCKET, 'www.')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      YC_BUCKET: ${{ vars.YC_BUCKET }}
+    steps:
+      - name: Сверить записи A и AAAA
+        run: |
+          apex="${YC_BUCKET#www.}"
+          fail=0
+          for type in A AAAA; do
+            want=$(dig +short "$type" website.yandexcloud.net | sort | paste -sd ' ' -)
+            have=$(dig +short "$type" "$apex" | sort | paste -sd ' ' -)
+            echo "$type $apex: ${have:-нет записи}; website.yandexcloud.net: ${want:-нет записи}"
+            if [ -n "$want" ] && [ "$have" != "$want" ]; then
+              echo "::error title=Запись $type устарела::У $apex запись $type «${have:-нет}», а у website.yandexcloud.net «$want». Впишите новое значение в DNS у Timeweb."
+              fail=1
+            fi
+          done
+          exit "$fail"
+
+      - name: Проверить переадресацию на www
+        run: |
+          apex="${YC_BUCKET#www.}"
+          location=$(curl -sS -o /dev/null --max-time 20 -w '%{redirect_url}' "https://${apex}/")
+          echo "https://${apex}/ → ${location:-без переадресации}"
+          case "$location" in
+            "https://${YC_BUCKET}"*) ;;
+            *)
+              echo "::error title=Нет переадресации::https://${apex}/ не ведёт на https://${YC_BUCKET}/. Проверьте бакет ${apex} (режим «Переадресация») и сертификат."
+              exit 1
+              ;;
+          esac
+          code=$(curl -sS -o /dev/null --max-time 20 -w '%{http_code}' "https://${YC_BUCKET}/")
+          echo "https://${YC_BUCKET}/ → $code"
+          [ "$code" = "200" ] || { echo "::error title=Сайт не отвечает::https://${YC_BUCKET}/ вернул $code."; exit 1; }
