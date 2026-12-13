@@ -35,19 +35,23 @@ async function knockOut(input, { crop } = {}) {
 // Нижний край горизонтального логотипа обрезан посередине линии в самом файле, его убираем.
 const horizontal = await knockOut("brand/logo-horizontal.jpg", { crop: { left: 0, top: 0, width: 700, height: 210 } });
 const horizontalPng = await horizontal.png({ compressionLevel: 9 }).toBuffer();
-fs.writeFileSync(`${out}/logo-horizontal.png`, horizontalPng);
 
+// Логотипы двухцветные, поэтому палитра из 256 цветов на глаз неотличима от полноцветного PNG,
+// а файл в 3–4 раза легче. Каждый килобайт здесь — плата за трафик при наплыве ботов.
+const palette = (quality) => ({ palette: true, quality, effort: 10, compressionLevel: 9 });
+await sharp(horizontalPng).png(palette(100)).toFile(`${out}/logo-horizontal.png`);
+
+// Круглый логотип показывается не шире 168 CSS-пикселей: 512 px хватает и для экранов с плотностью 3x.
 const round = await knockOut("brand/logo-round.jpg");
-const roundPng = await round.resize(720, 720, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png({ compressionLevel: 9 }).toBuffer();
-fs.writeFileSync(`${out}/logo-round.png`, roundPng);
+await round.resize(512, 512, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png(palette(100)).toFile(`${out}/logo-round.png`);
 
 // Иконки: круглый логотип как есть, на родном креме.
 const roundSrc = sharp("brand/logo-round.jpg").extract({ left: 14, top: 14, width: 1226, height: 1226 });
-await roundSrc.clone().resize(180, 180).png().toFile("public/apple-touch-icon.png");
-await roundSrc.clone().resize(192, 192).png().toFile("public/icon-192.png");
-await roundSrc.clone().resize(512, 512).png().toFile("public/icon-512.png");
-await roundSrc.clone().resize(48, 48).png().toFile("public/favicon-48.png");
-await roundSrc.clone().resize(32, 32).png().toFile("public/favicon-32.png");
+await roundSrc.clone().resize(180, 180).png(palette(100)).toFile("public/apple-touch-icon.png");
+await roundSrc.clone().resize(192, 192).png(palette(100)).toFile("public/icon-192.png");
+await roundSrc.clone().resize(512, 512).png(palette(90)).toFile("public/icon-512.png");
+await roundSrc.clone().resize(48, 48).png(palette(100)).toFile("public/favicon-48.png");
+await roundSrc.clone().resize(32, 32).png(palette(100)).toFile("public/favicon-32.png");
 
 // Prata из Fontsource лежит в WOFF, а libvips читает только TTF/OTF: распаковываем таблицы во временный TTF.
 function woffToTtf(woffPath) {

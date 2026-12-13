@@ -10,7 +10,7 @@ interface Props {
 }
 const { variant, class: cls = "" } = Astro.props;
 const src = variant === "horizontal" ? "/images/logo-horizontal.png" : "/images/logo-round.png";
-const [w, h] = variant === "horizontal" ? [700, 199] : [720, 720];
+const [w, h] = variant === "horizontal" ? [700, 199] : [512, 512];
 ---
 
 <span class={`block ${cls}`}>

@@ -5,7 +5,8 @@
 #   YC_BUCKET              имя бакета (совпадает с адресом сайта, например www.hamburg-zimt.ru)
 #   AWS_ACCESS_KEY_ID      идентификатор статического ключа сервисного аккаунта
 #   AWS_SECRET_ACCESS_KEY  секретный ключ
-# Необязательные: DIST (по умолчанию dist), S3_ENDPOINT (по умолчанию https://storage.yandexcloud.net).
+# Необязательные: DIST (по умолчанию dist), S3_ENDPOINT (по умолчанию https://storage.yandexcloud.net),
+#   GZIP=0 чтобы выгрузить без сжатия, SITE_URL для проверки сжатия (по умолчанию адрес хостинга бакета).
 #
 # Порядок важен: сначала хешированные ассеты, потом остальные файлы, потом HTML,
 # и только в конце удаление устаревших файлов. Так открытая у посетителя страница
@@ -19,6 +20,7 @@ set -euo pipefail
 DIST="${DIST:-dist}"
 ENDPOINT="${S3_ENDPOINT:-https://storage.yandexcloud.net}"
 DEST="s3://${YC_BUCKET}"
+SITE_URL="${SITE_URL:-http://${YC_BUCKET}.website.yandexcloud.net}"
 
 export AWS_DEFAULT_REGION="${AWS_DEFAULT_REGION:-ru-central1}"
 # Новые версии AWS CLI по умолчанию считают контрольные суммы CRC, которые не все
@@ -82,15 +84,54 @@ check_known() {
   done
 }
 
+# Object Storage не сжимает ответы сам, поэтому текстовые файлы выгружаем заранее сжатыми gzip
+# с заголовком Content-Encoding: так главный скрипт весит ~50 КБ вместо ~135 КБ.
+GZIP_EXTS=(html css js mjs json webmanifest xml txt svg)
+declare -A GZIPPED=()
+
 upload() {
   local src="$1" dest="$2" ext="$3" cache="$4"
   shift 4
+  local encoding=()
+  [[ -n "${GZIPPED[$ext]:-}" ]] && encoding=(--content-encoding gzip)
   # Фильтры AWS CLI: более поздний перекрывает более ранний.
   s3 sync "$src" "$dest" --exclude "*" --include "*.${ext}" --include "*.${ext^^}" "$@" "${EXCLUDES[@]}" \
-    --content-type "${TYPES[$ext]}" --cache-control "$cache"
+    --content-type "${TYPES[$ext]}" --cache-control "$cache" "${encoding[@]}"
+}
+
+# Сжатые файлы отдаём, только если сайт действительно возвращает Content-Encoding: проверяем
+# на маленьком файле через адрес хостинга. Иначе браузер получил бы нераспакованный gzip.
+# Проверочный файл удаляется последним проходом синхронизации (его нет в dist/).
+gzip_supported() {
+  local probe="gzip-check.txt" tmp headers body
+  tmp=$(mktemp -d)
+  printf 'gzip-ok' | gzip -9 -n > "${tmp}/${probe}"
+  aws --endpoint-url "$ENDPOINT" s3 cp "${tmp}/${probe}" "${DEST}/${probe}" --only-show-errors \
+    --content-type "text/plain; charset=utf-8" --content-encoding gzip --cache-control "no-store" || { rm -rf "$tmp"; return 1; }
+  headers=$(curl -s --max-time 20 --compressed -D - -o "${tmp}/body" "${SITE_URL}/${probe}" || true)
+  body=$(cat "${tmp}/body" 2>/dev/null || true)
+  rm -rf "$tmp"
+  grep -qiE '^content-encoding:[[:space:]]*gzip' <<<"$headers" && [[ "$body" == "gzip-ok" ]]
 }
 
 echo "Выгрузка ${DIST}/ в ${DEST} (${ENDPOINT})"
+
+STAGE=$(mktemp -d)
+trap 'rm -rf "$STAGE"' EXIT
+cp -a "${DIST}/." "$STAGE/"
+
+if [[ "${GZIP:-1}" == "1" ]]; then
+  if gzip_supported; then
+    for ext in "${GZIP_EXTS[@]}"; do
+      GZIPPED[$ext]=1
+      find "$STAGE" -type f \( -iname "*.${ext}" \) ! -path "*/.well-known/*" -exec sh -c 'gzip -9 -n -c "$1" > "$1.gz" && mv "$1.gz" "$1"' _ {} \;
+    done
+    echo "  текстовые файлы сжаты gzip"
+  else
+    echo "::warning::Сайт не вернул Content-Encoding: gzip на проверочный файл (хостинг ещё не включён или не поддерживает заголовок). Файлы выгружены без сжатия."
+  fi
+fi
+DIST="$STAGE"
 
 if [[ -d "${DIST}/_astro" ]]; then
   mapfile -t astro_exts < <(extensions "${DIST}/_astro")
