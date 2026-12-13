@@ -18,7 +18,7 @@ const items = [
 ---
 
 <section id="delivery" aria-labelledby="delivery-title" class="bg-cream-deep" tabindex="-1">
-  <div class="wrap grid-12 gap-y-12 py-24 md:py-32">
+  <div class="wrap grid-12 gap-y-10 py-16 md:gap-y-12 md:py-32">
     <div class="col-span-4 md:col-span-6 lg:col-span-5">
       <h2 id="delivery-title" class="section-title">Доставка и&nbsp;самовывоз</h2>
       <p class="lead mt-6 text-wood-soft">{site.location}</p>
@@ -26,7 +26,7 @@ const items = [
     <dl class="col-span-4 md:col-span-6 lg:col-span-6 lg:col-start-7 border-t border-wood/20">
       {
         items.map((it) => (
-          <div class="grid gap-2 border-b border-wood/20 py-7 md:grid-cols-[11rem_1fr] md:gap-8">
+          <div class="grid gap-2 border-b border-wood/20 py-6 md:grid-cols-[11rem_1fr] md:gap-8 md:py-7">
             <dt class="font-display text-2xl leading-tight">{it.title}</dt>
             <dd class="measure text-wood">{it.text}</dd>
           </div>

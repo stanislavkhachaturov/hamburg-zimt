@@ -14,7 +14,7 @@ const notes = ["Хрустящие края и нежная серединка",
 ---
 
 <section id="baking" aria-labelledby="featured-title" class="on-burgundy bg-burgundy text-cream" data-layers tabindex="-1">
-  <div class="wrap grid-12 min-h-screen items-center gap-y-12 py-20 lg:py-10">
+  <div class="wrap grid-12 items-center lg:min-h-screen gap-y-10 py-16 lg:py-10">
     <div class="col-span-4 md:col-span-6 lg:col-span-5">
       <p class="text-sm font-medium opacity-75">Сердце пекарни</p>
       <h2 id="featured-title" class="mt-3">
@@ -48,21 +48,21 @@ const notes = ["Хрустящие края и нежная серединка",
       </OrderButtons>
     </div>
     <div class="col-span-4 md:col-span-6 lg:col-span-5 lg:col-start-8">
-      <div data-layers-frame class="featured-frame">
-        <Photo file={p.photo.file} ratio={p.photo.ratio} tone="burgundy" title={p.photo.title} shot={p.photo.shot} alt={p.photo.alt} position={p.photo.position} />
+      <div class="featured-side lg:ml-auto">
+        <div data-layers-frame>
+          <Photo file={p.photo.file} ratio={p.photo.ratio} tone="burgundy" title={p.photo.title} shot={p.photo.shot} alt={p.photo.alt} position={p.photo.position} />
+        </div>
+        <p class="mt-3 text-sm font-medium opacity-75">{p.photo.caption}</p>
+        <ProductFacts facts={p.facts} class="mt-6 border-t border-cream/20 pt-5" />
       </div>
-      <p class="mt-3 text-sm font-medium opacity-75">{p.photo.caption}</p>
-      <ProductFacts facts={p.facts} class="mt-6 border-t border-cream/20 pt-5 lg:grid-cols-3" />
     </div>
   </div>
 </section>
 
 <style>
   /* На десктопе секция закрепляется, поэтому кадр с подписью и сведениями должен помещаться в экран. */
-  @media (min-width: 1024px) {
-    .featured-frame,
-    .featured-frame + p,
-    .featured-frame ~ dl {
+  @media (min-width: 1024px) and (min-height: 860px) {
+    .featured-side {
       max-width: calc((100vh - 340px) * 0.8);
     }
   }

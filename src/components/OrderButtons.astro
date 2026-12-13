@@ -1,6 +1,6 @@
 ---
-// Три канала заказа. Все ссылки и номера — в src/config/site.ts.
-// WhatsApp и Telegram только текстом: без иконок и логотипов. У WhatsApp звёздочка и пометка о Meta.
+// Два канала заказа: телефон и WhatsApp. Все ссылки и номера — в src/config/site.ts.
+// WhatsApp только текстом: без иконок и логотипов. У WhatsApp звёздочка и пометка о Meta.
 import { links, metaNote } from "../config/site";
 
 interface Props {
@@ -16,10 +16,7 @@ const { class: cls = "", align = "start" } = Astro.props;
     <a class="btn btn-secondary" href={links.whatsapp} target="_blank" rel="noopener" data-goal="whatsapp">
       Написать в WhatsApp<span aria-hidden="true">*</span>
     </a>
-    <a class="link-quiet self-start sm:ml-2 sm:self-center" href={links.telegram} target="_blank" rel="noopener" data-goal="telegram">
-      Telegram
-    </a>
   </div>
   <slot />
-  <p class={`mt-2 max-w-[46ch] text-[0.8125rem] leading-snug opacity-70 ${align === "end" ? "lg:ml-auto lg:text-right" : ""}`}>* {metaNote}</p>
+  <p class={`mt-3 max-w-[46ch] text-[0.8125rem] leading-snug opacity-75 ${align === "end" ? "lg:ml-auto lg:text-right" : ""}`}>* {metaNote}</p>
 </div>

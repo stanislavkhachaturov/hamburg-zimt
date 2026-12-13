@@ -14,7 +14,6 @@
   --font-display: "Prata", "Times New Roman", serif;
   --font-sans: "Onest Variable", system-ui, sans-serif;
 
-  --text-wordmark: clamp(4.25rem, 15.2vw, 15.5rem);
   --text-h2: clamp(2.5rem, 5.6vw, 4.75rem);
   --text-h3: clamp(1.875rem, 3.2vw, 2.75rem);
   --text-lead: clamp(1.375rem, 2.1vw, 1.875rem);
@@ -52,6 +51,9 @@
   :focus-visible {
     outline: 2px solid var(--color-burgundy);
     outline-offset: 3px;
+  }
+  [tabindex="-1"]:focus {
+    outline: none;
   }
   .on-burgundy :focus-visible {
     outline-color: var(--color-crust);
@@ -129,12 +131,17 @@
   }
 
   .link-quiet {
+    position: relative;
     font-weight: 500;
     font-size: 0.9375rem;
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 4px;
-    padding-block: 12px;
+  }
+  .link-quiet::after {
+    content: "";
+    position: absolute;
+    inset: -14px -6px;
   }
   .link-quiet:hover {
     color: var(--color-burgundy);
@@ -144,6 +151,9 @@
     text-decoration-thickness: 2px;
   }
   .link-nav {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     text-underline-offset: 6px;
     transition: color 160ms ease;
   }

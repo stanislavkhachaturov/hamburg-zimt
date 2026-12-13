@@ -1,6 +1,12 @@
 ---
 import "../styles/global.css";
+import prataCyrillic from "@fontsource/prata/files/prata-cyrillic-400-normal.woff2?url";
+import prataLatin from "@fontsource/prata/files/prata-latin-400-normal.woff2?url";
+import onestCyrillic from "@fontsource-variable/onest/files/onest-cyrillic-wght-normal.woff2?url";
+import onestLatin from "@fontsource-variable/onest/files/onest-latin-wght-normal.woff2?url";
 import { brandFull } from "../config/site";
+
+const fonts = [prataCyrillic, prataLatin, onestCyrillic, onestLatin];
 
 interface Props {
   title: string;
@@ -20,6 +26,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
     <meta name="description" content={description} />
     {canonical && <link rel="canonical" href={canonical} />}
     <meta name="theme-color" content="#f6ecdf" />
+    {fonts.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png" />
     <link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png" />

@@ -10,8 +10,8 @@ interface Props {
 const { products } = Astro.props;
 ---
 
-<section aria-labelledby="more-title" class="border-t rule">
-  <div class="wrap pb-12 pt-24 md:pt-32">
+<section aria-labelledby="more-title" class="border-t rule pb-6 md:pb-0">
+  <div class="wrap pb-2 pt-16 md:pb-12 md:pt-32">
     <div class="grid-12">
       <div class="col-span-4 md:col-span-6 lg:col-span-7">
         <h2 id="more-title" class="section-title">Не&nbsp;только булочки</h2>
@@ -24,12 +24,12 @@ const { products } = Astro.props;
     products.map(({ data: p }, i) => {
       const flip = i % 2 === 1;
       return (
-        <article class="wrap py-14 md:py-20" aria-labelledby={`p-${p.name}`}>
-          <div class="grid-12 items-center gap-y-10">
+        <article class="wrap py-10 md:py-20" aria-labelledby={`p-${p.name}`}>
+          <div class="grid-12 items-center gap-y-8 md:gap-y-10">
             <Photo
               class={
                 flip
-                  ? "col-span-4 md:col-span-6 lg:col-span-7 lg:col-start-6 lg:row-start-1"
+                  ? "col-span-4 md:col-span-6 lg:col-span-6 lg:col-start-7 lg:row-start-1"
                   : "col-span-4 md:col-span-4 lg:col-span-5"
               }
               file={p.photo.file}
@@ -43,7 +43,7 @@ const { products } = Astro.props;
             <div
               class={
                 flip
-                  ? "col-span-4 md:col-span-6 lg:col-span-4 lg:col-start-1 lg:row-start-1"
+                  ? "col-span-4 md:col-span-6 lg:col-span-5 lg:col-start-1 lg:row-start-1"
                   : "col-span-4 md:col-span-6 lg:col-span-5 lg:col-start-8"
               }
             >
@@ -59,7 +59,7 @@ const { products } = Astro.props;
                   <p>{d}</p>
                 ))}
               </div>
-              <ul class="mt-7 flex flex-wrap gap-x-6 gap-y-1 text-[0.9375rem] font-medium" aria-label="Особенности">
+              <ul class="mt-7 grid grid-cols-2 gap-x-5 gap-y-2 text-[0.9375rem] font-medium leading-snug sm:flex sm:flex-wrap sm:gap-x-6 sm:gap-y-1" aria-label="Особенности">
                 {p.composition.map((c) => (
                   <li>{c}</li>
                 ))}

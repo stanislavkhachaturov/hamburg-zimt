@@ -31,10 +31,11 @@ const faq = [
     a: "Хочу познакомить вас и\u00A0с\u00A0другими немецкими лакомствами, например с\u00A0ароматной выпечкой с\u00A0хрустящей сливочной крошкой (Streuselkuchen). Что можно заказать сейчас, спросите по\u00A0телефону.",
   },
 ];
+const de = (t: string) => t.replace(/(Franzbrötchen|Streuselkuchen)/g, '<span lang="de">$1</span>');
 ---
 
 <section id="faq" aria-labelledby="faq-title" class="border-t rule" tabindex="-1">
-  <div class="wrap grid-12 gap-y-10 py-24 md:py-32">
+  <div class="wrap grid-12 gap-y-8 py-16 md:gap-y-10 md:py-32">
     <div class="col-span-4 md:col-span-6 lg:col-span-4">
       <h2 id="faq-title" class="section-title">Вопросы</h2>
     </div>
@@ -46,7 +47,7 @@ const faq = [
               {f.q}
               <span class="faq-mark" aria-hidden="true" />
             </summary>
-            <p class="measure pb-7 text-wood-soft">{f.a}</p>
+            <p class="measure pb-7 text-wood-soft" set:html={de(f.a)} />
           </details>
         ))
       }

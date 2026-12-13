@@ -33,23 +33,21 @@ export const brandFull = brandRu.enabled
 export const metaNote =
   "WhatsApp принадлежит компании Meta Platforms Inc., которая признана экстремистской организацией; её деятельность в\u00A0России запрещена.";
 
+// Один номер для звонка и WhatsApp: 11 цифр без «+», пробелов и скобок.
+const phoneDigits = "79896110019";
+
 export const contacts = {
   phone: {
-    // display — как показывать на сайте, href — номер для ссылки tel: (+7 и 10 цифр без пробелов)
+    // display — как показывать на сайте, href — ссылка tel: (+7 и 10 цифр без пробелов)
     display: "+7 (989) 611-00-19",
-    href: "tel:+79896110019",
+    href: `tel:+${phoneDigits}`,
     placeholder: false,
   },
   whatsapp: {
-    // Номер в международном формате без «+», пробелов и скобок
-    number: "70000000000",
-    message: "Здравствуйте! Хочу заказать выпечку Hamburg & Zimt.",
-    placeholder: true,
-  },
-  telegram: {
-    // Имя пользователя без @, как в ссылке t.me/имя
-    username: "username",
-    placeholder: true,
+    // Тот же номер, что у телефона
+    number: phoneDigits,
+    message: "Здравствуйте! Хочу заказать выпечку «Гамбург и корица».",
+    placeholder: false,
   },
   email: {
     // Электронная почта обязательна для любого сайта (ч. 2 ст. 10 149-ФЗ)
@@ -61,7 +59,6 @@ export const contacts = {
 export const links = {
   phone: contacts.phone.href,
   whatsapp: `https://wa.me/${contacts.whatsapp.number}?text=${encodeURIComponent(contacts.whatsapp.message)}`,
-  telegram: `https://t.me/${contacts.telegram.username}`,
   email: `mailto:${contacts.email.address}`,
 };
 
@@ -105,7 +102,6 @@ export const isPlaceholder = (v: string) => v.startsWith("[");
 const placeholders = [
   contacts.phone.placeholder && "телефон",
   contacts.whatsapp.placeholder && "WhatsApp",
-  contacts.telegram.placeholder && "Telegram",
   contacts.email.placeholder && "e-mail",
   Object.values(seller).some(isPlaceholder) && "реквизиты продавца",
 ].filter(Boolean);

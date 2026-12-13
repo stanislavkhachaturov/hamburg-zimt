@@ -13,26 +13,24 @@ const sellerRows = [
 ---
 
 <footer class="bg-cream-deep text-wood">
-  <div class="wrap grid-12 gap-y-12 pb-10 pt-20 md:pt-24">
+  <div class="wrap grid-12 gap-y-10 pb-8 pt-16 md:gap-y-12 md:pb-10 md:pt-24">
     <div class="col-span-4 md:col-span-6 lg:col-span-3">
       <Logo variant="round" class="w-[148px] md:w-[168px]" />
     </div>
 
     <div class="col-span-4 sm:col-span-2 md:col-span-3 lg:col-span-3">
       <h2 class="text-sm font-medium text-wood-soft">Заказ и&nbsp;связь</h2>
-      <ul class="mt-4 space-y-2.5">
+      <ul class="mt-2">
         <li><a class="link-nav" href={links.phone} data-goal="call">{contacts.phone.display}</a></li>
         <li><a class="link-nav" href={links.whatsapp} target="_blank" rel="noopener" data-goal="whatsapp">WhatsApp<span aria-hidden="true">*</span></a></li>
-        <li><a class="link-nav" href={links.telegram} target="_blank" rel="noopener" data-goal="telegram">Telegram</a></li>
-        <li><a class="link-nav" href={links.email}>{contacts.email.address}</a></li>
       </ul>
-      <p class="mt-6 text-sm text-wood-soft">{site.location}</p>
+      <p class="mt-4 text-sm text-wood-soft">{site.location}</p>
       <p class="mt-4 max-w-[34ch] text-[0.8125rem] leading-snug text-wood-soft">* {metaNote}</p>
     </div>
 
     <nav class="col-span-4 sm:col-span-2 md:col-span-3 lg:col-span-2" aria-label="Разделы в подвале">
       <h2 class="text-sm font-medium text-wood-soft">Разделы</h2>
-      <ul class="mt-4 space-y-2.5">
+      <ul class="mt-2">
         {
           nav.map((n) => (
             <li>
@@ -58,23 +56,23 @@ const sellerRows = [
         }
         <div class="grid grid-cols-[7.5rem_1fr] gap-3">
           <dt class="text-wood-soft">Эл. почта</dt>
-          <dd><a class="link-nav" href={links.email}>{contacts.email.address}</a></dd>
+          <dd class="-my-3"><a class="link-nav" href={links.email}>{contacts.email.address}</a></dd>
         </div>
       </dl>
     </div>
   </div>
   <div class="wrap">
-    <div class="flex flex-col gap-3 border-t border-wood/20 py-6 text-sm text-wood-soft md:flex-row md:items-center md:justify-between">
+    <div class="flex flex-col gap-2 border-t border-wood/20 py-6 text-sm text-wood-soft md:flex-row md:items-center md:justify-between">
       <p>
         © {year} {site.tagline}{brandRu.enabled && ` «${brandRu.text}»`} {brandRu.enabled ? "(" : ""}<span lang="de">{site.name}</span>{brandRu.enabled ? ")" : ""}
       </p>
-      <ul class="flex flex-wrap gap-x-6 gap-y-2">
-        <li><a class="underline decoration-1 underline-offset-4 hover:text-burgundy" href={legalPages.policy.href}>{legalPages.policy.title}</a></li>
-        <li><a class="underline decoration-1 underline-offset-4 hover:text-burgundy" href={legalPages.consent.href}>{legalPages.consent.title}</a></li>
+      <ul class="flex flex-wrap gap-x-6">
+        <li><a class="link-nav underline decoration-1 underline-offset-4" href={legalPages.policy.href}>{legalPages.policy.title}</a></li>
+        <li><a class="link-nav underline decoration-1 underline-offset-4" href={legalPages.consent.href}>{legalPages.consent.title}</a></li>
         {
           analytics.enabled && (
             <li>
-              <button type="button" class="underline decoration-1 underline-offset-4 hover:text-burgundy" data-cookie-settings>
+              <button type="button" class="link-nav underline decoration-1 underline-offset-4" data-cookie-settings>
                 Настройки cookie
               </button>
             </li>
