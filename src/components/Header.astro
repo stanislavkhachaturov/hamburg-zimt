@@ -1,10 +1,10 @@
 ---
 import Logo from "./Logo.astro";
-import { contacts, nav, brandFull } from "../config/site";
+import { contacts, nav, site } from "../config/site";
 ---
 
 <header class="wrap flex flex-wrap items-center justify-between gap-x-4 pb-6 pt-5 sm:gap-x-6 md:pb-8 md:pt-6 lg:grid lg:grid-cols-[1fr_auto_1fr]">
-  <a href="/" class="shrink-0" aria-label={`${brandFull}, на главную`}>
+  <a href="/" class="flex min-h-11 shrink-0 items-center" aria-label={`${site.name}, на главную`}>
     <Logo variant="horizontal" class="w-[150px] md:w-[210px]" />
   </a>
   <nav aria-label="Разделы" class="hidden lg:block">

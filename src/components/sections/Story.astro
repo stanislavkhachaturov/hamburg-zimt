@@ -1,6 +1,6 @@
 ---
 // Текст из поста хозяйки «Давайте знакомиться», почти дословно.
-import { site, brandRu } from "../../config/site";
+import { site } from "../../config/site";
 ---
 
 <section id="history" aria-labelledby="history-title" class="wrap pb-16 pt-0 md:pb-32 md:pt-12" tabindex="-1">
@@ -14,7 +14,7 @@ import { site, brandRu } from "../../config/site";
           </p>
         </blockquote>
         <figcaption class="mt-8 text-sm font-medium leading-snug text-wood-soft">
-          Хозяйка пекарни {brandRu.enabled ? `«${brandRu.text}»` : site.name}. Около 20&nbsp;лет в&nbsp;Германии, теперь Кавминводы.
+          Хозяйка пекарни «{site.name}». Много лет в&nbsp;Германии, теперь Кавминводы.
         </figcaption>
       </div>
     </figure>
@@ -25,7 +25,7 @@ import { site, brandRu } from "../../config/site";
 
       <div class="measure mt-8 space-y-5 md:mt-10">
         <p>
-          Я&nbsp;немка и&nbsp;около 20&nbsp;лет своей жизни прожила в&nbsp;Германии, большую часть из&nbsp;которых в&nbsp;прекрасном городе
+          Я&nbsp;немка и&nbsp;много лет своей жизни прожила в&nbsp;Германии, большую часть из&nbsp;которых в&nbsp;прекрасном городе
           Гамбурге. Именно с&nbsp;этим городом связано множество моих воспоминаний, любимых вкусов и&nbsp;дорогих сердцу традиций.
         </p>
         <p>
@@ -48,15 +48,14 @@ import { site, brandRu } from "../../config/site";
         </p>
         <p>
           Мне захотелось сохранить частичку своей родины здесь, в&nbsp;России. Поэтому я&nbsp;начала печь любимую немецкую выпечку, а&nbsp;затем
-          решила поделиться ею&nbsp;с&nbsp;вами. Так родилась идея <span lang="de">Hamburg &amp; Zimt</span>, что в&nbsp;переводе означает
-          «Гамбург и&nbsp;корица».
+          решила поделиться ею&nbsp;с&nbsp;вами. Так родилась идея дома немецкой выпечки в&nbsp;Винсадах.
         </p>
         <p>
           Я&nbsp;верю, что вкусная еда способна объединять людей, независимо от&nbsp;языка, культуры и&nbsp;расстояния между странами.
           И&nbsp;теперь мне хочется объединить два дорогих мне мира: Германию и&nbsp;Россию.
         </p>
         <p class="pt-4 font-display text-xl text-wood">
-          С&nbsp;теплом, {brandRu.enabled && `«${brandRu.text}» (`}<span lang="de">{site.name}</span>{brandRu.enabled && ")"}
+          С&nbsp;теплом, {site.name}
         </p>
       </div>
     </div>

@@ -1,34 +1,27 @@
 ---
-// Страница юридического документа. Тексты не генерируются: владелица готовит их с юристом.
-// Пока документ не утверждён, страница закрыта от индексации и показывает места под разделы.
+// Страница юридического документа: заголовок, дата редакции и текст из слота.
 import Base from "./Base.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import CookieConsent from "../components/CookieConsent.astro";
-import { brandName, brandFull } from "../config/site";
+import { site } from "../config/site";
 
 interface Props {
   title: string;
-  ready?: boolean;
+  edition: string;
+  description: string;
 }
-const { title, ready = false } = Astro.props;
+const { title, edition, description } = Astro.props;
 ---
 
-<Base title={`${title} — ${brandName}`} description={`${title}. ${brandFull}.`}>
-  {!ready && <meta slot="head" name="robots" content="noindex" />}
+<Base title={`${title} — ${site.name}`} description={description}>
   <Header />
   <main id="main" tabindex="-1" class="wrap pb-28 pt-12 md:pb-36 md:pt-20">
     <div class="grid-12">
       <article class="col-span-4 md:col-span-6 lg:col-span-8 lg:col-start-3">
         <h1 class="font-display text-[clamp(2rem,4.4vw,3.5rem)] leading-[1.08]">{title}</h1>
-        {
-          !ready && (
-            <p class="measure mt-8 bg-cream-deep px-5 py-4 text-wood">
-              Документ готовится. Текст утверждает владелица вместе с&nbsp;юристом до&nbsp;запуска сайта.
-            </p>
-          )
-        }
-        <div class="legal mt-12">
+        <p class="mt-5 text-sm text-wood-soft">{edition}</p>
+        <div class="legal mt-10">
           <slot />
         </div>
       </article>
@@ -50,7 +43,36 @@ const { title, ready = false } = Astro.props;
     max-width: 38rem;
     margin-top: 0.75rem;
   }
-  .legal :global(.slot) {
-    color: var(--color-wood-soft);
+  .legal :global(h2:first-child) {
+    margin-top: 0;
+  }
+  .legal :global(ul),
+  .legal :global(ol) {
+    max-width: 38rem;
+    margin-top: 0.75rem;
+    padding-left: 1.25rem;
+  }
+  .legal :global(ul) {
+    list-style: disc;
+  }
+  .legal :global(ol) {
+    list-style: decimal;
+  }
+  .legal :global(li) {
+    margin-top: 0.4rem;
+    padding-left: 0.25rem;
+  }
+  .legal :global(a) {
+    position: relative;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .legal :global(a)::after {
+    content: "";
+    position: absolute;
+    inset: -12px -4px;
+  }
+  .legal :global(a:hover) {
+    color: var(--color-burgundy);
   }
 </style>

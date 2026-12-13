@@ -1,29 +1,15 @@
 ---
 // Шрифтовой вордмарк первого экрана: надпись от поля до поля, как вывеска над витриной.
-// Первой строкой «Дом немецкой выпечки», под ней название двумя равноправными строками
-// одним шрифтом, кеглем и цветом: русская первой, латинская второй (brandRu в src/config/site.ts).
-import { site, brandRu, brandFull } from "../config/site";
+// Только русское название (site.name): латинского текста на сайте нет, см. комментарий в src/config/site.ts.
+import { site } from "../config/site";
 
-const latin = { lang: "de", head: "Hamburg", joint: "&", tail: "Zimt" };
-const [ruHead, ...ruRest] = brandRu.text.split(" ");
-const ruTail = ruRest.slice(1).join(" ");
-const russian = { lang: "ru", head: ruHead, joint: ruRest[0] ?? "", tail: ruTail };
-const lines = brandRu.enabled ? (brandRu.first ? [russian, latin] : [latin, russian]) : [latin];
+const words = site.name.split(" ");
+const head = words.slice(0, 2).join(" ");
+const tail = words.slice(2).join(" ");
 ---
 
-<div class="wordmark-box" data-lines={lines.length}>
-  <p class="wordmark font-display text-burgundy">
-    <span class="sr-only">{brandFull}</span>
-    <span class="wm-kicker" aria-hidden="true">{site.tagline}</span>
-    {
-      lines.map((l) => (
-        <span class="wm-line" lang={l.lang} aria-hidden="true">
-          {l.head} <br class="md:hidden" />
-          <span class="joint">{l.joint}</span> {l.tail}
-        </span>
-      ))
-    }
-  </p>
+<div class="wordmark-box">
+  <p class="wordmark font-display text-burgundy">{head} <br class="md:hidden" />{tail}</p>
 </div>
 
 <style>
@@ -32,45 +18,16 @@ const lines = brandRu.enabled ? (brandRu.first ? [russian, latin] : [latin, russ
     container-type: inline-size;
   }
   .wordmark {
-    --wm: 21.6cqi;
+    --wm: 14.1cqi;
     font-size: var(--wm);
-    line-height: 0.9;
-    letter-spacing: -0.025em;
+    line-height: 0.96;
+    letter-spacing: -0.02em;
     white-space: nowrap;
-  }
-  .wordmark-box[data-lines="2"] .wordmark {
-    --wm: 22cqi;
-  }
-  .wm-line {
-    display: block;
-  }
-  .wm-kicker {
-    display: block;
-    margin-bottom: 0.35em;
-    font-size: clamp(1.375rem, 2.6vw, 2.25rem);
-    line-height: 1.15;
-    letter-spacing: 0;
-    white-space: normal;
-    color: var(--color-wood);
-  }
-  .wm-line + .wm-line {
-    margin-top: 0.12em;
-  }
-  .joint {
-    font-size: 0.82em;
-    color: var(--color-wood);
   }
   @media (min-width: 768px) {
     .wordmark {
-      --wm: min(12.75cqi, 15.5rem);
-      line-height: 0.92;
-      letter-spacing: -0.02em;
-    }
-    .wordmark-box[data-lines="2"] .wordmark {
-      --wm: min(11.35cqi, 13rem);
-    }
-    .wm-line + .wm-line {
-      margin-top: 0.07em;
+      --wm: min(8.7cqi, 11.5rem);
+      line-height: 1;
     }
   }
 </style>

@@ -12,7 +12,7 @@ import Delivery from "../components/sections/Delivery.astro";
 import HowToOrder from "../components/sections/HowToOrder.astro";
 import Faq from "../components/sections/Faq.astro";
 import CookieConsent from "../components/CookieConsent.astro";
-import { site, brandFull } from "../config/site";
+import { site } from "../config/site";
 
 const products = (await getCollection("products")).filter((p) => p.data.available).sort((a, b) => a.data.order - b.data.order);
 const featured = products.find((p) => p.data.featured) ?? products[0];
@@ -20,7 +20,7 @@ const others = products.filter((p) => p !== featured);
 ---
 
 <Base
-  title={`${brandFull}, Винсады`}
+  title={`${site.name} в Винсадах: гамбургские булочки с корицей на заказ`}
   description={site.description}
 >
   <Header />

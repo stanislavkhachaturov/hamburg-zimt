@@ -28,10 +28,10 @@ const faq = [
   },
   {
     q: "Будет ли что-то кроме этих трёх позиций?",
-    a: "Хочу познакомить вас и\u00A0с\u00A0другими немецкими лакомствами, например с\u00A0ароматной выпечкой с\u00A0хрустящей сливочной крошкой (Streuselkuchen). Что можно заказать сейчас, спросите по\u00A0телефону.",
+    a: "Ассортимент будет расширяться: новые позиции в\u00A0разработке. Следите за\u00A0обновлениями на\u00A0сайте, а\u00A0что можно заказать сейчас, спросите по\u00A0телефону.",
   },
 ];
-const de = (t: string) => t.replace(/(Franzbrötchen|Streuselkuchen)/g, '<span lang="de">$1</span>');
+const de = (t: string) => t.replace(/(Franzbrötchen)/g, '<span lang="de">$1</span>');
 ---
 
 <section id="faq" aria-labelledby="faq-title" class="border-t rule" tabindex="-1">
