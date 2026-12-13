@@ -21,9 +21,10 @@ interface Props {
   tone?: "cream" | "burgundy";
   class?: string;
   eager?: boolean;
+  position?: string;
 }
 
-const { file, ratio, title, shot, caption, alt, tone = "cream", class: cls = "", eager = false } = Astro.props;
+const { file, ratio, title, shot, caption, alt, tone = "cream", class: cls = "", eager = false, position } = Astro.props;
 const image = Object.entries(photos).find(([p]) => p.endsWith(`/${file}`))?.[1].default;
 const widths = image ? [...WIDTHS.filter((x) => x < image.width), Math.min(image.width, 2000)] : [];
 const [w, h] = ratio.split(":").map(Number);
@@ -42,6 +43,7 @@ const [w, h] = ratio.split(":").map(Number);
           width={Math.min(image.width, 1200)}
           sizes="(min-width: 1024px) 50vw, 100vw"
           class="absolute inset-0 h-full w-full object-cover"
+          style={position ? `object-position: ${position}` : undefined}
           loading={eager ? "eager" : "lazy"}
           decoding="async"
         />

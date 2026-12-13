@@ -11,6 +11,8 @@ const photo = z.object({
   shot: z.string(),
   caption: z.string(),
   alt: z.string(),
+  // Какую часть фото держать в рамке, если пропорции снимка и рамки разные (CSS object-position).
+  position: z.string().optional(),
 });
 
 const products = defineCollection({
