@@ -1,0 +1,52 @@
+---
+import Logo from "./Logo.astro";
+import { site, contacts, links, nav, seller } from "../config/site";
+const year = new Date().getFullYear();
+---
+
+<footer class="bg-cream-deep text-wood">
+  <div class="wrap grid-12 gap-y-12 pb-10 pt-20 md:pt-24">
+    <div class="col-span-4 md:col-span-2 lg:col-span-3">
+      <Logo variant="round" class="w-[148px] md:w-[168px]" />
+    </div>
+
+    <div class="col-span-2 md:col-span-2 lg:col-span-3">
+      <h2 class="text-sm font-medium text-wood-soft">Заказ</h2>
+      <ul class="mt-4 space-y-2.5">
+        <li><a class="link-nav" href={contacts.phone.href} data-goal="call">{contacts.phone.display}</a></li>
+        <li><a class="link-nav" href={links.whatsapp} target="_blank" rel="noopener" data-goal="whatsapp">WhatsApp</a></li>
+        <li><a class="link-nav" href={links.telegram} target="_blank" rel="noopener" data-goal="telegram">Telegram</a></li>
+      </ul>
+      <p class="mt-6 text-sm text-wood-soft">{site.location}</p>
+    </div>
+
+    <nav class="col-span-2 md:col-span-2 lg:col-span-2" aria-label="Разделы в подвале">
+      <h2 class="text-sm font-medium text-wood-soft">Разделы</h2>
+      <ul class="mt-4 space-y-2.5">
+        {
+          nav.map((n) => (
+            <li>
+              <a class="link-nav" href={n.href}>
+                {n.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="col-span-4 md:col-span-6 lg:col-span-4" data-slot="seller">
+      <h2 class="text-sm font-medium text-wood-soft">Сведения о&nbsp;продавце</h2>
+      <ul class="mt-4 space-y-1.5 text-[0.9375rem]">
+        {seller.lines.map((l) => <li class={seller.placeholder ? "text-wood-soft" : ""}>{l}</li>)}
+      </ul>
+      <slot name="legal" />
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="flex flex-col gap-2 border-t border-wood/20 py-6 text-sm text-wood-soft sm:flex-row sm:justify-between">
+      <p>© {year} <span lang="de">{site.name}</span>, {site.tagline.toLowerCase()}</p>
+      <slot name="legal-links" />
+    </div>
+  </div>
+</footer>

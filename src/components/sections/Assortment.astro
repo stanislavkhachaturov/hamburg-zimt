@@ -1,0 +1,77 @@
+---
+import type { CollectionEntry } from "astro:content";
+import Photo from "../Photo.astro";
+import { priceNote, links } from "../../config/site";
+
+interface Props {
+  products: CollectionEntry<"products">[];
+}
+const { products } = Astro.props;
+---
+
+<section aria-labelledby="more-title" class="border-t rule">
+  <div class="wrap pb-12 pt-24 md:pt-32">
+    <div class="grid-12">
+      <div class="col-span-4 md:col-span-6 lg:col-span-7">
+        <h2 id="more-title" class="section-title">Не&nbsp;только булочки</h2>
+        <p class="lead mt-5 max-w-[30ch] text-wood-soft">Хочу познакомить вас и&nbsp;с&nbsp;другими традиционными немецкими вкусностями</p>
+      </div>
+    </div>
+  </div>
+
+  {
+    products.map(({ data: p }, i) => {
+      const flip = i % 2 === 1;
+      return (
+        <article class="wrap py-14 md:py-20" aria-labelledby={`p-${p.name}`}>
+          <div class="grid-12 items-center gap-y-10">
+            <Photo
+              class={
+                flip
+                  ? "col-span-4 md:col-span-6 lg:col-span-7 lg:col-start-6 lg:row-start-1"
+                  : "col-span-4 md:col-span-4 lg:col-span-5"
+              }
+              file={p.photo.file}
+              ratio={p.photo.ratio}
+              title={p.photo.title}
+              shot={p.photo.shot}
+              caption={p.photo.caption}
+              alt={p.photo.alt}
+            />
+            <div
+              class={
+                flip
+                  ? "col-span-4 md:col-span-6 lg:col-span-4 lg:col-start-1 lg:row-start-1"
+                  : "col-span-4 md:col-span-6 lg:col-span-5 lg:col-start-8"
+              }
+            >
+              <h3 id={`p-${p.name}`} class="product-title text-burgundy" lang="de">
+                {p.name}
+              </h3>
+              <p class="mt-2 text-[0.9375rem] text-wood-soft">
+                {p.pronunciation}, {p.subtitle}
+              </p>
+              <p class="mt-6 font-display text-[1.375rem] leading-[1.38] md:text-[1.5rem]">{p.lead}</p>
+              <div class="measure mt-5 space-y-4">
+                {p.description.map((d) => (
+                  <p>{d}</p>
+                ))}
+              </div>
+              <ul class="mt-7 flex flex-wrap gap-x-6 gap-y-1 text-[0.9375rem] font-medium" aria-label="Состав">
+                {p.composition.map((c) => (
+                  <li>{c}</li>
+                ))}
+              </ul>
+              <p class="mt-7 border-t rule pt-4 text-sm text-wood-soft">
+                {priceNote}
+                <a class="link-quiet ml-1 text-wood" href={links.phone} data-goal="call">
+                  Позвонить
+                </a>
+              </p>
+            </div>
+          </div>
+        </article>
+      );
+    })
+  }
+</section>

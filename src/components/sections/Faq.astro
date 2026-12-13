@@ -1,0 +1,92 @@
+---
+// Только известные факты из постов и решений владельца. Ничего не дописывать без подтверждения.
+const faq = [
+  {
+    q: "Что такое Franzbrötchen?",
+    a: "Традиционная гамбургская булочка с\u00A0корицей: слоистое дрожжевое тесто, сливочное масло и\u00A0карамелизированная сахарно-коричная начинка. В\u00A0Германии её особенно любят к\u00A0утреннему кофе.",
+  },
+  {
+    q: "Можно ли испечь булочки дома?",
+    a: "Да. Franzbrötchen можно заказать в\u00A0виде замороженных заготовок: весь трудоёмкий процесс уже сделан, остаётся испечь булочки в\u00A0домашней духовке.",
+  },
+  {
+    q: "Сколько стоит выпечка?",
+    a: "Цен на\u00A0сайте нет. Стоимость и\u00A0сроки уточним по\u00A0телефону, когда обсудим ваш заказ.",
+  },
+  {
+    q: "Нужно ли заказывать заранее?",
+    a: "Выпекаю на\u00A0заказ, поэтому о\u00A0дне лучше договориться заранее. Сроки уточним по\u00A0телефону.",
+  },
+  {
+    q: "Есть ли доставка?",
+    a: "Да, есть доставка и\u00A0самовывоз. Район доставки, адрес самовывоза и\u00A0время обсудим при\u00A0заказе.",
+  },
+  { q: "Где вы находитесь?", a: "В\u00A0Винсадах, Кавминводы." },
+  {
+    q: "Из чего вы печёте?",
+    a: "По\u00A0традиционным немецким рецептам, вручную, на\u00A0настоящем сливочном масле.",
+  },
+  {
+    q: "Будет ли что-то кроме этих трёх позиций?",
+    a: "Хочу познакомить вас и\u00A0с\u00A0другими немецкими лакомствами, например со\u00A0Streuselkuchen, ароматной выпечкой с\u00A0хрустящей сливочной крошкой. Что можно заказать сейчас, спросите по\u00A0телефону.",
+  },
+];
+---
+
+<section id="faq" aria-labelledby="faq-title" class="border-t rule" tabindex="-1">
+  <div class="wrap grid-12 gap-y-10 py-24 md:py-32">
+    <div class="col-span-4 md:col-span-6 lg:col-span-4">
+      <h2 id="faq-title" class="section-title">Вопросы</h2>
+    </div>
+    <div class="col-span-4 md:col-span-6 lg:col-span-7 lg:col-start-6 border-t rule">
+      {
+        faq.map((f) => (
+          <details class="faq group border-b rule">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-6 font-display text-[1.375rem] leading-snug md:text-2xl">
+              {f.q}
+              <span class="faq-mark" aria-hidden="true" />
+            </summary>
+            <p class="measure pb-7 text-wood-soft">{f.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq-mark {
+    position: relative;
+    flex: none;
+    width: 18px;
+    height: 18px;
+  }
+  .faq-mark::before,
+  .faq-mark::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 18px;
+    height: 1.5px;
+    background: var(--color-burgundy);
+    transition: transform 200ms ease;
+  }
+  .faq-mark::after {
+    transform: rotate(90deg);
+  }
+  details[open] .faq-mark::after {
+    transform: rotate(0deg);
+  }
+  summary:hover {
+    color: var(--color-burgundy);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .faq-mark::after {
+      transition: none;
+    }
+  }
+</style>

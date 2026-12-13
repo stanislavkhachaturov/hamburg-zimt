@@ -1,0 +1,26 @@
+---
+import Logo from "./Logo.astro";
+import { contacts, nav } from "../config/site";
+---
+
+<header class="wrap flex items-center justify-between gap-6 pb-6 pt-5 md:pb-8 md:pt-6">
+  <a href="/" class="shrink-0" aria-label="Hamburg & Zimt, на главную">
+    <Logo variant="horizontal" class="w-[150px] md:w-[210px]" />
+  </a>
+  <nav aria-label="Разделы" class="hidden lg:block">
+    <ul class="flex gap-8 text-[0.9375rem]">
+      {
+        nav.map((n) => (
+          <li>
+            <a class="link-nav" href={n.href}>
+              {n.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <a class="text-[0.9375rem] font-medium text-burgundy underline decoration-1 underline-offset-4" href={contacts.phone.href} data-goal="call">
+    <span class="sm:hidden">Позвонить</span><span class="hidden sm:inline">{contacts.phone.display}</span>
+  </a>
+</header>

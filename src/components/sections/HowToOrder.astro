@@ -1,0 +1,43 @@
+---
+import OrderButtons from "../OrderButtons.astro";
+import { contacts, priceNote } from "../../config/site";
+
+const steps = [
+  { title: "Позвоните или напишите", text: "По\u00A0телефону, в\u00A0WhatsApp или Telegram." },
+  {
+    title: "Расскажите, что хотите",
+    text: "Какую выпечку, сколько и\u00A0к\u00A0какому дню. Готовые булочки или заготовки «допеки дома».",
+  },
+  { title: "Договоримся о\u00A0деталях", text: priceNote },
+  { title: "Получите заказ", text: "С\u00A0доставкой или самовывозом." },
+];
+---
+
+<section id="order" aria-labelledby="order-title" class="wrap pb-24 pt-28 md:pb-36 md:pt-36" tabindex="-1">
+  <h2 id="order-title" class="section-title">Как заказать</h2>
+  <ol class="mt-12 grid gap-x-6 gap-y-10 border-t rule pt-8 sm:grid-cols-2 lg:grid-cols-4 md:mt-16">
+    {
+      steps.map((s, i) => (
+        <li class="flex flex-col">
+          <span class="font-display text-[2.5rem] leading-none text-burgundy" aria-hidden="true">
+            {i + 1}
+          </span>
+          <h3 class="mt-5 font-display text-[1.375rem] leading-tight">{s.title}</h3>
+          <p class="mt-2 max-w-[26ch] text-wood-soft">{s.text}</p>
+        </li>
+      ))
+    }
+  </ol>
+
+  <div class="mt-20 grid-12 items-end gap-y-8 md:mt-28">
+    <div class="col-span-4 md:col-span-6 lg:col-span-7">
+      <p class="text-sm font-medium text-wood-soft">Телефон для заказов</p>
+      <a
+        class="mt-2 block font-display whitespace-nowrap text-[clamp(1.875rem,8.2vw,4.25rem)] leading-none text-burgundy hover:text-burgundy-ink"
+        href={contacts.phone.href}
+        data-goal="call">{contacts.phone.display}</a
+      >
+    </div>
+    <OrderButtons class="col-span-4 md:col-span-6 lg:col-span-5 lg:justify-end" />
+  </div>
+</section>

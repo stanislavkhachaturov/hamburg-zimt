@@ -1,0 +1,37 @@
+---
+import { site } from "../../config/site";
+
+const items = [
+  {
+    title: "Доставка",
+    text: "Заказ можно получить с\u00A0доставкой. Район, время и\u00A0стоимость доставки обсудим по\u00A0телефону.",
+  },
+  {
+    title: "Самовывоз",
+    text: "Заказ можно забрать самостоятельно. Адрес и\u00A0время самовывоза сообщу при\u00A0заказе.",
+  },
+  {
+    title: "На заказ",
+    text: "Выпекаю на\u00A0заказ, поэтому о\u00A0дне лучше договориться заранее. Сроки уточним по\u00A0телефону.",
+  },
+];
+---
+
+<section id="delivery" aria-labelledby="delivery-title" class="bg-cream-deep" tabindex="-1">
+  <div class="wrap grid-12 gap-y-12 py-24 md:py-32">
+    <div class="col-span-4 md:col-span-6 lg:col-span-5">
+      <h2 id="delivery-title" class="section-title">Доставка и&nbsp;самовывоз</h2>
+      <p class="lead mt-6 text-wood-soft">{site.location}</p>
+    </div>
+    <dl class="col-span-4 md:col-span-6 lg:col-span-6 lg:col-start-7 border-t border-wood/20">
+      {
+        items.map((it) => (
+          <div class="grid gap-2 border-b border-wood/20 py-7 md:grid-cols-[11rem_1fr] md:gap-8">
+            <dt class="font-display text-2xl leading-tight">{it.title}</dt>
+            <dd class="measure text-wood">{it.text}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>

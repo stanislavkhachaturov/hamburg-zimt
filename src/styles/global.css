@@ -128,6 +128,52 @@
     color: var(--color-burgundy);
   }
 
+  .link-quiet {
+    font-weight: 500;
+    font-size: 0.9375rem;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    padding-block: 12px;
+  }
+  .link-quiet:hover {
+    color: var(--color-burgundy);
+  }
+  .on-burgundy .link-quiet:hover {
+    color: var(--color-cream);
+    text-decoration-thickness: 2px;
+  }
+  .link-nav {
+    text-underline-offset: 6px;
+    transition: color 160ms ease;
+  }
+  .link-nav:hover {
+    color: var(--color-burgundy);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: var(--text-h2);
+    line-height: 1.02;
+    letter-spacing: -0.015em;
+  }
+  .product-title {
+    font-family: var(--font-display);
+    font-size: var(--text-h3);
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+  }
+  .lead {
+    font-family: var(--font-display);
+    font-size: var(--text-lead);
+    line-height: 1.32;
+  }
+  .measure {
+    max-width: 34rem;
+  }
+
   .rule {
     border-color: color-mix(in srgb, var(--color-wood) 18%, transparent);
   }

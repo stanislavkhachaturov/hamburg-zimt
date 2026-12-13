@@ -1,163 +1,34 @@
 ---
-// Превью дизайн-направления для согласования с владельцем.
-// Первый экран и фрагмент Franzbrötchen — финальная вёрстка; блок «Палитра и шрифты» уйдёт после согласования.
+import { getCollection } from "astro:content";
 import Base from "../layouts/Base.astro";
-import Wordmark from "../components/Wordmark.astro";
-import Photo from "../components/Photo.astro";
-import OrderButtons from "../components/OrderButtons.astro";
-import { site, contacts, priceNote } from "../config/site";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import Hero from "../components/sections/Hero.astro";
+import Story from "../components/sections/Story.astro";
+import Featured from "../components/sections/Featured.astro";
+import BakeAtHome from "../components/sections/BakeAtHome.astro";
+import Assortment from "../components/sections/Assortment.astro";
+import Delivery from "../components/sections/Delivery.astro";
+import HowToOrder from "../components/sections/HowToOrder.astro";
+import Faq from "../components/sections/Faq.astro";
+import { site } from "../config/site";
 
-const nav = [
-  { href: "#history", label: "История" },
-  { href: "#baking", label: "Выпечка" },
-  { href: "#delivery", label: "Доставка" },
-  { href: "#order", label: "Как заказать" },
-  { href: "#faq", label: "Вопросы" },
-];
-
-const layers = [
-  { name: "Слоистое дрожжевое тесто", note: "Хрустящие края и нежная серединка" },
-  { name: "Настоящее сливочное масло", note: "Насыщенный сливочный вкус" },
-  { name: "Ароматная корица", note: "Запах, который наполняет весь дом" },
-  { name: "Карамелизированный сахар", note: "Золотистая корочка снаружи" },
-];
-
-const swatches = [
-  { name: "Крем", hex: "#F6ECDF", role: "Фон, бумага логотипа", cls: "bg-cream text-wood border border-wood/15" },
-  { name: "Крем глубокий", hex: "#EDDFCB", role: "Подложки и заглушки фото", cls: "bg-cream-deep text-wood" },
-  { name: "Бордо", hex: "#6B1C26", role: "Единственный акцент", cls: "bg-burgundy text-cream" },
-  { name: "Бордо тёмный", hex: "#4A121A", role: "Нажатие, тёмный кадр", cls: "bg-burgundy-ink text-cream" },
-  { name: "Тёмное дерево", hex: "#3A2419", role: "Текст и подвал", cls: "bg-wood text-cream" },
-  { name: "Корочка", hex: "#C58B4A", role: "Только линии и фокус", cls: "bg-crust text-wood" },
-];
+const products = (await getCollection("products")).filter((p) => p.data.available).sort((a, b) => a.data.order - b.data.order);
+const featured = products.find((p) => p.data.featured) ?? products[0];
+const others = products.filter((p) => p !== featured);
 ---
 
-<Base
-  title="Hamburg & Zimt — дом немецкой выпечки в Винсадах"
-  description="Домашняя немецкая выпечка на заказ: гамбургские Franzbrötchen с корицей, брецели, ванильные полумесяцы. Винсады, Кавминводы."
->
-  <header class="wrap flex items-center justify-between gap-6 py-5 md:py-7">
-    <span class="text-[0.9375rem] font-medium">{site.tagline}</span>
-    <nav aria-label="Разделы" class="hidden lg:block">
-      <ul class="flex gap-8 text-[0.9375rem]">
-        {nav.map((n) => <li><a class="hover:text-burgundy hover:underline underline-offset-4" href={n.href}>{n.label}</a></li>)}
-      </ul>
-    </nav>
-    <a class="text-[0.9375rem] font-medium text-burgundy underline decoration-1 underline-offset-4" href={contacts.phone.href}>
-      <span class="sm:hidden">Позвонить</span><span class="hidden sm:inline">{contacts.phone.display}</span>
-    </a>
-  </header>
-
+<Base title="Hamburg & Zimt — дом немецкой выпечки в Винсадах" description={site.description}>
+  <Header />
   <main id="main" tabindex="-1">
-    <section aria-labelledby="hero-title" class="pb-20 md:pb-28">
-      <div class="wrap">
-        <Wordmark size="hero" />
-        <div class="grid-12 mt-8 border-t rule pt-8 md:mt-10 md:pt-10 lg:mt-12">
-          <div class="col-span-4 md:col-span-6 lg:col-span-5 lg:pr-6 flex flex-col">
-            <h1 id="hero-title" class="font-display text-lead leading-[1.25] text-wood max-w-[22ch]">
-              Гамбургские булочки с&nbsp;корицей и&nbsp;другая немецкая выпечка, которую я&nbsp;пеку дома на&nbsp;заказ
-            </h1>
-            <p class="mt-6 max-w-[34rem] text-wood-soft">
-              Я&nbsp;немка и&nbsp;около 20&nbsp;лет прожила в&nbsp;Германии, большую часть в&nbsp;Гамбурге. Теперь пеку здесь,
-              в&nbsp;Винсадах, по&nbsp;родным рецептам: на&nbsp;настоящем сливочном масле и&nbsp;вручную.
-            </p>
-            <OrderButtons class="mt-9" showNumber={false} />
-            <p class="mt-4 text-sm text-wood-soft">{priceNote} Доставка и самовывоз.</p>
-          </div>
-          <Photo
-            class="col-span-4 md:col-span-6 lg:col-start-7 mt-12 lg:mt-0"
-            file="hero-franzbroetchen-window.jpg"
-            ratio="5:4"
-            title={"Franzbrötchen у\u00A0окна"}
-            shot="Булочки на деревянном подносе, за окном снег. Дневной свет, без вспышки."
-            caption="Franzbrötchen, утро в Винсадах."
-            alt="Franzbrötchen на деревянном подносе у окна, за окном снег"
-            eager
-          />
-        </div>
-      </div>
-    </section>
-
-    <section id="baking" aria-labelledby="franz-title" class="on-burgundy bg-burgundy text-cream" data-layers>
-      <div class="wrap grid-12 min-h-screen items-center gap-y-12 py-20 lg:py-14">
-        <div class="col-span-4 md:col-span-6 lg:col-span-5">
-          <p class="text-sm font-medium opacity-75">Сердце пекарни</p>
-          <h2 id="franz-title" class="mt-3 font-display text-h2 leading-[1.02]" lang="de">Franzbrötchen</h2>
-          <p class="mt-3 text-[0.9375rem] opacity-75">франц­брётхен, гамбургская булочка с корицей</p>
-          <p class="mt-7 max-w-[34rem] opacity-90">
-            Традиционная выпечка родом из&nbsp;Гамбурга, настоящий гастрономический символ северной Германии. В&nbsp;Германии такие
-            булочки особенно любят к&nbsp;утреннему кофе.
-          </p>
-          <ol class="mt-8 border-t border-cream/20" aria-label="Слои">
-            {
-              layers.map((l) => (
-                <li class="flex items-baseline justify-between gap-6 border-b border-cream/20 py-3.5">
-                  <span class="font-display text-[1.25rem] leading-tight" data-layer>{l.name}</span>
-                  <span class="hidden max-w-[17ch] shrink-0 text-right text-sm leading-snug opacity-70 sm:block">{l.note}</span>
-                </li>
-              ))
-            }
-          </ol>
-          <div class="mt-8 grid gap-1 sm:grid-cols-2 sm:gap-8">
-            <p class="text-[0.9375rem]"><span class="font-medium">Готовые булочки.</span> <span class="opacity-75">Выпекаю на&nbsp;заказ.</span></p>
-            <p class="text-[0.9375rem]"><span class="font-medium">Заготовки «допеки дома».</span> <span class="opacity-75">Замороженные: остаётся испечь в&nbsp;духовке.</span></p>
-          </div>
-          <OrderButtons class="mt-9" showNumber={false} />
-          <p class="mt-4 text-sm opacity-70">{priceNote}</p>
-        </div>
-        <div class="col-span-4 md:col-span-6 lg:col-start-7 lg:col-span-6">
-          <div data-layers-frame>
-            <Photo
-              file="franzbroetchen-layers.jpg"
-              ratio="4:5"
-              tone="burgundy"
-              title="Слои крупным планом"
-              shot="Булочку разламывают руками в перчатках, видно слоистое тесто и карамельную корицу."
-              alt="Разломленная Franzbrötchen, видны слои теста и коричная начинка"
-            />
-          </div>
-          <p class="mt-3 text-sm font-medium opacity-75">Слоистое тесто, масло и корица, раскрученные вручную.</p>
-        </div>
-      </div>
-    </section>
-
-    <section aria-labelledby="system-title" class="wrap py-24 md:py-32">
-      <div class="grid-12 gap-y-10">
-        <div class="col-span-4 md:col-span-6 lg:col-span-4">
-          <h2 id="system-title" class="font-display text-h3 leading-[1.08]">Палитра и шрифты</h2>
-          <p class="mt-4 max-w-[30rem] text-wood-soft">
-            Блок только для согласования. Цвета сняты с&nbsp;логотипа и&nbsp;подносов на&nbsp;фото, шрифты лежат на&nbsp;сайте, без
-            внешних CDN.
-          </p>
-        </div>
-        <ul class="col-span-4 md:col-span-6 lg:col-span-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
-          {
-            swatches.map((s) => (
-              <li class={`${s.cls} flex aspect-[3/4] flex-col justify-between p-4`}>
-                <span class="font-display text-lg leading-tight">{s.name}</span>
-                <span class="text-xs font-medium leading-snug">
-                  {s.hex}
-                  <br />
-                  {s.role}
-                </span>
-              </li>
-            ))
-          }
-        </ul>
-        <div class="col-span-4 md:col-span-3 lg:col-span-6 border-t rule pt-6">
-          <p class="text-sm font-medium text-wood-soft">Prata, заголовки и немецкие названия</p>
-          <p class="mt-3 font-display text-[clamp(2.5rem,5vw,4.5rem)] leading-none text-burgundy" lang="de">Brezel</p>
-          <p class="mt-3 font-display text-2xl leading-snug">Ванильные полумесяцы с&nbsp;миндалём</p>
-        </div>
-        <div class="col-span-4 md:col-span-3 lg:col-span-6 border-t rule pt-6">
-          <p class="text-sm font-medium text-wood-soft">Onest, текст, кнопки и подписи</p>
-          <p class="mt-3 max-w-[34rem]">
-            Румяная корочка, мягкий, слегка упругий мякиш, тонкие сливочные нотки и&nbsp;крупинки соли, которые подчёркивают вкус свежей
-            выпечки.
-          </p>
-          <p class="mt-3 text-sm font-medium">Подпись к фото, 14 px, начертание 500</p>
-        </div>
-      </div>
-    </section>
+    <Hero />
+    <Story />
+    <Featured product={featured.data} />
+    <BakeAtHome />
+    <Assortment products={others} />
+    <Delivery />
+    <HowToOrder />
+    <Faq />
   </main>
+  <Footer />
 </Base>

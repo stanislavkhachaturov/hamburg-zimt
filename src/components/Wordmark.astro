@@ -1,37 +1,19 @@
 ---
-// Шрифтовой вордмарк. Если в public/images/ положить logo.svg или logo.png,
-// в шапке появится настоящий логотип (вордмарк первого экрана остаётся шрифтовым).
-import fs from "node:fs";
-import path from "node:path";
-
-interface Props {
-  size?: "small" | "hero";
-}
-const { size = "small" } = Astro.props;
-const logo = ["logo.svg", "logo.png"].find((f) => fs.existsSync(path.join(process.cwd(), "public", "images", f)));
+// Шрифтовой вордмарк первого экрана: надпись от поля до поля, как вывеска над витриной.
+// Это не замена логотипу: логотип стоит в шапке и подвале.
 ---
 
-{
-  size === "hero" ? (
-    <div class="wordmark-box">
-      <p class="wordmark-hero font-display text-burgundy" aria-hidden="true">
-        <span lang="de">
-          Hamburg <br class="md:hidden" />
-          <span class="amp">&amp;</span> Zimt
-        </span>
-      </p>
-    </div>
-  ) : logo ? (
-    <img src={`/images/${logo}`} alt="Hamburg & Zimt" class="h-12 w-auto" />
-  ) : (
-    <span class="font-display text-[1.375rem] leading-none text-burgundy" lang="de">
-      Hamburg &amp; Zimt
+<div class="wordmark-box">
+  <p class="wordmark-hero font-display text-burgundy" aria-hidden="true">
+    <span lang="de">
+      Hamburg <br class="md:hidden" />
+      <span class="amp">&amp;</span> Zimt
     </span>
-  )
-}
+  </p>
+</div>
 
 <style>
-  /* Размер считается от ширины контейнера, чтобы надпись всегда шла от поля до поля, как вывеска. */
+  /* Размер считается от ширины контейнера, чтобы надпись всегда шла от поля до поля. */
   .wordmark-box {
     container-type: inline-size;
   }

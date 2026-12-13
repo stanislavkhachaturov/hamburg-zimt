@@ -1,23 +1,20 @@
 ---
-import { contacts, whatsappHref } from "../config/site";
+// Три канала заказа. Все ссылки и номера — в src/config/site.ts.
+// WhatsApp и Telegram только текстом: без иконок и логотипов.
+import { links } from "../config/site";
 
 interface Props {
   class?: string;
-  showNumber?: boolean;
 }
-const { class: cls = "", showNumber = true } = Astro.props;
+const { class: cls = "" } = Astro.props;
 ---
 
 <div class={`flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center ${cls}`}>
-  <a class="btn btn-primary" href={contacts.phone.href} data-goal="call">Позвонить</a>
-  <a class="btn btn-secondary" href={whatsappHref} target="_blank" rel="noopener" data-goal="whatsapp">
+  <a class="btn btn-primary" href={links.phone} data-goal="call">Позвонить</a>
+  <a class="btn btn-secondary" href={links.whatsapp} target="_blank" rel="noopener" data-goal="whatsapp">
     Написать в WhatsApp
   </a>
-  {
-    showNumber && (
-      <a class="text-[0.9375rem] font-medium underline decoration-1 underline-offset-4 sm:ml-3" href={contacts.phone.href}>
-        {contacts.phone.display}
-      </a>
-    )
-  }
+  <a class="link-quiet self-start sm:ml-2 sm:self-center" href={links.telegram} target="_blank" rel="noopener" data-goal="telegram">
+    Telegram
+  </a>
 </div>

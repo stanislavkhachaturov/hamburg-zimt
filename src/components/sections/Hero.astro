@@ -1,0 +1,35 @@
+---
+import Wordmark from "../Wordmark.astro";
+import Photo from "../Photo.astro";
+import OrderButtons from "../OrderButtons.astro";
+import { priceNote } from "../../config/site";
+---
+
+<section aria-labelledby="hero-title" class="pb-20 md:pb-28">
+  <div class="wrap">
+    <Wordmark />
+    <div class="grid-12 mt-8 border-t rule pt-8 md:mt-10 md:pt-10 lg:mt-12">
+      <div class="col-span-4 flex flex-col md:col-span-6 lg:col-span-5 lg:pr-6">
+        <h1 id="hero-title" class="lead max-w-[22ch] text-wood">
+          Гамбургские булочки с&nbsp;корицей и&nbsp;другая немецкая выпечка, которую я&nbsp;пеку дома на&nbsp;заказ
+        </h1>
+        <p class="measure mt-6 text-wood-soft">
+          Я&nbsp;немка и&nbsp;около 20&nbsp;лет прожила в&nbsp;Германии, большую часть в&nbsp;Гамбурге. Теперь пеку здесь, в&nbsp;Винсадах,
+          по&nbsp;родным рецептам: на&nbsp;настоящем сливочном масле и&nbsp;вручную.
+        </p>
+        <OrderButtons class="mt-9" />
+        <p class="mt-3 text-sm text-wood-soft">{priceNote} Есть доставка и&nbsp;самовывоз.</p>
+      </div>
+      <Photo
+        class="col-span-4 mt-12 md:col-span-6 lg:col-start-7 lg:mt-0"
+        file="hero-franzbroetchen-window.jpg"
+        ratio="5:4"
+        title={"Franzbrötchen у\u00A0окна"}
+        shot="Булочки на деревянном подносе, за окном снег. Дневной свет, без вспышки."
+        caption="Franzbrötchen, утро в Винсадах."
+        alt="Franzbrötchen на деревянном подносе у окна, за окном снег"
+        eager
+      />
+    </div>
+  </div>
+</section>
