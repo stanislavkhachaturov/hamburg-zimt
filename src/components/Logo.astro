@@ -1,5 +1,9 @@
 ---
 // Оригинальные логотипы владельца с вырезанным кремовым фоном (см. scripts/prepare-logos.mjs).
+// Под логотипом — русская строка бренда: латинское «Hamburg & Zimt» на картинке без зарегистрированного
+// товарного знака требует равнозначного по смыслу русского текста рядом (ст. 10.1 ЗоЗПП).
+import { brandRu } from "../config/site";
+
 interface Props {
   variant: "horizontal" | "round";
   class?: string;
@@ -9,4 +13,38 @@ const src = variant === "horizontal" ? "/images/logo-horizontal.png" : "/images/
 const [w, h] = variant === "horizontal" ? [700, 199] : [720, 720];
 ---
 
-<img src={src} width={w} height={h} alt="Hamburg & Zimt, дом немецкой выпечки" class={`block h-auto ${cls}`} decoding="async" />
+<span class={`block ${cls}`}>
+  <img src={src} width={w} height={h} alt="Дом немецкой выпечки Hamburg & Zimt" class="block h-auto w-full" decoding="async" />
+  {
+    brandRu.enabled && (
+      <span class={`brand-ru block font-display text-burgundy ${variant === "horizontal" ? "brand-ru-h" : "brand-ru-r"}`}>{brandRu.text}</span>
+    )
+  }
+</span>
+
+<style>
+  /* Кегль подобран по латинской строке на картинке: не мельче и не бледнее её. */
+  .brand-ru {
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+  .brand-ru-h {
+    margin-top: 0.2em;
+    text-align: right;
+    font-size: 0.75rem;
+  }
+  .brand-ru-r {
+    margin-top: 0.5em;
+    text-align: center;
+    font-size: 1rem;
+  }
+  @media (min-width: 768px) {
+    .brand-ru-h {
+      font-size: 0.9375rem;
+    }
+    .brand-ru-r {
+      font-size: 1.0625rem;
+    }
+  }
+</style>

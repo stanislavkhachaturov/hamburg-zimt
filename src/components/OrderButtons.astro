@@ -1,20 +1,25 @@
 ---
 // Три канала заказа. Все ссылки и номера — в src/config/site.ts.
-// WhatsApp и Telegram только текстом: без иконок и логотипов.
-import { links } from "../config/site";
+// WhatsApp и Telegram только текстом: без иконок и логотипов. У WhatsApp звёздочка и пометка о Meta.
+import { links, metaNote } from "../config/site";
 
 interface Props {
   class?: string;
+  align?: "start" | "end";
 }
-const { class: cls = "" } = Astro.props;
+const { class: cls = "", align = "start" } = Astro.props;
 ---
 
-<div class={`flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center ${cls}`}>
-  <a class="btn btn-primary" href={links.phone} data-goal="call">Позвонить</a>
-  <a class="btn btn-secondary" href={links.whatsapp} target="_blank" rel="noopener" data-goal="whatsapp">
-    Написать в WhatsApp
-  </a>
-  <a class="link-quiet self-start sm:ml-2 sm:self-center" href={links.telegram} target="_blank" rel="noopener" data-goal="telegram">
-    Telegram
-  </a>
+<div class={cls}>
+  <div class={`flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center ${align === "end" ? "lg:justify-end" : ""}`}>
+    <a class="btn btn-primary" href={links.phone} data-goal="call">Позвонить</a>
+    <a class="btn btn-secondary" href={links.whatsapp} target="_blank" rel="noopener" data-goal="whatsapp">
+      Написать в WhatsApp<span aria-hidden="true">*</span>
+    </a>
+    <a class="link-quiet self-start sm:ml-2 sm:self-center" href={links.telegram} target="_blank" rel="noopener" data-goal="telegram">
+      Telegram
+    </a>
+  </div>
+  <slot />
+  <p class={`mt-2 max-w-[46ch] text-[0.8125rem] leading-snug opacity-70 ${align === "end" ? "lg:ml-auto lg:text-right" : ""}`}>* {metaNote}</p>
 </div>

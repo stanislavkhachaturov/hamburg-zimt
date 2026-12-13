@@ -3,6 +3,9 @@
 // Запуск: npm run logos
 import sharp from "sharp";
 import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import zlib from "node:zlib";
 
 const out = "public/images";
 fs.mkdirSync(out, { recursive: true });
@@ -46,10 +49,64 @@ await roundSrc.clone().resize(512, 512).png().toFile("public/icon-512.png");
 await roundSrc.clone().resize(48, 48).png().toFile("public/favicon-48.png");
 await roundSrc.clone().resize(32, 32).png().toFile("public/favicon-32.png");
 
-// Картинка для превью ссылки 1200×630: горизонтальный логотип на кремовом фоне сайта.
+// Prata из Fontsource лежит в WOFF, а libvips читает только TTF/OTF: распаковываем таблицы во временный TTF.
+function woffToTtf(woffPath) {
+  const w = fs.readFileSync(woffPath);
+  const n = w.readUInt16BE(12);
+  const tables = [];
+  for (let i = 0; i < n; i++) {
+    const e = 44 + i * 20;
+    const [off, comp, orig] = [w.readUInt32BE(e + 4), w.readUInt32BE(e + 8), w.readUInt32BE(e + 12)];
+    const raw = w.subarray(off, off + comp);
+    tables.push({ tag: w.subarray(e, e + 4), sum: w.readUInt32BE(e + 16), data: comp < orig ? zlib.inflateSync(raw) : raw });
+  }
+  const pow = 2 ** Math.floor(Math.log2(n));
+  const head = Buffer.alloc(12 + n * 16);
+  w.copy(head, 0, 4, 8);
+  head.writeUInt16BE(n, 4);
+  head.writeUInt16BE(pow * 16, 6);
+  head.writeUInt16BE(Math.log2(pow), 8);
+  head.writeUInt16BE(n * 16 - pow * 16, 10);
+  const chunks = [head];
+  let offset = head.length;
+  tables.forEach((t, i) => {
+    const r = 12 + i * 16;
+    t.tag.copy(head, r);
+    head.writeUInt32BE(t.sum, r + 4);
+    head.writeUInt32BE(offset, r + 8);
+    head.writeUInt32BE(t.data.length, r + 12);
+    const padded = Buffer.alloc(Math.ceil(t.data.length / 4) * 4);
+    t.data.copy(padded);
+    chunks.push(padded);
+    offset += padded.length;
+  });
+  const file = path.join(os.tmpdir(), "prata-cyrillic.ttf");
+  fs.writeFileSync(file, Buffer.concat(chunks));
+  return file;
+}
+
+// Картинка для превью ссылки 1200×630: горизонтальный логотип на кремовом фоне сайта,
+// под ним русская строка бренда, как под логотипом в шапке сайта.
 const ogLogo = await sharp(horizontalPng).resize({ width: 980 }).toBuffer();
+const ogLogoH = (await sharp(ogLogo).metadata()).height;
+const ruLine = await sharp({
+  text: {
+    text: '<span foreground="#6b1c26">Гамбург и корица</span>',
+    font: "Prata 46",
+    fontfile: woffToTtf("node_modules/@fontsource/prata/files/prata-cyrillic-400-normal.woff"),
+    rgba: true,
+    dpi: 72,
+  },
+})
+  .png()
+  .toBuffer();
+const ruMeta = await sharp(ruLine).metadata();
+const ogTop = Math.round((630 - ogLogoH - 18 - ruMeta.height) / 2);
 await sharp({ create: { width: 1200, height: 630, channels: 3, background: "#f6ecdf" } })
-  .composite([{ input: ogLogo, gravity: "center" }])
+  .composite([
+    { input: ogLogo, top: ogTop, left: 110 },
+    { input: ruLine, top: ogTop + ogLogoH + 18, left: 1050 - ruMeta.width },
+  ])
   .jpeg({ quality: 88, mozjpeg: true })
   .toFile("public/og.jpg");
 

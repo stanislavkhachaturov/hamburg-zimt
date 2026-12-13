@@ -12,7 +12,7 @@ import Delivery from "../components/sections/Delivery.astro";
 import HowToOrder from "../components/sections/HowToOrder.astro";
 import Faq from "../components/sections/Faq.astro";
 import CookieConsent from "../components/CookieConsent.astro";
-import { site, brandRu } from "../config/site";
+import { site, brandFull } from "../config/site";
 
 const products = (await getCollection("products")).filter((p) => p.data.available).sort((a, b) => a.data.order - b.data.order);
 const featured = products.find((p) => p.data.featured) ?? products[0];
@@ -20,7 +20,7 @@ const others = products.filter((p) => p !== featured);
 ---
 
 <Base
-  title={`${site.name}${brandRu.enabled ? ` (${brandRu.text})` : ""} — дом немецкой выпечки в Винсадах`}
+  title={`${brandFull}, Винсады`}
   description={site.description}
 >
   <Header />

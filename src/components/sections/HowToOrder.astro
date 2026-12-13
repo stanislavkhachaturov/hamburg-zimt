@@ -3,7 +3,7 @@ import OrderButtons from "../OrderButtons.astro";
 import { contacts, links, priceNote } from "../../config/site";
 
 const steps = [
-  { title: "Позвоните или напишите", text: "По\u00A0телефону, в\u00A0WhatsApp или Telegram." },
+  { title: "Позвоните или напишите", text: "По\u00A0телефону, в\u00A0WhatsApp* или Telegram." },
   {
     title: "Расскажите, что хотите",
     text: "Какую выпечку, сколько и\u00A0к\u00A0какому дню. Готовые булочки или заготовки «допеки дома».",
@@ -41,6 +41,6 @@ const steps = [
         Электронная почта: <a class="text-wood underline decoration-1 underline-offset-4 hover:text-burgundy" href={links.email}>{contacts.email.address}</a>
       </p>
     </div>
-    <OrderButtons class="col-span-4 md:col-span-6 lg:col-span-5 lg:justify-end" />
+    <OrderButtons class="col-span-4 md:col-span-6 lg:col-span-5" align="end" />
   </div>
 </section>

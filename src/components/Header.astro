@@ -1,10 +1,10 @@
 ---
 import Logo from "./Logo.astro";
-import { contacts, nav } from "../config/site";
+import { contacts, nav, brandFull } from "../config/site";
 ---
 
 <header class="wrap flex items-center justify-between gap-6 pb-6 pt-5 md:pb-8 md:pt-6">
-  <a href="/" class="shrink-0" aria-label="Hamburg & Zimt, на главную">
+  <a href="/" class="shrink-0" aria-label={`${brandFull}, на главную`}>
     <Logo variant="horizontal" class="w-[150px] md:w-[210px]" />
   </a>
   <nav aria-label="Разделы" class="hidden lg:block">

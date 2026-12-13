@@ -1,8 +1,8 @@
 ---
 // Шрифтовой вордмарк первого экрана: надпись от поля до поля, как вывеска над витриной.
-// Русская строка — равноправная вторая строка вывески, тем же шрифтом, кеглем и цветом.
-// Включается и меняет порядок в src/config/site.ts (brandRu).
-import { site, brandRu } from "../config/site";
+// Первой строкой «Дом немецкой выпечки», под ней название двумя равноправными строками
+// одним шрифтом, кеглем и цветом: русская первой, латинская второй (brandRu в src/config/site.ts).
+import { site, brandRu, brandFull } from "../config/site";
 
 const latin = { lang: "de", head: "Hamburg", joint: "&", tail: "Zimt" };
 const [ruHead, ...ruRest] = brandRu.text.split(" ");
@@ -13,7 +13,8 @@ const lines = brandRu.enabled ? (brandRu.first ? [russian, latin] : [latin, russ
 
 <div class="wordmark-box" data-lines={lines.length}>
   <p class="wordmark font-display text-burgundy">
-    <span class="sr-only">{brandRu.enabled ? `${site.name}, ${brandRu.text}` : site.name}</span>
+    <span class="sr-only">{brandFull}</span>
+    <span class="wm-kicker" aria-hidden="true">{site.tagline}</span>
     {
       lines.map((l) => (
         <span class="wm-line" lang={l.lang} aria-hidden="true">
@@ -42,6 +43,15 @@ const lines = brandRu.enabled ? (brandRu.first ? [russian, latin] : [latin, russ
   }
   .wm-line {
     display: block;
+  }
+  .wm-kicker {
+    display: block;
+    margin-bottom: 0.35em;
+    font-size: clamp(1.375rem, 2.6vw, 2.25rem);
+    line-height: 1.15;
+    letter-spacing: 0;
+    white-space: normal;
+    color: var(--color-wood);
   }
   .wm-line + .wm-line {
     margin-top: 0.12em;

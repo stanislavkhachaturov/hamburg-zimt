@@ -5,7 +5,7 @@ import Base from "./Base.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import CookieConsent from "../components/CookieConsent.astro";
-import { site } from "../config/site";
+import { brandName, brandFull } from "../config/site";
 
 interface Props {
   title: string;
@@ -14,7 +14,7 @@ interface Props {
 const { title, ready = false } = Astro.props;
 ---
 
-<Base title={`${title} — ${site.name}`} description={`${title}. ${site.name}, ${site.tagline.toLowerCase()}.`}>
+<Base title={`${title} — ${brandName}`} description={`${title}. ${brandFull}.`}>
   {!ready && <meta slot="head" name="robots" content="noindex" />}
   <Header />
   <main id="main" tabindex="-1" class="wrap pb-28 pt-12 md:pb-36 md:pt-20">

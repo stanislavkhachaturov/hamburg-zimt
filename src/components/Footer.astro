@@ -1,6 +1,6 @@
 ---
 import Logo from "./Logo.astro";
-import { site, brandRu, contacts, links, nav, seller, legalPages, analytics, isPlaceholder } from "../config/site";
+import { site, brandRu, contacts, links, nav, seller, legalPages, analytics, isPlaceholder, metaNote } from "../config/site";
 const year = new Date().getFullYear();
 
 const sellerRows = [
@@ -22,11 +22,12 @@ const sellerRows = [
       <h2 class="text-sm font-medium text-wood-soft">Заказ и&nbsp;связь</h2>
       <ul class="mt-4 space-y-2.5">
         <li><a class="link-nav" href={links.phone} data-goal="call">{contacts.phone.display}</a></li>
-        <li><a class="link-nav" href={links.whatsapp} target="_blank" rel="noopener" data-goal="whatsapp">WhatsApp</a></li>
+        <li><a class="link-nav" href={links.whatsapp} target="_blank" rel="noopener" data-goal="whatsapp">WhatsApp<span aria-hidden="true">*</span></a></li>
         <li><a class="link-nav" href={links.telegram} target="_blank" rel="noopener" data-goal="telegram">Telegram</a></li>
         <li><a class="link-nav" href={links.email}>{contacts.email.address}</a></li>
       </ul>
       <p class="mt-6 text-sm text-wood-soft">{site.location}</p>
+      <p class="mt-4 max-w-[34ch] text-[0.8125rem] leading-snug text-wood-soft">* {metaNote}</p>
     </div>
 
     <nav class="col-span-4 sm:col-span-2 md:col-span-3 lg:col-span-2" aria-label="Разделы в подвале">
@@ -65,7 +66,7 @@ const sellerRows = [
   <div class="wrap">
     <div class="flex flex-col gap-3 border-t border-wood/20 py-6 text-sm text-wood-soft md:flex-row md:items-center md:justify-between">
       <p>
-        © {year} <span lang="de">{site.name}</span>{brandRu.enabled && ` (${brandRu.text})`}, {site.tagline.toLowerCase()}
+        © {year} {site.tagline}{brandRu.enabled && ` «${brandRu.text}»`} {brandRu.enabled ? "(" : ""}<span lang="de">{site.name}</span>{brandRu.enabled ? ")" : ""}
       </p>
       <ul class="flex flex-wrap gap-x-6 gap-y-2">
         <li><a class="underline decoration-1 underline-offset-4 hover:text-burgundy" href={legalPages.policy.href}>{legalPages.policy.title}</a></li>

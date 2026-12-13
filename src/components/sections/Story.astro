@@ -1,6 +1,7 @@
 ---
 // Текст из поста хозяйки «Давайте знакомиться», почти дословно.
 import Photo from "../Photo.astro";
+import { site, brandRu } from "../../config/site";
 ---
 
 <section id="history" aria-labelledby="history-title" class="wrap pb-28 pt-8 md:pb-32 md:pt-12" tabindex="-1">
@@ -13,7 +14,7 @@ import Photo from "../Photo.astro";
           title="Хозяйка пекарни"
           shot="Портрет при дневном свете: на кухне с выпечкой или на фоне Винсад. Без фильтров."
           caption="Около 20 лет в Германии, теперь Кавминводы."
-          alt="Хозяйка пекарни Hamburg & Zimt"
+          alt={brandRu.enabled ? `Хозяйка пекарни «${brandRu.text}»` : `Хозяйка пекарни ${site.name}`}
         />
       </div>
     </div>
@@ -54,7 +55,9 @@ import Photo from "../Photo.astro";
           Я&nbsp;верю, что вкусная еда способна объединять людей, независимо от&nbsp;языка, культуры и&nbsp;расстояния между странами.
           И&nbsp;теперь мне хочется объединить два дорогих мне мира: Германию и&nbsp;Россию.
         </p>
-        <p class="pt-4 font-display text-xl text-wood">С&nbsp;теплом, <span lang="de">Hamburg &amp; Zimt</span></p>
+        <p class="pt-4 font-display text-xl text-wood">
+          С&nbsp;теплом, {brandRu.enabled && `«${brandRu.text}» (`}<span lang="de">{site.name}</span>{brandRu.enabled && ")"}
+        </p>
       </div>
     </div>
   </div>

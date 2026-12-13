@@ -4,10 +4,10 @@ import Base from "../layouts/Base.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import CookieConsent from "../components/CookieConsent.astro";
-import { site, contacts } from "../config/site";
+import { brandName, brandFull, contacts } from "../config/site";
 ---
 
-<Base title={`Страница не найдена — ${site.name}`} description={`Такой страницы нет. ${site.name}, ${site.tagline.toLowerCase()}.`}>
+<Base title={`Страница не найдена — ${brandName}`} description={`Такой страницы нет. ${brandFull}.`}>
   <meta slot="head" name="robots" content="noindex" />
   <Header />
   <main id="main" tabindex="-1" class="wrap pb-28 pt-12 md:pb-36 md:pt-20">

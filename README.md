@@ -55,7 +55,8 @@ YC_BUCKET=www.hamburg-zimt.ru AWS_ACCESS_KEY_ID=... AWS_SECRET_ACCESS_KEY=... ba
 |---|---|
 | Телефон, WhatsApp, Telegram, электронная почта | `src/config/site.ts` → `contacts` |
 | Сведения о продавце в подвале (ФИО, статус, ИНН или ОГРНИП, адрес, режим работы) | `src/config/site.ts` → `seller`. Пустая строка `""` скрывает поле |
-| Русская строка «Гамбург и корица» в вывеске: включить, выключить, поставить первой | `src/config/site.ts` → `brandRu` |
+| Русская строка «Гамбург и корица» в вывеске, под логотипами, в title и подвале: включить, выключить, порядок на вывеске | `src/config/site.ts` → `brandRu` |
+| Пометка о Meta рядом с WhatsApp | `src/config/site.ts` → `metaNote` |
 | Фраза про стоимость и сроки | `src/config/site.ts` → `priceNote` |
 | Яндекс Метрика | `src/config/site.ts` → `analytics`. Включать только после уведомления в Роскомнадзор и публикации политики и согласия |
 | Товары: названия, описания, состав, аллергены, масса, срок годности, пищевая ценность, условия хранения, способ допекания заготовок | `src/data/products.json` |
@@ -84,7 +85,7 @@ YC_BUCKET=www.hamburg-zimt.ru AWS_ACCESS_KEY_ID=... AWS_SECRET_ACCESS_KEY=... ba
 npm run logos
 ```
 
-Скрипт делает кремовый фон прозрачным, не трогая рисунок, и пересобирает `public/images/logo-*.png`, favicon, иконки и картинку для превью ссылки `public/og.jpg`. Если появится логотип в векторе (SVG), его лучше положить в `public/images/` и поправить путь в `src/components/Logo.astro`.
+Скрипт делает кремовый фон прозрачным, не трогая рисунок, и пересобирает `public/images/logo-*.png`, favicon, иконки и картинку для превью ссылки `public/og.jpg` (под логотипом в ней строка «Гамбург и корица» шрифтом Prata). Если появится логотип в векторе (SVG), его лучше положить в `public/images/` и поправить путь в `src/components/Logo.astro`.
 
 ## Фото
 
