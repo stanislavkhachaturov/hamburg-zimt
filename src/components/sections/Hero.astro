@@ -23,7 +23,7 @@ const widths = [480, 800, Math.min(heroPhoto.width, 1200)];
     loading="eager"
     decoding="async"
   />
-  <div class="hero-copy relative z-10 flex flex-col items-center px-[clamp(20px,5vw,72px)] pb-10 pt-24 text-center md:pb-14 md:pt-28">
+  <div class="hero-copy relative z-10 flex flex-col items-center px-[clamp(20px,5vw,72px)] text-center">
     <div class="hero-logo w-[min(86vw,340px)] md:w-[min(52vw,460px)]">
       <Logo variant="horizontal" />
     </div>
@@ -38,16 +38,21 @@ const widths = [480, 800, Math.min(heroPhoto.width, 1200)];
 
 <style>
   .hero {
+    min-height: 100vh;
     min-height: 100svh;
     min-height: 100dvh;
+    min-height: 100lvh;
     background: #2a1a12;
   }
   .hero :global(picture) {
     position: absolute;
     inset: 0;
     display: block;
+    width: 100%;
+    height: 100%;
   }
   .hero-photo {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -62,9 +67,19 @@ const widths = [480, 800, Math.min(heroPhoto.width, 1200)];
     pointer-events: none;
   }
   .hero-copy {
+    min-height: 100vh;
     min-height: 100svh;
     min-height: 100dvh;
+    min-height: 100lvh;
+    padding-top: max(6rem, calc(env(safe-area-inset-top) + 4.5rem));
+    padding-bottom: max(2.5rem, calc(env(safe-area-inset-bottom) + 5.5rem));
     animation: hero-in 700ms ease both;
+  }
+  @media (min-width: 768px) {
+    .hero-copy {
+      padding-top: max(7rem, calc(env(safe-area-inset-top) + 5.5rem));
+      padding-bottom: max(3.5rem, calc(env(safe-area-inset-bottom) + 2.5rem));
+    }
   }
   .hero-logo :global(img) {
     width: 100%;
