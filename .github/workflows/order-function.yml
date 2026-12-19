@@ -13,6 +13,38 @@ on:
   workflow_dispatch:
     inputs:
       deploy:
+        description: "Выложить новую версию функции в Яндекс Облако"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: order-function
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Проверка функции
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Прайс функции совпадает с products.json
+        run: |
+          node scripts/order-function-catalog.mjs
+          git diff --exit-code functions/order/catalog.json || {
+            echo "::error::functions/order/catalog.json устарел: запустите npm run order-function:catalog и закоммитьте"
+            exit 1
+          }
+      - name: Тесты
+        run: npm run order-function:test
+
+  deploy:
     name: Выкладка в Yandex Cloud Functions
     needs: test
     if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/main'
