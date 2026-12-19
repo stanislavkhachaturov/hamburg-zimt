@@ -20,11 +20,11 @@ const { products, startRed = false } = Astro.props;
       const red = startRed ? i % 2 === 0 : i % 2 === 1;
       return (
         <article
-          class:list={["py-10 md:py-20", red ? "on-burgundy bg-burgundy text-cream" : "bg-cream"]}
+          class:list={[i === 0 ? "pb-10 pt-4 md:pb-20 md:pt-8" : "py-10 md:py-20", red ? "on-burgundy bg-burgundy text-cream" : "bg-cream"]}
           aria-labelledby={`p-${entry.id}`}
         >
           {i === 0 && (
-            <div class="wrap pb-8 pt-16 md:pb-12 md:pt-24">
+            <div class="wrap pb-8 md:pb-12">
               <h2 id="more-title" class="section-title">Выпечка</h2>
             </div>
           )}

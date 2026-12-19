@@ -10,7 +10,7 @@ import heroPhoto from "../../assets/photos/hero-buns-tray.jpg";
 const widths = [480, 800, Math.min(heroPhoto.width, 1200)];
 ---
 
-<section aria-labelledby="hero-title" class="hero relative isolate">
+<section aria-labelledby="hero-title" class="hero relative isolate overflow-hidden">
   <Picture
     src={heroPhoto}
     alt="Гамбургские булочки с корицей на тёмном подносе, крупный план слоёного теста"
@@ -39,27 +39,23 @@ const widths = [480, 800, Math.min(heroPhoto.width, 1200)];
 <style>
   .hero {
     min-height: 100vh;
-    min-height: 100svh;
     background: #2a1a12;
   }
-  .hero {
-    min-height: var(--hero-h, 100lvh);
+  @supports (min-height: 100svh) {
+    .hero {
+      min-height: 100svh;
+    }
+  }
+  @supports (min-height: 100lvh) {
+    .hero {
+      min-height: 100lvh;
+    }
   }
   .hero :global(picture) {
-    position: fixed;
-    top: calc(-1 * env(safe-area-inset-top, 0px));
-    right: 0;
-    bottom: calc(-1 * env(safe-area-inset-bottom, 0px));
-    left: 0;
-    z-index: 0;
+    position: absolute;
+    inset: 0;
     display: block;
     width: 100%;
-    height: auto;
-  }
-  :global(html.past-hero) .hero :global(picture) {
-    position: absolute;
-    top: 0;
-    bottom: 0;
     height: 100%;
   }
   .hero-photo {
@@ -71,31 +67,26 @@ const widths = [480, 800, Math.min(heroPhoto.width, 1200)];
   }
   .hero::after {
     content: "";
-    position: fixed;
-    top: calc(-1 * env(safe-area-inset-top, 0px));
-    right: 0;
-    bottom: calc(-1 * env(safe-area-inset-bottom, 0px));
-    left: 0;
+    position: absolute;
+    inset: 0;
     z-index: 1;
-    height: auto;
     background: color-mix(in srgb, #2a1a12 46%, transparent);
     pointer-events: none;
   }
-  :global(html.past-hero) .hero::after {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    height: 100%;
-  }
   .hero-copy {
     min-height: 100vh;
-    min-height: 100svh;
     padding-top: max(6rem, calc(env(safe-area-inset-top) + 4.5rem));
     padding-bottom: max(2.5rem, calc(env(safe-area-inset-bottom) + 5.5rem));
     animation: hero-in 700ms ease both;
   }
+  @supports (min-height: 100svh) {
+    .hero-copy {
+      min-height: 100svh;
+    }
+  }
   @media (min-width: 768px) {
     .hero-copy {
+      min-height: 100lvh;
       padding-top: max(7rem, calc(env(safe-area-inset-top) + 5.5rem));
       padding-bottom: max(3.5rem, calc(env(safe-area-inset-bottom) + 2.5rem));
     }
@@ -129,16 +120,6 @@ const widths = [480, 800, Math.min(heroPhoto.width, 1200)];
   const hero = document.querySelector(".hero");
   const theme = document.querySelector('meta[name="theme-color"]');
 
-  const setHeight = () => {
-    const mobile = window.matchMedia("(max-width: 767px)").matches;
-    const visual = window.visualViewport;
-    const visible = visual ? visual.height + visual.offsetTop : window.innerHeight;
-    const full = mobile
-      ? Math.max(window.screen.height || 0, window.innerHeight, visible)
-      : Math.max(window.innerHeight, visible);
-    root.style.setProperty("--hero-h", `${Math.ceil(full)}px`);
-  };
-
   const setPast = () => {
     if (!hero) return;
     const past = hero.getBoundingClientRect().bottom <= 1;
@@ -146,19 +127,7 @@ const widths = [480, 800, Math.min(heroPhoto.width, 1200)];
     if (theme) theme.setAttribute("content", past ? "#f6ecdf" : "#2a1a12");
   };
 
-  setHeight();
   setPast();
-  window.addEventListener("resize", () => {
-    setHeight();
-    setPast();
-  });
-  window.addEventListener("orientationchange", () => {
-    setHeight();
-    setPast();
-  });
-  window.visualViewport?.addEventListener("resize", () => {
-    setHeight();
-    setPast();
-  });
   window.addEventListener("scroll", setPast, { passive: true });
+  window.addEventListener("resize", setPast);
 </script>

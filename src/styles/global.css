@@ -30,8 +30,8 @@
     width: 100%;
     overflow-x: clip;
   }
-  /* На iPhone Safari красит строку состояния и нижнюю панель цветом html.
-     Пока на экране фото первого кадра, этот цвет тёмный, иначе видны кремовые полосы. */
+  /* Safari на iPhone берёт цвет строки состояния и нижней панели из фона html/body
+     и из закреплённых полос у края. Пока открыт первый экран, фон тёмный, как у фото. */
   html.home,
   html.home body {
     background: #2a1a12;
@@ -46,10 +46,17 @@
   }
   .hero-shell {
     background: #2a1a12;
-    min-height: 100svh;
+    min-height: 100vh;
   }
-  .hero-shell {
-    min-height: var(--hero-h, 100lvh);
+  @supports (min-height: 100svh) {
+    .hero-shell {
+      min-height: 100svh;
+    }
+  }
+  @supports (min-height: 100lvh) {
+    .hero-shell {
+      min-height: 100lvh;
+    }
   }
   body {
     width: 100%;
@@ -222,7 +229,8 @@
 .on-burgundy a:hover {
   color: var(--color-cream);
 }
-.on-burgundy .text-wood-soft {
+.on-burgundy .text-wood-soft,
+.on-burgundy .meta-note {
   color: color-mix(in srgb, var(--color-cream) 82%, transparent);
 }
 .on-burgundy .rule {

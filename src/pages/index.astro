@@ -27,21 +27,23 @@ const products = (await getCollection("products")).filter((p) => p.data.availabl
     <Hero />
   </div>
   <main id="main" tabindex="-1">
-    <section class="wrap bg-cream py-16 md:py-24" aria-label="Коротко о пекарне">
-      <p class="lead max-w-[22ch] text-wood">
-        Гамбургские булочки с&nbsp;корицей и&nbsp;другая немецкая выпечка, которую я&nbsp;пеку дома на&nbsp;заказ
-      </p>
-      <p class="measure mt-6 text-wood-soft">
-        Я&nbsp;немка, около 20&nbsp;лет прожила в&nbsp;Гамбурге. Теперь пеку здесь, в&nbsp;Винсадах,
-        по&nbsp;родным рецептам: на&nbsp;настоящем сливочном масле и&nbsp;вручную.
-      </p>
+    <section class="bg-cream py-16 md:py-24" aria-label="Коротко о пекарне">
+      <div class="wrap">
+        <p class="lead max-w-[22ch] text-wood">
+          Гамбургские булочки с&nbsp;корицей и&nbsp;другая немецкая выпечка, которую я&nbsp;пеку дома на&nbsp;заказ
+        </p>
+        <p class="measure mt-6 text-wood-soft">
+          Я&nbsp;немка, около 20&nbsp;лет прожила в&nbsp;Гамбурге. Теперь пеку здесь, в&nbsp;Винсадах,
+          по&nbsp;родным рецептам: на&nbsp;настоящем сливочном масле и&nbsp;вручную.
+        </p>
+      </div>
     </section>
     <Story tone="red" />
-    <Assortment products={products} startRed />
-    <BakeAtHome tone="red" />
-    <Delivery />
-    <HowToOrder tone="red" />
-    <Faq />
+    <Assortment products={products} />
+    <BakeAtHome />
+    <Delivery tone="red" />
+    <HowToOrder />
+    <Faq tone="red" />
   </main>
   <Footer />
   <CookieConsent />

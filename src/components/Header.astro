@@ -84,7 +84,7 @@ const { overlay = false } = Astro.props;
   }
   @media (min-width: 768px) {
     .site-header-bar {
-      padding-top: 1.5rem;
+      padding-top: max(1.5rem, env(safe-area-inset-top));
       padding-bottom: 1.5rem;
     }
   }

@@ -1,5 +1,6 @@
 ---
 import OrderButtons from "../OrderButtons.astro";
+import MetaNote from "../MetaNote.astro";
 import { contacts, links, priceNote, legalPages } from "../../config/site";
 
 interface Props {
@@ -9,7 +10,7 @@ const { tone = "cream" } = Astro.props;
 const red = tone === "red";
 
 const steps = [
-  { title: "Позвоните или напишите", text: "По\u00A0телефону или в\u00A0WhatsApp." },
+  { title: "Позвоните или напишите", text: "По\u00A0телефону или в\u00A0WhatsApp*." },
   {
     title: "Расскажите, что хотите",
     text: "Какую выпечку, сколько и\u00A0к\u00A0какому дню. Готовые булочки или заготовки «допеки дома».",
@@ -35,6 +36,7 @@ const steps = [
       ))
     }
   </ol>
+  <MetaNote />
 
   <div class="mt-16 grid-12 items-end gap-y-8 md:mt-28">
     <div class="col-span-4 md:col-span-6 lg:col-span-7">
