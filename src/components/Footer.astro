@@ -1,6 +1,6 @@
 ---
 import Logo from "./Logo.astro";
-import { site, contacts, links, nav, sellerRows, legalPages, analytics, metaNote } from "../config/site";
+import { site, contacts, links, nav, sellerRows, legalPages, analytics } from "../config/site";
 const year = new Date().getFullYear();
 const hasSeller = sellerRows.length > 0;
 ---
@@ -15,10 +15,9 @@ const hasSeller = sellerRows.length > 0;
       <h2 class="text-sm font-medium text-wood-soft">Заказ и&nbsp;связь</h2>
       <ul class="mt-2">
         <li><a class="link-nav" href={links.phone} data-goal="call">{contacts.phone.display}</a></li>
-        <li><a class="link-nav" href={links.whatsapp} target="_blank" rel="noopener" data-goal="whatsapp">WhatsApp<span aria-hidden="true">*</span></a></li>
+        <li><a class="link-nav" href={links.whatsapp} target="_blank" rel="noopener" data-goal="whatsapp">Написать</a></li>
       </ul>
       <p class="mt-4 text-sm text-wood-soft">{site.location}</p>
-      <p class="mt-4 max-w-[34ch] text-[0.8125rem] leading-snug text-wood-soft">* {metaNote}</p>
     </div>
 
     <nav class="col-span-4 sm:col-span-2 md:col-span-3 lg:col-span-3" aria-label="Разделы в подвале">

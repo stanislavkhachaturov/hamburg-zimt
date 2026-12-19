@@ -23,9 +23,20 @@ const others = products.filter((p) => p !== featured);
   title={`${site.name} в Винсадах: гамбургские булочки с корицей на заказ`}
   description={site.description}
 >
-  <Header />
-  <main id="main" tabindex="-1">
+  <div class="relative">
+    <Header overlay />
     <Hero />
+  </div>
+  <main id="main" tabindex="-1">
+    <section class="wrap py-16 md:py-24" aria-label="Коротко о пекарне">
+      <p class="lead max-w-[22ch] text-wood">
+        Гамбургские булочки с&nbsp;корицей и&nbsp;другая немецкая выпечка, которую я&nbsp;пеку дома на&nbsp;заказ
+      </p>
+      <p class="measure mt-6 text-wood-soft">
+        Я&nbsp;немка, около 20&nbsp;лет прожила в&nbsp;Гамбурге. Теперь пеку здесь, в&nbsp;Винсадах,
+        по&nbsp;родным рецептам: на&nbsp;настоящем сливочном масле и&nbsp;вручную.
+      </p>
+    </section>
     <Story />
     <Featured product={featured.data} />
     <BakeAtHome />

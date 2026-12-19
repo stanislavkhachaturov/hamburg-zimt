@@ -1,37 +1,69 @@
 ---
-import Wordmark from "../Wordmark.astro";
-import Photo from "../Photo.astro";
+// Первый экран: фото булочек на весь кадр, поверх крупный логотип, название и кнопки заказа.
+// Длинный текст про хозяйку стоит ниже, чтобы первый экран не был забит.
+import { Picture } from "astro:assets";
+import Logo from "../Logo.astro";
 import OrderButtons from "../OrderButtons.astro";
-import { priceNote } from "../../config/site";
+import { site } from "../../config/site";
+import heroPhoto from "../../assets/photos/hero-franzbroetchen-window.jpg";
+
+const widths = [480, 800, 1200, 1600, Math.min(heroPhoto.width, 2000)];
 ---
 
-<section aria-labelledby="hero-title" class="pb-16 md:pb-28">
-  <div class="wrap">
-    <Wordmark />
-    <div class="grid-12 mt-8 border-t rule pt-8 md:mt-10 md:pt-10 lg:mt-12">
-      <div class="col-span-4 flex flex-col md:col-span-6 lg:col-span-5 lg:pr-6">
-        <h1 id="hero-title" class="lead max-w-[22ch] text-wood">
-          Гамбургские булочки с&nbsp;корицей и&nbsp;другая немецкая выпечка, которую я&nbsp;пеку дома на&nbsp;заказ
-        </h1>
-        <p class="measure mt-6 text-wood-soft">
-          Я&nbsp;немка, около 20&nbsp;лет прожила в&nbsp;Германии (в&nbsp;Гамбурге). Теперь пеку здесь, в&nbsp;Винсадах,
-          по&nbsp;родным рецептам: на&nbsp;настоящем сливочном масле и&nbsp;вручную.
-        </p>
-        <OrderButtons class="mt-9">
-          <p class="mt-3 text-sm text-wood-soft">{priceNote} Есть доставка и&nbsp;самовывоз.</p>
-        </OrderButtons>
-      </div>
-      <Photo
-        class="col-span-4 mt-10 md:col-span-6 md:mt-12 lg:col-start-7 lg:mt-0"
-        file="hero-franzbroetchen-window.jpg"
-        ratio="5:4"
-        title={"Булочки у\u00A0окна"}
-        shot="Булочки на деревянном подносе, за окном снег. Дневной свет, без вспышки."
-        caption="Гамбургские булочки с корицей."
-        alt="Гамбургские булочки с корицей на деревянном подносе у окна, за окном заснеженный двор и посёлок"
-        position="50% 88%"
-        eager
-      />
+<section aria-labelledby="hero-title" class="hero relative isolate min-h-[100svh] overflow-hidden">
+  <Picture
+    src={heroPhoto}
+    alt="Гамбургские булочки с корицей на деревянном подносе у окна, за окном заснеженный двор и посёлок"
+    formats={["avif", "webp"]}
+    fallbackFormat="jpg"
+    widths={widths}
+    width={Math.min(heroPhoto.width, 1200)}
+    sizes="100vw"
+    class="hero-photo absolute inset-0 h-full w-full object-cover"
+    loading="eager"
+    decoding="async"
+  />
+  <div class="hero-copy relative z-10 flex min-h-[100svh] flex-col items-center px-[clamp(20px,5vw,72px)] pb-10 pt-24 text-center md:pb-14 md:pt-28">
+    <Logo variant="horizontal" class="hero-logo w-[min(86vw,340px)] md:w-[min(52vw,460px)]" />
+    <h1 id="hero-title" class="mt-6 max-w-[12ch] font-display text-[clamp(2.25rem,7vw,4.5rem)] leading-[1.02] tracking-[-0.02em] text-burgundy md:mt-8 md:max-w-none">
+      {site.name}
+    </h1>
+    <div class="mt-auto w-full max-w-md pt-16">
+      <OrderButtons tone="photo" align="center" />
     </div>
   </div>
 </section>
+
+<style>
+  .hero-photo {
+    object-position: 50% 78%;
+  }
+  @media (min-width: 768px) {
+    /* На широком экране кадр режется по высоте: сверху оставляем снег и окно,
+       чтобы логотип и название читались, внизу — целые булочки, не крошку. */
+    .hero-photo {
+      object-position: 50% 52%;
+    }
+  }
+  @media (min-width: 768px) and (max-height: 760px) {
+    .hero-photo {
+      object-position: 50% 46%;
+    }
+  }
+  .hero-copy {
+    animation: hero-in 700ms ease both;
+  }
+  @keyframes hero-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-copy {
+      animation: none;
+    }
+  }
+</style>

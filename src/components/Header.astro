@@ -1,11 +1,21 @@
 ---
 import Logo from "./Logo.astro";
 import { contacts, nav, site } from "../config/site";
+
+interface Props {
+  overlay?: boolean;
+}
+const { overlay = false } = Astro.props;
 ---
 
-<header class="wrap flex flex-wrap items-center justify-between gap-x-4 pb-6 pt-5 sm:gap-x-6 md:pb-8 md:pt-6 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+<header
+  class:list={[
+    "wrap flex flex-wrap items-center justify-between gap-x-4 pb-6 pt-5 sm:gap-x-6 md:pb-8 md:pt-6 lg:grid lg:grid-cols-[1fr_auto_1fr]",
+    overlay && "absolute inset-x-0 top-0 z-20",
+  ]}
+>
   <a href="/" class="flex min-h-11 shrink-0 items-center" aria-label={`${site.name}, на главную`}>
-    <Logo variant="horizontal" class="w-[150px] md:w-[210px]" />
+    {overlay ? <span class="sr-only">{site.name}</span> : <Logo variant="horizontal" class="w-[150px] md:w-[210px]" />}
   </a>
   <nav aria-label="Разделы" class="hidden lg:block">
     <ul class="flex gap-8 text-[0.9375rem]">
@@ -35,7 +45,7 @@ import { contacts, nav, site } from "../config/site";
       <span class="sm:hidden">Позвонить</span><span class="hidden sm:inline">{contacts.phone.display}</span>
     </a>
   </div>
-  <nav id="menu-panel" aria-label="Разделы сайта" class="order-last mt-4 hidden basis-full border-t rule lg:hidden">
+  <nav id="menu-panel" aria-label="Разделы сайта" class:list={["order-last mt-4 hidden basis-full border-t rule lg:hidden", overlay && "bg-cream px-1"]}>
     <ul class="md:flex md:gap-8">
       {
         nav.map((n) => (

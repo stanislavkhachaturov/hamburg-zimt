@@ -2,9 +2,9 @@
 // Согласие на обработку персональных данных — отдельный документ, не часть политики и не часть оферты (ч. 1 ст. 9 152-ФЗ).
 // Оператор подставляется из seller в src/config/site.ts. Основания и источники: docs/rf-law-checklist.md.
 import Legal from "../layouts/Legal.astro";
-import { site, sellerRows, operatorLine, contacts, links, legalPages, metaNote } from "../config/site";
+import { site, sellerRows, operatorLine, contacts, links, legalPages } from "../config/site";
 
-const edition = "Редакция 1.0 от 13 декабря 2026 года. Действует с момента публикации на сайте.";
+const edition = "Редакция 1.1 от 19 декабря 2026 года. Действует с момента публикации на сайте.";
 const policyUrl = Astro.site ? new URL(legalPages.policy.href, Astro.site).href : legalPages.policy.href;
 const consentUrl = Astro.site ? new URL(legalPages.consent.href, Astro.site).href : legalPages.consent.href;
 ---
@@ -43,7 +43,7 @@ const consentUrl = Astro.site ? new URL(legalPages.consent.href, Astro.site).hre
   <h2>3. Какие данные</h2>
   <ul>
     <li>имя;</li>
-    <li>номер телефона (в&nbsp;том числе номер в&nbsp;WhatsApp<span aria-hidden="true">*</span>);</li>
+    <li>номер телефона (в&nbsp;том числе номер в&nbsp;WhatsApp);</li>
     <li>адрес электронной почты, если вы писали на&nbsp;почту;</li>
     <li>адрес доставки, если вы заказывали доставку;</li>
     <li>сведения о&nbsp;заказах: что и&nbsp;когда заказано, пожелания;</li>
@@ -68,7 +68,7 @@ const consentUrl = Astro.site ? new URL(legalPages.consent.href, Astro.site).hre
 
   <h2>6. Как отозвать согласие</h2>
   <p>
-    Напишите на&nbsp;<a href={links.email}>{contacts.email.address}</a>, отправьте сообщение в&nbsp;WhatsApp<span aria-hidden="true">*</span> на&nbsp;номер
+    Напишите на&nbsp;<a href={links.email}>{contacts.email.address}</a>, отправьте сообщение в&nbsp;WhatsApp на&nbsp;номер
     <a href={links.phone}>{contacts.phone.display}</a> или скажите об&nbsp;этом по&nbsp;телефону. Достаточно написать: «Отзываю согласие на&nbsp;обработку
     персональных данных» и&nbsp;назвать своё имя. Оператор прекратит обработку и&nbsp;уничтожит данные в&nbsp;течение 30&nbsp;дней со&nbsp;дня
     получения отзыва (ч. 5 ст. 21 152-ФЗ). Отзыв не&nbsp;делает незаконной обработку, которая прошла до&nbsp;него. Данные, которые оператор вправе хранить
@@ -80,7 +80,7 @@ const consentUrl = Astro.site ? new URL(legalPages.consent.href, Astro.site).hre
   <p>Согласие даётся добровольно, сознательно и&nbsp;только вами лично или вашим представителем, чьи полномочия оператор проверит. Есть два способа.</p>
   <ul>
     <li>
-      Письменно: отдельным сообщением в&nbsp;WhatsApp<span aria-hidden="true">*</span> или письмом на&nbsp;почту оператору пришлите текст: «Даю
+      Письменно: отдельным сообщением в&nbsp;WhatsApp или письмом на&nbsp;почту оператору пришлите текст: «Даю
       согласие на&nbsp;обработку персональных данных на&nbsp;условиях {consentUrl}» и&nbsp;укажите, на&nbsp;какие цели (1, 2 или обе).
     </li>
     <li>
@@ -104,5 +104,4 @@ const consentUrl = Astro.site ? new URL(legalPages.consent.href, Astro.site).hre
     Как оператор обрабатывает данные в&nbsp;остальных случаях, какие у&nbsp;вас права и&nbsp;как с&nbsp;ними обращаться, написано в&nbsp;<a href={legalPages.policy.href}>{legalPages.policy.title}</a>
     (<span class="break-all">{policyUrl}</span>).
   </p>
-  <p class="text-sm text-wood-soft">* {metaNote}</p>
 </Legal>

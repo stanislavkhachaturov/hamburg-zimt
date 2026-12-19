@@ -1,22 +1,36 @@
 ---
 // Два канала заказа: телефон и WhatsApp. Все ссылки и номера — в src/config/site.ts.
-// WhatsApp только текстом: без иконок и логотипов. У WhatsApp звёздочка и пометка о Meta.
-import { links, metaNote } from "../config/site";
+// WhatsApp только текстом: без иконок и логотипов. На кнопке подпись «Написать».
+import { links } from "../config/site";
 
 interface Props {
   class?: string;
-  align?: "start" | "end";
+  align?: "start" | "end" | "center";
+  tone?: "default" | "photo";
 }
-const { class: cls = "", align = "start" } = Astro.props;
+const { class: cls = "", align = "start", tone = "default" } = Astro.props;
+const rowAlign =
+  align === "end" ? "lg:justify-end" : align === "center" ? "items-center sm:justify-center" : "";
 ---
 
-<div class={cls}>
-  <div class={`flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center ${align === "end" ? "lg:justify-end" : ""}`}>
-    <a class="btn btn-primary" href={links.phone} data-goal="call">Позвонить</a>
-    <a class="btn btn-secondary" href={links.whatsapp} target="_blank" rel="noopener" data-goal="whatsapp">
-      Написать в WhatsApp<span aria-hidden="true">*</span>
+<div class={cls} data-tone={tone}>
+  <div class={`flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center ${rowAlign}`}>
+    <a class:list={["btn btn-primary", tone === "photo" && "w-full sm:w-auto"]} href={links.phone} data-goal="call">Позвонить</a>
+    <a class:list={["btn btn-secondary", tone === "photo" && "w-full sm:w-auto"]} href={links.whatsapp} target="_blank" rel="noopener" data-goal="whatsapp">
+      Написать
     </a>
   </div>
   <slot />
-  <p class={`mt-3 max-w-[46ch] text-[0.8125rem] leading-snug opacity-75 ${align === "end" ? "lg:ml-auto lg:text-right" : ""}`}>* {metaNote}</p>
 </div>
+
+<style>
+  [data-tone="photo"] .btn-secondary {
+    border-color: var(--color-cream);
+    background: color-mix(in srgb, var(--color-cream) 82%, transparent);
+    color: var(--color-burgundy);
+  }
+  [data-tone="photo"] .btn-secondary:hover {
+    background: var(--color-cream);
+    color: var(--color-burgundy-ink);
+  }
+</style>
