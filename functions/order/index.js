@@ -1,7 +1,7 @@
 "use strict";
 // Приём заказа из корзины сайта. Yandex Cloud Functions, Node.js 22, точка входа index.handler.
-// Порядок: проверка → запись в закрытый бакет в России → письмо на Яндекс Почту → уведомление в WhatsApp без ПДн.
-// Если запись в бакет не удалась, заказ не принимается: посетитель видит просьбу позвонить.
+// Порядок: проверка → письмо на ящик Яндекс Почты (серверы в России, ч. 5 ст. 18 152-ФЗ).
+// Письмо — единственная запись заказа: если оно не ушло, заказ не принят и посетитель видит просьбу позвонить.
 
 const crypto = require("node:crypto");
 const nodemailer = require("nodemailer");
@@ -103,20 +103,6 @@ function mskTime(now) {
   return new Intl.DateTimeFormat("ru-RU", { timeZone: "Europe/Moscow", dateStyle: "long", timeStyle: "short" }).format(new Date(now));
 }
 
-async function saveToBucket(record, token) {
-  if (!cfg.ORDERS_BUCKET) throw new Error("ORDERS_BUCKET не задан");
-  if (!token) throw new Error("у функции нет сервисного аккаунта: нет IAM-токена");
-  const day = record.receivedAt.slice(0, 10);
-  const key = `orders/${day}/${record.receivedAt.replace(/[:.]/g, "-")}_${record.orderId}.json`;
-  const res = await fetch(`https://storage.yandexcloud.net/${encodeURIComponent(cfg.ORDERS_BUCKET)}/${key}`, {
-    method: "PUT",
-    headers: { "X-YaCloud-SubjectToken": token, "Content-Type": "application/json; charset=utf-8" },
-    body: JSON.stringify(record, null, 2),
-  });
-  if (!res.ok) throw new Error(`Object Storage ответил ${res.status}: ${(await res.text()).slice(0, 300)}`);
-  return key;
-}
-
 function letter(record) {
   const o = record.order;
   const lines = [
@@ -134,7 +120,7 @@ function letter(record) {
     `Итого без доставки: ${rub(o.total)}`,
     "",
     "Покупатель отметил согласие на обработку персональных данных и ознакомление с условиями заказа.",
-    "Заказ сохранён в хранилище заявок в Яндекс Облаке. Перезвоните покупателю в течение дня.",
+    "Перезвоните покупателю в течение дня.",
   ];
   return {
     subject: `Заказ № ${record.orderId} на ${rub(o.total)}`,
@@ -155,21 +141,7 @@ async function sendEmail(record) {
   await transport.sendMail({ from: `"Заказы с сайта" <${cfg.SMTP_USER}>`, to: cfg.ORDER_EMAIL_TO, subject, text });
 }
 
-async function sendWhatsApp(record) {
-  const id = process.env.GREEN_API_ID_INSTANCE;
-  const token = process.env.GREEN_API_TOKEN;
-  if (!id || !token) throw new Error("GREEN_API_ID_INSTANCE или GREEN_API_TOKEN не заданы");
-  // Только номер и сумма: персональные данные покупателя в WhatsApp не уходят.
-  const message = `Новый заказ № ${record.orderId} с сайта на ${rub(record.order.total)}. Подробности в почте ${cfg.ORDER_EMAIL_TO}.`;
-  const res = await fetch(`${cfg.GREEN_API_URL}/waInstance${id}/sendMessage/${token}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ chatId: `${cfg.WHATSAPP_TO}@c.us`, message }),
-  });
-  if (!res.ok) throw new Error(`GREEN-API ответил ${res.status}`);
-}
-
-module.exports.handler = async function handler(event, context) {
+module.exports.handler = async function handler(event) {
   const h = headersOf(event);
   const origin = h.origin ?? "";
   const method = String(event.httpMethod ?? "").toUpperCase();
@@ -221,17 +193,9 @@ module.exports.handler = async function handler(event, context) {
   }
 
   try {
-    await saveToBucket(record, context?.token?.access_token);
+    await sendEmail(record);
   } catch (e) {
-    console.error("Заказ не сохранён", orderId, e.message);
-    return reply(502, { ok: false, error: "Не получилось принять заказ. Позвоните, пожалуйста" }, origin);
-  }
-
-  const [mail, wa] = await Promise.allSettled([sendEmail(record), sendWhatsApp(record)]);
-  if (mail.status === "rejected") console.error("Письмо не отправлено", orderId, mail.reason?.message);
-  if (wa.status === "rejected") console.error("WhatsApp не отправлен", orderId, wa.reason?.message);
-  if (mail.status === "rejected" && wa.status === "rejected") {
-    // Заказ лежит в бакете, но владелица о нём не узнала: просим покупателя позвонить.
+    console.error("Письмо не отправлено", orderId, e.message);
     return reply(502, { ok: false, error: "Не получилось передать заказ. Позвоните, пожалуйста" }, origin);
   }
   return reply(200, { ok: true, orderId, total: order.total }, origin);

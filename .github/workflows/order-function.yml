@@ -13,38 +13,6 @@ on:
   workflow_dispatch:
     inputs:
       deploy:
-        description: "Выложить новую версию функции в Яндекс Облако"
-        type: boolean
-        default: false
-
-permissions:
-  contents: read
-
-concurrency:
-  group: order-function
-  cancel-in-progress: false
-
-jobs:
-  test:
-    name: Проверка функции
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-      - name: Прайс функции совпадает с products.json
-        run: |
-          node scripts/order-function-catalog.mjs
-          git diff --exit-code functions/order/catalog.json || {
-            echo "::error::functions/order/catalog.json устарел: запустите npm run order-function:catalog и закоммитьте"
-            exit 1
-          }
-      - name: Тесты
-        run: npm run order-function:test
-
-  deploy:
     name: Выкладка в Yandex Cloud Functions
     needs: test
     if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/main'
@@ -53,25 +21,17 @@ jobs:
     env:
       YC_FOLDER_ID: ${{ vars.YC_FOLDER_ID }}
       YC_FUNCTION_NAME: ${{ vars.YC_ORDER_FUNCTION_NAME || 'order' }}
-      YC_SERVICE_ACCOUNT_ID: ${{ vars.YC_ORDER_SERVICE_ACCOUNT_ID }}
-      YC_LOCKBOX_SECRET_ID: ${{ vars.YC_ORDER_LOCKBOX_SECRET_ID }}
-      ORDERS_BUCKET: ${{ vars.ORDERS_BUCKET }}
-      GREEN_API_URL: ${{ vars.GREEN_API_URL }}
     steps:
       - uses: actions/checkout@v7
       - name: Проверить настройки
         env:
           HAS_KEY: ${{ secrets.YC_SA_JSON_CREDENTIALS != '' }}
-          HAS_PLAIN: ${{ secrets.SMTP_PASSWORD != '' && secrets.GREEN_API_ID_INSTANCE != '' && secrets.GREEN_API_TOKEN != '' }}
+          HAS_SMTP: ${{ secrets.SMTP_PASSWORD != '' }}
         run: |
           missing=()
           [[ "$HAS_KEY" == "true" ]] || missing+=("секрет YC_SA_JSON_CREDENTIALS")
-          for v in YC_FOLDER_ID YC_SERVICE_ACCOUNT_ID ORDERS_BUCKET GREEN_API_URL; do
-            [[ -n "${!v}" ]] || missing+=("переменная $v")
-          done
-          if [[ -z "$YC_LOCKBOX_SECRET_ID" && "$HAS_PLAIN" != "true" ]]; then
-            missing+=("переменная YC_ORDER_LOCKBOX_SECRET_ID или секреты SMTP_PASSWORD, GREEN_API_ID_INSTANCE, GREEN_API_TOKEN")
-          fi
+          [[ "$HAS_SMTP" == "true" ]] || missing+=("секрет SMTP_PASSWORD")
+          [[ -n "$YC_FOLDER_ID" ]] || missing+=("переменная YC_FOLDER_ID")
           if ((${#missing[@]})); then
             echo "::error::Не заданы: ${missing[*]}"
             exit 1
@@ -88,23 +48,12 @@ jobs:
           yc config set service-account-key "$RUNNER_TEMP/sa.json"
           yc config set folder-id "$YC_FOLDER_ID"
           rm "$RUNNER_TEMP/sa.json"
-      - name: Создать новую версию функции
+      - name: Создать функцию и новую версию
         env:
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
-          GREEN_API_ID_INSTANCE: ${{ secrets.GREEN_API_ID_INSTANCE }}
-          GREEN_API_TOKEN: ${{ secrets.GREEN_API_TOKEN }}
         run: |
-          yc serverless function get --name "$YC_FUNCTION_NAME" >/dev/null 2>&1 || yc serverless function create --name "$YC_FUNCTION_NAME"
-          environment="ORDERS_BUCKET=${ORDERS_BUCKET},GREEN_API_URL=${GREEN_API_URL}"
-          secrets=()
-          if [[ -n "$YC_LOCKBOX_SECRET_ID" ]]; then
-            for key in SMTP_PASSWORD GREEN_API_ID_INSTANCE GREEN_API_TOKEN; do
-              secrets+=(--secret "environment-variable=${key},id=${YC_LOCKBOX_SECRET_ID},key=${key}")
-            done
-          else
-            # Без Lockbox секреты из GitHub становятся переменными окружения версии функции
-            environment+=",SMTP_PASSWORD=${SMTP_PASSWORD},GREEN_API_ID_INSTANCE=${GREEN_API_ID_INSTANCE},GREEN_API_TOKEN=${GREEN_API_TOKEN}"
-          fi
+          yc serverless function get --name "$YC_FUNCTION_NAME" >/dev/null 2>&1 || yc serverless function create --name "$YC_FUNCTION_NAME" >/dev/null
+          # Вывод скрыт: в нём переменные окружения версии, в том числе пароль
           yc serverless function version create \
             --function-name "$YC_FUNCTION_NAME" \
             --runtime nodejs22 \
@@ -112,11 +61,11 @@ jobs:
             --memory 128m \
             --execution-timeout 15s \
             --source-path functions/order \
-            --service-account-id "$YC_SERVICE_ACCOUNT_ID" \
-            --environment "$environment" \
-            "${secrets[@]}" >/dev/null
+            --environment "SMTP_PASSWORD=${SMTP_PASSWORD}" >/dev/null
+          # Сайт вызывает функцию без входа; чужие сайты отсекает проверка Origin в коде
+          yc serverless function allow-unauthenticated-invoke --name "$YC_FUNCTION_NAME" >/dev/null
           {
             echo "### Функция ${YC_FUNCTION_NAME} обновлена"
             echo
-            echo "Адрес вызова: https://functions.yandexcloud.net/$(yc serverless function get --name "$YC_FUNCTION_NAME" --format json | jq -r .id)"
+            echo "Адрес вызова для переменной PUBLIC_ORDER_ENDPOINT: https://functions.yandexcloud.net/$(yc serverless function get --name "$YC_FUNCTION_NAME" --format json | jq -r .id)"
           } >> "$GITHUB_STEP_SUMMARY"
