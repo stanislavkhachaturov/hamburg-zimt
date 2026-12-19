@@ -2,6 +2,12 @@
 import OrderButtons from "../OrderButtons.astro";
 import { contacts, links, priceNote, legalPages } from "../../config/site";
 
+interface Props {
+  tone?: "cream" | "red";
+}
+const { tone = "cream" } = Astro.props;
+const red = tone === "red";
+
 const steps = [
   { title: "Позвоните или напишите", text: "По\u00A0телефону или в\u00A0WhatsApp." },
   {
@@ -13,7 +19,8 @@ const steps = [
 ];
 ---
 
-<section id="order" aria-labelledby="order-title" class="wrap pb-16 pt-16 md:pb-36 md:pt-36" tabindex="-1">
+<section id="order" aria-labelledby="order-title" class:list={["pb-16 pt-16 md:pb-36 md:pt-36", red && "on-burgundy bg-burgundy text-cream"]} tabindex="-1">
+  <div class="wrap">
   <h2 id="order-title" class="section-title">Как заказать</h2>
   <ol class="mt-8 grid gap-x-6 gap-y-8 border-t rule pt-8 sm:grid-cols-2 sm:gap-y-10 md:mt-16 lg:grid-cols-4">
     {
@@ -47,5 +54,6 @@ const steps = [
       </p>
     </div>
     <OrderButtons class="col-span-4 md:col-span-6 lg:col-span-5" align="end" />
+  </div>
   </div>
 </section>

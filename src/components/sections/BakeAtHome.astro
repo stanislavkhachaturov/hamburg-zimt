@@ -2,10 +2,16 @@
 // Замороженные заготовки Franzbrötchen. Текст из поста «Franzbrötchen — немного немецкого уюта».
 import Photo from "../Photo.astro";
 import { priceNote, links } from "../../config/site";
+
+interface Props {
+  tone?: "cream" | "red";
+}
+const { tone = "cream" } = Astro.props;
+const red = tone === "red";
 ---
 
-<section aria-labelledby="home-title" class="wrap pb-16 pt-16 md:pb-36 md:pt-32">
-  <div class="grid-12 items-start gap-y-10">
+<section aria-labelledby="home-title" class:list={["pb-16 pt-16 md:pb-36 md:pt-32", red && "on-burgundy bg-burgundy text-cream"]}>
+  <div class="wrap grid-12 items-start gap-y-10">
     <Photo
       class="col-span-4 md:col-span-6 lg:col-span-6"
       file="brezel-raw-tray.jpg"
@@ -14,6 +20,7 @@ import { priceNote, links } from "../../config/site";
       shot="Замороженные заготовки на противне, ряды целиком."
       caption="Замороженные изделия, еще не испечены."
       alt="Замороженные изделия на тёмном противне: ряды сырых заготовок, ещё не испечены"
+      tone={red ? "burgundy" : "cream"}
     />
     <div class="col-span-4 md:col-span-6 lg:col-span-5 lg:col-start-8 lg:pt-2">
       <h2 id="home-title" class="product-title">Допеки дома</h2>

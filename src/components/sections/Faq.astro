@@ -76,6 +76,13 @@ const de = (t: string) => t.replace(/(Franzbrötchen)/g, '<span lang="de">$1</sp
     background: var(--color-burgundy);
     transition: transform 200ms ease;
   }
+  :global(.on-burgundy) .faq-mark::before,
+  :global(.on-burgundy) .faq-mark::after {
+    background: var(--color-cream);
+  }
+  :global(.on-burgundy) summary:hover {
+    color: var(--color-cream);
+  }
   .faq-mark::after {
     transform: rotate(90deg);
   }
@@ -84,6 +91,9 @@ const de = (t: string) => t.replace(/(Franzbrötchen)/g, '<span lang="de">$1</sp
   }
   summary:hover {
     color: var(--color-burgundy);
+  }
+  :global(.on-burgundy) .faq p {
+    color: color-mix(in srgb, var(--color-cream) 82%, transparent);
   }
   @media (prefers-reduced-motion: reduce) {
     .faq-mark::after {

@@ -5,7 +5,6 @@ import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import Hero from "../components/sections/Hero.astro";
 import Story from "../components/sections/Story.astro";
-import Featured from "../components/sections/Featured.astro";
 import BakeAtHome from "../components/sections/BakeAtHome.astro";
 import Assortment from "../components/sections/Assortment.astro";
 import Delivery from "../components/sections/Delivery.astro";
@@ -15,8 +14,6 @@ import CookieConsent from "../components/CookieConsent.astro";
 import { site } from "../config/site";
 
 const products = (await getCollection("products")).filter((p) => p.data.available).sort((a, b) => a.data.order - b.data.order);
-const featured = products.find((p) => p.data.featured) ?? products[0];
-const others = products.filter((p) => p !== featured);
 ---
 
 <Base
@@ -37,12 +34,11 @@ const others = products.filter((p) => p !== featured);
         по&nbsp;родным рецептам: на&nbsp;настоящем сливочном масле и&nbsp;вручную.
       </p>
     </section>
-    <Story />
-    <Featured product={featured.data} />
-    <BakeAtHome />
-    <Assortment products={others} />
+    <Story tone="red" />
+    <Assortment products={products} startRed />
+    <BakeAtHome tone="red" />
     <Delivery />
-    <HowToOrder />
+    <HowToOrder tone="red" />
     <Faq />
   </main>
   <Footer />
