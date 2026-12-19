@@ -11,7 +11,9 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "logos": "node scripts/prepare-logos.mjs"
+    "logos": "node scripts/prepare-logos.mjs",
+    "order-function:catalog": "node scripts/order-function-catalog.mjs",
+    "order-function:test": "npm --prefix functions/order ci --no-audit --no-fund && npm --prefix functions/order test"
   },
   "dependencies": {
     "@fontsource-variable/onest": "^5.3.2",

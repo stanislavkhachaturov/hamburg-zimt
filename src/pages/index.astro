@@ -11,6 +11,7 @@ import Delivery from "../components/sections/Delivery.astro";
 import HowToOrder from "../components/sections/HowToOrder.astro";
 import Faq from "../components/sections/Faq.astro";
 import CookieConsent from "../components/CookieConsent.astro";
+import Cart from "../components/Cart.astro";
 import { site } from "../config/site";
 
 const products = (await getCollection("products")).filter((p) => p.data.available).sort((a, b) => a.data.order - b.data.order);
@@ -46,5 +47,6 @@ const products = (await getCollection("products")).filter((p) => p.data.availabl
     <Faq tone="red" />
   </main>
   <Footer />
+  <Cart />
   <CookieConsent />
 </Base>

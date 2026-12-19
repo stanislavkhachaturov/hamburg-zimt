@@ -2,8 +2,8 @@ import { defineCollection } from "astro:content";
 import { file } from "astro/loaders";
 import { z } from "astro/zod";
 
-// Ассортимент. Один файл src/data/products.json — основа будущего каталога и корзины.
-// price пока null: цены называются по телефону.
+// Ассортимент. Один файл src/data/products.json — карточки на сайте, корзина и прайс функции приёма заказов
+// (npm run order-function:catalog копирует цены в functions/order/catalog.json).
 const photo = z.object({
   file: z.string(),
   ratio: z.enum(["4:5", "5:4", "3:2"]),
@@ -42,7 +42,9 @@ const products = defineCollection({
     order: z.number(),
     featured: z.boolean().default(false),
     available: z.boolean().default(true),
-    price: z.number().nullable().default(null),
+    // Цена в рублях за единицу продажи. unit.label — в корзине и письме, unit.per — в карточке после цены.
+    price: z.number().int().positive(),
+    unit: z.object({ label: z.string(), per: z.string() }),
   }),
 });
 

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "franzbroetchen",
+    "title": "Гамбургская булочка с корицей",
+    "unit": "шт.",
+    "price": 250
+  },
+  {
+    "id": "brezel",
+    "title": "Немецкий крендель",
+    "unit": "шт.",
+    "price": 180
+  },
+  {
+    "id": "vanillekipferl",
+    "title": "Ванильные рогалики",
+    "unit": "коробочка 200 г",
+    "price": 400
+  },
+  {
+    "id": "gebrannte-mandeln",
+    "title": "Миндаль в карамели с корицей",
+    "unit": "пакет 100 г",
+    "price": 350
+  }
+]

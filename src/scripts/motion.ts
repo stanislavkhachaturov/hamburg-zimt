@@ -13,6 +13,8 @@ export function initMotion() {
   lenis.on("scroll", ScrollTrigger.update);
   gsap.ticker.add((time) => lenis.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
+  // Корзина открыта — страница под ней не прокручивается.
+  document.addEventListener("scroll-lock", (e) => ((e as CustomEvent<boolean>).detail ? lenis.stop() : lenis.start()));
 
   document.querySelectorAll<HTMLAnchorElement>('a[href^="#"], a[href^="/#"]').forEach((a) => {
     a.addEventListener("click", (e) => {

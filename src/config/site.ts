@@ -42,6 +42,19 @@ export const links = {
 };
 
 export const priceNote = "Стоимость и сроки уточним по телефону.";
+export const deliveryNote = "Доставку и\u00A0сроки уточним по\u00A0телефону.";
+
+// Приём заказов из корзины. endpoint — адрес Yandex Cloud Function (functions/order), задаётся при сборке
+// переменной PUBLIC_ORDER_ENDPOINT. Пока он пуст, корзина работает, а отправка просит позвонить или написать.
+export const orders = {
+  endpoint: (import.meta.env.PUBLIC_ORDER_ENDPOINT ?? "").trim(),
+  callbackNote: "Владелица свяжется с\u00A0вами в\u00A0течение дня, чтобы подтвердить заказ, доставку и\u00A0сроки.",
+  // Защита от спама: форму нельзя отправить быстрее, чем через столько миллисекунд после открытия.
+  minFillMs: 3000,
+  maxPerItem: 50,
+};
+
+export const formatRub = (n: number) => `${new Intl.NumberFormat("ru-RU").format(n)}\u00A0₽`;
 
 // Сведения о продавце: ст. 9 Закона о защите прав потребителей, п. 22 Правил продажи товаров (постановление № 657),
 // ч. 2 ст. 10 149-ФЗ. Пустая строка "" скрывает поле. Пока не заполнено ни одно, в подвале одна строка с почтой и телефоном;
@@ -101,6 +114,7 @@ export const analytics = {
 export const legalPages = {
   policy: { href: "/politika-pd/", title: "Политика обработки персональных данных" },
   consent: { href: "/soglasie-pd/", title: "Согласие на обработку персональных данных" },
+  terms: { href: "/usloviya-zakaza/", title: "Условия заказа" },
 };
 
 export const nav = [

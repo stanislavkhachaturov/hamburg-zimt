@@ -1,7 +1,7 @@
 [
   {
     "id": "franzbroetchen",
-    "title": "Гамбургская булочка с\u00a0корицей",
+    "title": "Гамбургская булочка с корицей",
     "name": "Franzbrötchen",
     "pronunciation": "францбрётхен",
     "subtitle": "из слоистого дрожжевого теста",
@@ -40,7 +40,11 @@
     "order": 1,
     "featured": true,
     "available": true,
-    "price": null,
+    "price": 250,
+    "unit": {
+      "label": "шт.",
+      "per": "за штуку"
+    },
     "facts": {
       "ingredients": null,
       "allergens": null,
@@ -81,7 +85,11 @@
     "order": 2,
     "featured": false,
     "available": true,
-    "price": null,
+    "price": 180,
+    "unit": {
+      "label": "шт.",
+      "per": "за штуку"
+    },
     "facts": {
       "ingredients": null,
       "allergens": null,
@@ -121,11 +129,15 @@
     "order": 3,
     "featured": false,
     "available": true,
-    "price": null,
+    "price": 400,
+    "unit": {
+      "label": "коробочка 200 г",
+      "per": "за коробочку 200 г"
+    },
     "facts": {
       "ingredients": null,
       "allergens": null,
-      "weight": null,
+      "weight": "200 г в коробочке",
       "shelfLife": null,
       "nutrition": null,
       "storage": null
@@ -161,11 +173,15 @@
     "order": 4,
     "featured": false,
     "available": true,
-    "price": null,
+    "price": 350,
+    "unit": {
+      "label": "пакет 100 г",
+      "per": "за пакет 100 г"
+    },
     "facts": {
       "ingredients": null,
       "allergens": "Миндаль",
-      "weight": null,
+      "weight": "100 г в пакете",
       "shelfLife": null,
       "nutrition": null,
       "storage": null

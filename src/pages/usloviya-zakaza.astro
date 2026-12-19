@@ -1,0 +1,80 @@
+---
+// Условия заказа: доступны до оформления (п. 20 Правил продажи товаров, постановление № 657 от 30.05.2026).
+// Способ оплаты и порядок отказа от заказа владелица ещё не дала: на их месте видимые пометки «Заполняет владелица».
+// До вливания корзины в main эти пункты нужно заполнить. Цены и единицы берутся из src/data/products.json.
+import { getCollection } from "astro:content";
+import Legal from "../layouts/Legal.astro";
+import { site, sellerRows, contacts, links, legalPages, orders, formatRub } from "../config/site";
+
+const edition = "Редакция 1.0 от 19 декабря 2026 года. Черновик: пункты 5 и 6 заполняет владелица.";
+const products = (await getCollection("products")).filter((p) => p.data.available).sort((a, b) => a.data.order - b.data.order);
+---
+
+<Legal
+  title={legalPages.terms.title}
+  edition={edition}
+  description={`Как заказать выпечку в «${site.name}» через сайт: цены, подтверждение, доставка и самовывоз, претензии.`}
+>
+  <h2>1. Продавец</h2>
+  <ul>
+    {sellerRows.map(([label, value]) => <li>{label}: {value}</li>)}
+    <li>Электронная почта: <a href={links.email}>{contacts.email.address}</a></li>
+    <li>Телефон: <a href={links.phone}>{contacts.phone.display}</a></li>
+  </ul>
+
+  <h2>2. Товары и&nbsp;цены</h2>
+  <p>Цена указана в&nbsp;рублях за&nbsp;единицу продажи. Состав, масса и&nbsp;другие сведения о&nbsp;товаре приведены в&nbsp;карточках на&nbsp;главной странице.</p>
+  <ul>
+    {
+      products.map(({ data }) => (
+        <li>
+          {data.title}: {formatRub(data.price)} {data.unit.per}
+        </li>
+      ))
+    }
+  </ul>
+
+  <h2>3. Как оформить заказ</h2>
+  <p>
+    Положите выпечку в&nbsp;корзину, нажмите «Оформить заказ», укажите имя, телефон и&nbsp;способ получения. Заявка на&nbsp;сайте не&nbsp;является
+    оплатой. После отправки вы увидите номер заказа и&nbsp;его состав. {orders.callbackNote}
+  </p>
+  <p>Заказать можно и&nbsp;без сайта: по&nbsp;телефону <a href={links.phone}>{contacts.phone.display}</a> или в&nbsp;WhatsApp на&nbsp;тот же номер.</p>
+
+  <h2>4. Доставка и&nbsp;самовывоз</h2>
+  <p>
+    Сумма в&nbsp;корзине указана без доставки. Доставка не&nbsp;выбирается заранее: вы сами отмечаете доставку или самовывоз. Стоимость
+    и&nbsp;время доставки, адрес и&nbsp;время самовывоза владелица сообщит, когда будет подтверждать заказ. Дополнительных платных услуг
+    в&nbsp;корзине нет.
+  </p>
+
+  <h2>5. Оплата</h2>
+  <p class="draft-mark">Заполняет владелица: способ и&nbsp;срок оплаты (например, при получении или переводом после подтверждения).</p>
+
+  <h2>6. Отказ от&nbsp;заказа и&nbsp;возврат</h2>
+  <p class="draft-mark">
+    Заполняет владелица: до&nbsp;какого момента можно отменить заказ и&nbsp;как вернуть деньги, если заказ оплачен заранее (ст. 26.1 закона
+    «О защите прав потребителей»).
+  </p>
+
+  <h2>7. Претензии</h2>
+  <p>
+    Претензии по&nbsp;качеству и&nbsp;выполнению заказа принимаются на&nbsp;электронную почту <a href={links.email}>{contacts.email.address}</a>,
+    по&nbsp;телефону <a href={links.phone}>{contacts.phone.display}</a> или лично при получении. Укажите номер заказа, имя и&nbsp;суть претензии.
+  </p>
+
+  <h2>8. Персональные данные</h2>
+  <p>
+    Как обрабатываются данные из&nbsp;формы заказа, написано в&nbsp;документе «<a href={legalPages.policy.href}>{legalPages.policy.title}</a>».
+    Согласие на&nbsp;обработку даётся отдельно, отметкой в&nbsp;форме: «<a href={legalPages.consent.href}>{legalPages.consent.title}</a>».
+  </p>
+</Legal>
+
+<style>
+  .draft-mark {
+    border-left: 2px solid var(--color-burgundy);
+    padding-left: 0.875rem;
+    color: var(--color-burgundy);
+    font-weight: 500;
+  }
+</style>

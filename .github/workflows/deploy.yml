@@ -23,6 +23,8 @@ jobs:
     env:
       YC_BUCKET: ${{ vars.YC_BUCKET }}
       PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
+      # Адрес функции приёма заказов. Пока пуст, корзина просит позвонить или написать.
+      PUBLIC_ORDER_ENDPOINT: ${{ vars.PUBLIC_ORDER_ENDPOINT }}
     steps:
       - name: Проверить настройки деплоя
         id: config

@@ -1,0 +1,499 @@
+// Корзина без библиотек. Состав хранится в localStorage (только id и количество), личные данные — нигде в браузере.
+
+type Product = { id: string; title: string; per: string; price: number; thumb: string | null; position: string };
+type Config = { endpoint: string; minFillMs: number; maxPerItem: number };
+type Items = Record<string, number>;
+type Step = "cart" | "checkout" | "done" | "offline";
+
+const STORAGE_KEY = "dnv-cart-v1";
+const MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
+
+const rub = (n: number) => `${new Intl.NumberFormat("ru-RU").format(n)}\u00A0₽`;
+const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function plural(n: number, one: string, few: string, many: string) {
+  const m10 = n % 10;
+  const m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return one;
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+  return many;
+}
+
+// A leading 8 or 7 is a trunk prefix only when 11 digits follow: 10-digit numbers
+// may legitimately start with 8 (Krasnodar 861, Stavropol 879).
+function phoneDigits(raw: string) {
+  const t = raw.trim();
+  const masked = t.startsWith("+7");
+  let d = (masked ? t.slice(2) : t).replace(/\D/g, "");
+  if (d.length >= 11 && (d[0] === "8" || d[0] === "7")) d = d.slice(1);
+  return d.slice(0, 10);
+}
+
+export function formatPhone(raw: string) {
+  const d = phoneDigits(raw);
+  if (!d) return "";
+  let out = "+7 (" + d.slice(0, 3);
+  if (d.length >= 3) out += ")";
+  if (d.length > 3) out += " " + d.slice(3, 6);
+  if (d.length > 6) out += "-" + d.slice(6, 8);
+  if (d.length > 8) out += "-" + d.slice(8, 10);
+  return out;
+}
+function load(catalog: Map<string, Product>, max: number): Items {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null");
+    if (!raw || typeof raw !== "object" || Date.now() - Number(raw.ts) > MAX_AGE_MS) return {};
+    const items: Items = {};
+    for (const [id, q] of Object.entries(raw.items ?? {})) {
+      const n = Math.floor(Number(q));
+      if (catalog.has(id) && n > 0) items[id] = Math.min(n, max);
+    }
+    return items;
+  } catch {
+    return {};
+  }
+}
+
+export function initCart() {
+  const data = document.getElementById("cart-catalog");
+  const fab = document.getElementById("cart-fab") as HTMLButtonElement | null;
+  const root = document.getElementById("cart-root");
+  const panel = document.getElementById("cart-panel");
+  if (!data || !fab || !root || !panel) return;
+
+  const { catalog: list, config } = JSON.parse(data.textContent ?? "{}") as { catalog: Product[]; config: Config };
+  const catalog = new Map(list.map((p) => [p.id, p]));
+  let items = load(catalog, config.maxPerItem);
+  let step: Step = "cart";
+  let formOpenedAt = 0;
+  let lastFocus: HTMLElement | null = null;
+  let sending = false;
+
+  const q = <T extends Element>(sel: string, el: ParentNode = root) => el.querySelector<T>(sel)!;
+  const qa = <T extends Element>(sel: string, el: ParentNode = document) => [...el.querySelectorAll<T>(sel)];
+  const form = q<HTMLFormElement>('[data-step="checkout"]');
+  const listEl = q<HTMLUListElement>("[data-cart-list]");
+  const badge = fab.querySelector<HTMLElement>("[data-cart-count]")!;
+  const badgeLabel = fab.querySelector<HTMLElement>("[data-cart-count-label]")!;
+  const heading = q<HTMLElement>("[data-cart-heading]");
+
+  const count = () => Object.values(items).reduce((a, b) => a + b, 0);
+  const total = () => Object.entries(items).reduce((s, [id, n]) => s + (catalog.get(id)?.price ?? 0) * n, 0);
+
+  function save() {
+    try {
+      if (count() === 0) localStorage.removeItem(STORAGE_KEY);
+      else localStorage.setItem(STORAGE_KEY, JSON.stringify({ items, ts: Date.now() }));
+    } catch {
+      /* приватный режим: корзина живёт до перезагрузки */
+    }
+  }
+
+  function setQty(id: string, n: number) {
+    const next = Math.max(0, Math.min(config.maxPerItem, n));
+    if (next === 0) delete items[id];
+    else items[id] = next;
+    save();
+    render();
+  }
+
+  function bump() {
+    if (reduceMotion()) return;
+    badge.classList.remove("is-bump");
+    void badge.offsetWidth;
+    badge.classList.add("is-bump");
+  }
+
+  function pulse(el: Element | null) {
+    if (!el || reduceMotion()) return;
+    el.classList.remove("cart-pulse");
+    void (el as HTMLElement).offsetWidth;
+    el.classList.add("cart-pulse");
+  }
+
+  function fly(from: Element) {
+    if (reduceMotion()) return;
+    const img = from.closest("article")?.querySelector<HTMLImageElement>("figure img");
+    if (!img || !img.currentSrc) return;
+    const a = img.getBoundingClientRect();
+    const b = fab!.getBoundingClientRect();
+    if (a.bottom < 0 || a.top > innerHeight) {
+      // фото ушло за экран — летим от кнопки
+      const s = from.getBoundingClientRect();
+      a.x = s.x;
+      a.y = s.y;
+    }
+    const ghost = document.createElement("img");
+    ghost.src = img.currentSrc;
+    ghost.alt = "";
+    ghost.className = "cart-fly";
+    ghost.style.objectPosition = getComputedStyle(img).objectPosition;
+    const startX = Math.max(8, Math.min(innerWidth - 64, a.x + a.width / 2 - 28));
+    const startY = Math.max(8, Math.min(innerHeight - 64, a.y + Math.min(a.height, 240) / 2 - 28));
+    ghost.style.left = `${startX}px`;
+    ghost.style.top = `${startY}px`;
+    document.body.appendChild(ghost);
+    const dx = b.x + b.width / 2 - 28 - startX;
+    const dy = b.y + b.height / 2 - 28 - startY;
+    ghost
+      .animate(
+        [
+          { transform: "translate(0,0) scale(1)", opacity: 1 },
+          { transform: `translate(${dx * 0.55}px, ${dy * 0.35 - 60}px) scale(0.8)`, opacity: 1, offset: 0.55 },
+          { transform: `translate(${dx}px, ${dy}px) scale(0.3)`, opacity: 0.2 },
+        ],
+        { duration: 620, easing: "cubic-bezier(0.4, 0, 0.2, 1)" },
+      )
+      .finished.then(() => {
+        ghost.remove();
+        bump();
+        pulse(fab);
+      })
+      .catch(() => ghost.remove());
+  }
+
+  function renderCards() {
+    for (const card of qa<HTMLElement>("[data-cart-item]")) {
+      const id = card.dataset.cartItem!;
+      const n = items[id] ?? 0;
+      q<HTMLElement>("[data-cart-controls]", card).hidden = false;
+      const add = q<HTMLButtonElement>("[data-cart-add]", card);
+      const stepper = q<HTMLElement>("[data-cart-stepper]", card);
+      const hadFocus = card.contains(document.activeElement);
+      add.hidden = n > 0;
+      stepper.hidden = n === 0;
+      q<HTMLOutputElement>("[data-cart-qty]", card).textContent = String(n);
+      q<HTMLButtonElement>("[data-cart-inc]", card).disabled = n >= config.maxPerItem;
+      if (hadFocus && document.activeElement === document.body) {
+        (n > 0 ? q<HTMLButtonElement>("[data-cart-inc]", card) : add).focus();
+      }
+    }
+  }
+
+  function renderFab() {
+    const n = count();
+    badge.textContent = String(n);
+    badgeLabel.textContent = `: ${n} ${plural(n, "позиция", "позиции", "позиций")}`;
+    if (n > 0 && fab!.hidden) {
+      fab!.hidden = false;
+      requestAnimationFrame(() => requestAnimationFrame(() => fab!.classList.add("is-visible")));
+    } else if (n === 0 && !fab!.hidden) {
+      fab!.classList.remove("is-visible");
+      window.setTimeout(() => {
+        if (count() === 0) fab!.hidden = true;
+      }, reduceMotion() ? 0 : 300);
+    }
+  }
+
+  function rowHtml(p: Product, n: number, controls: boolean) {
+    const li = document.createElement("li");
+    li.dataset.id = p.id;
+    const thumb = p.thumb
+      ? `<img class="cart-thumb" src="${p.thumb}" alt="" width="64" height="64" style="object-position:${p.position}" loading="lazy">`
+      : `<span class="cart-thumb" aria-hidden="true"></span>`;
+    li.innerHTML = `${thumb}
+      <span class="cart-name"></span>
+      <span class="cart-line-total">${rub(p.price * n)}</span>
+      ${
+        controls
+          ? `<span class="cart-row-controls">
+        <span class="qty" role="group">
+          <button type="button" class="btn btn-secondary qty-btn" data-row-dec>−</button>
+          <output class="qty-value">${n}</output>
+          <button type="button" class="btn btn-secondary qty-btn" data-row-inc ${n >= config.maxPerItem ? "disabled" : ""}>+</button>
+        </span>
+        <button type="button" class="link-nav cart-remove underline decoration-1 underline-offset-4" data-row-remove>Удалить</button>
+      </span>`
+          : `<span class="cart-unit">${n} × ${rub(p.price)} ${p.per}</span>`
+      }`;
+    li.querySelector(".cart-name")!.textContent = p.title;
+    if (controls) {
+      const unit = document.createElement("span");
+      unit.className = "cart-unit";
+      unit.textContent = `${rub(p.price)} ${p.per}`;
+      li.querySelector(".cart-name")!.append(document.createElement("br"), unit);
+      li.querySelector(".qty")!.setAttribute("aria-label", `${p.title}: количество`);
+      li.querySelector("[data-row-dec]")!.setAttribute("aria-label", `Убрать одну позицию: ${p.title}`);
+      li.querySelector("[data-row-inc]")!.setAttribute("aria-label", `Добавить ещё: ${p.title}`);
+      li.querySelector("[data-row-remove]")!.setAttribute("aria-label", `Удалить из корзины: ${p.title}`);
+    }
+    return li;
+  }
+
+  function renderList() {
+    const focusId = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>("li[data-id]")?.dataset.id;
+    const focusKind = (document.activeElement as HTMLElement | null)?.matches("[data-row-inc]") ? "inc" : "dec";
+    listEl.replaceChildren();
+    for (const p of list) {
+      const n = items[p.id];
+      if (n) listEl.append(rowHtml(p, n, true));
+    }
+    const empty = count() === 0;
+    q<HTMLElement>("[data-cart-empty]").hidden = !empty;
+    q<HTMLElement>("[data-cart-summary]").hidden = empty;
+    qa<HTMLElement>("[data-cart-total]", root!).forEach((el) => (el.textContent = rub(total())));
+    if (focusId) {
+      const row = listEl.querySelector<HTMLElement>(`li[data-id="${focusId}"]`);
+      const target = row?.querySelector<HTMLButtonElement>(focusKind === "inc" ? "[data-row-inc]:not([disabled])" : "[data-row-dec]");
+      (target ?? row?.querySelector<HTMLElement>("[data-row-dec]") ?? heading).focus();
+    }
+  }
+
+  function render() {
+    renderCards();
+    renderFab();
+    if (step === "cart" || step === "checkout") renderList();
+    if (step === "checkout" && count() === 0) show("cart");
+  }
+
+  function show(next: Step) {
+    step = next;
+    for (const el of qa<HTMLElement>("[data-step]", root!)) el.hidden = el.dataset.step !== next;
+    heading.textContent = next === "checkout" ? "Оформление заказа" : next === "done" ? "Заказ отправлен" : "Корзина";
+    if (next === "checkout") formOpenedAt = Date.now();
+    if (next === "cart") renderList();
+    q<HTMLElement>(".cart-scroll").scrollTop = 0;
+  }
+
+  // Открытие и закрытие панели
+  const focusables = () =>
+    qa<HTMLElement>('button:not([disabled]):not([hidden]), a[href], input:not([type="hidden"]):not([tabindex="-1"]), textarea', panel).filter(
+      (el) => el.offsetParent !== null,
+    );
+
+  function open() {
+    if (step === "done" || step === "offline") show(count() ? "cart" : "cart");
+    lastFocus = document.activeElement as HTMLElement | null;
+    root!.hidden = false;
+    document.documentElement.classList.add("cart-open");
+    document.dispatchEvent(new CustomEvent("scroll-lock", { detail: true }));
+    requestAnimationFrame(() => requestAnimationFrame(() => root!.classList.add("is-open")));
+    renderList();
+    panel!.focus();
+  }
+
+  function close() {
+    root!.classList.remove("is-open");
+    document.documentElement.classList.remove("cart-open");
+    document.dispatchEvent(new CustomEvent("scroll-lock", { detail: false }));
+    const done = () => {
+      root!.hidden = true;
+      if (step === "done") show("cart");
+    };
+    if (reduceMotion()) done();
+    else window.setTimeout(done, 340);
+    (lastFocus && document.contains(lastFocus) && !lastFocus.closest("#cart-root") ? lastFocus : fab!.hidden ? document.body : fab!).focus?.();
+  }
+
+  fab.addEventListener("click", open);
+  root.addEventListener("click", (e) => {
+    const t = e.target as HTMLElement;
+    if (t.closest("[data-cart-close]")) return close();
+    const go = t.closest<HTMLElement>("[data-cart-go]");
+    if (go) {
+      show(go.dataset.cartGo as Step);
+      (step === "checkout" ? q<HTMLInputElement>("#order-name") : heading).focus();
+      return;
+    }
+    const row = t.closest<HTMLElement>("li[data-id]");
+    if (!row || step !== "cart") return;
+    const id = row.dataset.id!;
+    if (t.closest("[data-row-inc]")) setQty(id, (items[id] ?? 0) + 1), bump();
+    else if (t.closest("[data-row-dec]")) setQty(id, (items[id] ?? 0) - 1);
+    else if (t.closest("[data-row-remove]")) {
+      if (reduceMotion()) return setQty(id, 0);
+      row.classList.add("is-leaving");
+      window.setTimeout(() => setQty(id, 0), 200);
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (root.hidden) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      close();
+    } else if (e.key === "Tab") {
+      const f = focusables();
+      if (!f.length) return;
+      const first = f[0];
+      const last = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === panel)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
+  // Кнопки в карточках
+  document.addEventListener("click", (e) => {
+    const t = e.target as HTMLElement;
+    const card = t.closest<HTMLElement>("[data-cart-item]");
+    if (!card) return;
+    const id = card.dataset.cartItem!;
+    if (t.closest("[data-cart-add]")) {
+      const btn = t.closest("[data-cart-add]")!;
+      setQty(id, 1);
+      fly(btn);
+      if (reduceMotion()) bump();
+      pulse(q("[data-cart-stepper]", card));
+      q<HTMLButtonElement>("[data-cart-inc]", card).focus();
+    } else if (t.closest("[data-cart-inc]")) {
+      setQty(id, (items[id] ?? 0) + 1);
+      bump();
+      pulse(q("[data-cart-qty]", card));
+    } else if (t.closest("[data-cart-dec]")) {
+      setQty(id, (items[id] ?? 0) - 1);
+      if (items[id]) pulse(q("[data-cart-qty]", card));
+    }
+  });
+
+  window.addEventListener("storage", (e) => {
+    if (e.key !== STORAGE_KEY) return;
+    items = load(catalog, config.maxPerItem);
+    render();
+  });
+
+  // Оформление
+  const phone = q<HTMLInputElement>("#order-phone");
+  phone.addEventListener("input", () => {
+    const atEnd = phone.selectionStart === phone.value.length;
+    phone.value = formatPhone(phone.value);
+    if (atEnd) phone.setSelectionRange(phone.value.length, phone.value.length);
+  });
+  phone.addEventListener("focus", () => {
+    if (!phone.value) phone.value = "+7 (";
+  });
+  phone.addEventListener("blur", () => {
+    if (phoneDigits(phone.value).length === 0) phone.value = "";
+  });
+
+  const addressField = q<HTMLElement>("[data-address-field]");
+  form.addEventListener("change", (e) => {
+    const t = e.target as HTMLInputElement;
+    if (t.name === "delivery") {
+      addressField.hidden = t.value !== "delivery";
+      q<HTMLInputElement>("#order-address").required = t.value === "delivery";
+    }
+    if (t.type === "radio" || t.type === "checkbox") setError(t.name, false);
+  });
+  // Text errors clear while typing, not on change: change fires on blur, and the
+  // collapsing message would shift the form under the pointer mid-click.
+  form.addEventListener("input", (e) => {
+    const t = e.target as HTMLInputElement;
+    if (t.name && t.type !== "radio" && t.type !== "checkbox") setError(t.name, false);
+  });
+
+  function setError(name: string, on: boolean) {
+    const msg = form.querySelector<HTMLElement>(`[data-error-for="${name}"]`);
+    if (msg) msg.hidden = !on;
+    form.querySelectorAll<HTMLInputElement>(`[name="${name}"]`).forEach((el) => {
+      if (on) el.setAttribute("aria-invalid", "true");
+      else el.removeAttribute("aria-invalid");
+      if (msg) {
+        msg.id = `err-${name}`;
+        if (on) el.setAttribute("aria-describedby", msg.id);
+        else el.removeAttribute("aria-describedby");
+      }
+    });
+  }
+
+  function validate() {
+    const f = new FormData(form);
+    const errors: string[] = [];
+    const name = String(f.get("name") ?? "").trim();
+    const digits = phoneDigits(String(f.get("phone") ?? ""));
+    const delivery = String(f.get("delivery") ?? "");
+    const address = String(f.get("address") ?? "").trim();
+    if (name.length < 2) errors.push("name");
+    if (digits.length !== 10) errors.push("phone");
+    if (delivery !== "delivery" && delivery !== "pickup") errors.push("delivery");
+    if (delivery === "delivery" && address.length < 5) errors.push("address");
+    if (!f.get("consent")) errors.push("consent");
+    if (!f.get("terms")) errors.push("terms");
+    for (const n of ["name", "phone", "delivery", "address", "consent", "terms"]) setError(n, errors.includes(n));
+    return {
+      errors,
+      payload: {
+        name,
+        phone: `+7${digits}`,
+        delivery,
+        address: delivery === "delivery" ? address : "",
+        comment: String(f.get("comment") ?? "").trim().slice(0, 500),
+        website: String(f.get("website") ?? ""),
+        consent: Boolean(f.get("consent")),
+        terms: Boolean(f.get("terms")),
+        elapsedMs: Date.now() - formOpenedAt,
+        items: Object.entries(items).map(([id, qty]) => ({ id, qty })),
+        total: total(),
+      },
+    };
+  }
+
+  const formError = q<HTMLElement>("[data-form-error]");
+  const submit = q<HTMLButtonElement>("[data-submit]");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (sending) return;
+    formError.hidden = true;
+    const { errors, payload } = validate();
+    if (errors.length) {
+      const first = form.querySelector<HTMLElement>(`[name="${errors[0]}"]`);
+      first?.focus();
+      return;
+    }
+    if (payload.elapsedMs < config.minFillMs) {
+      formError.textContent = "Проверьте данные ещё раз и нажмите «Отправить заказ».";
+      formError.hidden = false;
+      return;
+    }
+    if (!config.endpoint) {
+      show("offline");
+      heading.focus();
+      return;
+    }
+    sending = true;
+    submit.disabled = true;
+    submit.textContent = "Отправляю…";
+    try {
+      const res = await fetch(config.endpoint, {
+        method: "POST",
+        // text/plain — «простой» запрос без предварительного OPTIONS
+        headers: { "Content-Type": "text/plain;charset=UTF-8" },
+        body: JSON.stringify(payload),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok || !body.ok) throw new Error(body.error || `HTTP ${res.status}`);
+      showDone(String(body.orderId), body.total ?? payload.total);
+    } catch (err) {
+      formError.textContent =
+        err instanceof Error && /Слишком|Проверьте|Корзина/.test(err.message)
+          ? err.message
+          : "Не получилось отправить заказ. Попробуйте ещё раз или позвоните, корзина сохранится.";
+      formError.hidden = false;
+    } finally {
+      sending = false;
+      submit.disabled = false;
+      submit.textContent = "Отправить заказ";
+    }
+  });
+
+  function showDone(orderId: string, sum: number) {
+    q<HTMLElement>("[data-done-number]").textContent = `№\u00A0${orderId}`;
+    const done = q<HTMLUListElement>("[data-done-list]");
+    done.replaceChildren();
+    for (const p of list) if (items[p.id]) done.append(rowHtml(p, items[p.id], false));
+    q<HTMLElement>("[data-done-total]").textContent = rub(sum);
+    items = {};
+    save();
+    form.reset();
+    addressField.hidden = true;
+    show("done");
+    render();
+    q<HTMLElement>("[data-done-focus]").focus();
+  }
+
+  render();
+}
