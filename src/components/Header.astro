@@ -126,12 +126,25 @@ const { overlay = false } = Astro.props;
   .site-header-overlay.is-open {
     background: var(--color-cream);
   }
+  .site-header.is-open {
+    display: flex;
+    flex-direction: column;
+    max-height: 100vh;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
 
   .menu-panel {
     width: 100%;
+    min-height: 0;
+    max-height: calc(100vh - 5.5rem);
+    max-height: calc(100dvh - 5.5rem);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
     background: var(--color-cream);
     border-top: 1px solid color-mix(in srgb, var(--color-wood) 18%, transparent);
-    padding-bottom: 0.75rem;
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
   }
   .menu-list {
     display: flex;

@@ -56,7 +56,7 @@
   }
   @supports (min-height: 100lvh) {
     .hero-shell {
-      min-height: 100lvh;
+      min-height: calc(100lvh + 12rem);
     }
   }
   body {

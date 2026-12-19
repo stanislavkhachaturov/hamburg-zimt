@@ -30,7 +30,7 @@ const widths = [480, 800, Math.min(heroPhoto.width, 1200)];
     <h1 id="hero-title" class="hero-title mt-6 max-w-[12ch] font-display text-[clamp(2.25rem,7vw,4.5rem)] leading-[1.12] tracking-[-0.02em] md:mt-8 md:max-w-none">
       {site.name}
     </h1>
-    <div class="mt-auto w-full max-w-md pt-16">
+    <div class="hero-actions mt-auto w-full max-w-md pt-16">
       <OrderButtons tone="photo" align="center" />
     </div>
   </div>
@@ -38,19 +38,19 @@ const widths = [480, 800, Math.min(heroPhoto.width, 1200)];
 
 <style>
   .hero {
-    min-height: 100vh;
+    min-height: calc(100vh + 12rem);
     background: #5c3b1e;
   }
   @supports (min-height: 100svh) {
     .hero {
-      min-height: 100svh;
+      min-height: calc(100svh + 12rem);
     }
   }
-  /* Кадр выше большого окна: нижний край фото заходит под панель Safari,
-     если окно браузера короче экрана. */
+  /* Запас ниже большого окна: на iPhone под плавающей панелью Safari
+     должно оставаться фото, а не кремовый следующий блок. */
   @supports (min-height: 100lvh) {
     .hero {
-      min-height: calc(100lvh + env(safe-area-inset-bottom, 0px));
+      min-height: calc(100lvh + 12rem);
     }
   }
   .hero :global(picture) {
@@ -114,6 +114,22 @@ const widths = [480, 800, Math.min(heroPhoto.width, 1200)];
     }
     to {
       opacity: 1;
+    }
+  }
+  @media (max-height: 560px) {
+    .hero-copy {
+      padding-top: max(4.25rem, calc(env(safe-area-inset-top) + 3.25rem));
+      padding-bottom: 1rem;
+    }
+    .hero-logo {
+      width: min(36vw, 220px);
+    }
+    .hero-title {
+      margin-top: 0.6rem;
+      font-size: clamp(1.5rem, 6.4vh, 2.15rem);
+    }
+    .hero-actions {
+      padding-top: 1rem;
     }
   }
   @media (prefers-reduced-motion: reduce) {
