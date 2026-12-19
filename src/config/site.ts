@@ -31,7 +31,7 @@ export const contacts = {
   },
   email: {
     // Электронная почта обязательна для любого сайта (ч. 2 ст. 10 149-ФЗ)
-    address: "elena.sakladni@gmail.com",
+    address: "lenkhach@yandex.ru",
   },
 };
 
