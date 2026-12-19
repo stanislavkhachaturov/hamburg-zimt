@@ -21,10 +21,11 @@ const { products } = Astro.props;
   </div>
 
   {
-    products.map(({ data: p }, i) => {
+    products.map((entry, i) => {
+      const p = entry.data;
       const flip = i % 2 === 1;
       return (
-        <article class="wrap py-10 md:py-20" aria-labelledby={`p-${p.name}`}>
+        <article class="wrap py-10 md:py-20" aria-labelledby={`p-${entry.id}`}>
           <div class="grid-12 items-center gap-y-8 md:gap-y-10">
             <Photo
               class={
@@ -47,7 +48,7 @@ const { products } = Astro.props;
                   : "col-span-4 md:col-span-6 lg:col-span-5 lg:col-start-8"
               }
             >
-              <h3 id={`p-${p.name}`}>
+              <h3 id={`p-${entry.id}`}>
                 <span class="product-title block text-burgundy">{p.title}</span>
                 <span class="mt-2 block font-display text-[1.375rem] leading-tight text-wood-soft" lang="de">
                   {p.name}

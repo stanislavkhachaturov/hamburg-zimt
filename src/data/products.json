@@ -130,5 +130,45 @@
       "nutrition": null,
       "storage": null
     }
+  },
+  {
+    "id": "gebrannte-mandeln",
+    "title": "Миндаль в карамели с корицей",
+    "name": "Gebrannte Mandeln",
+    "pronunciation": "гебраннте мандельн",
+    "subtitle": "цельный миндаль с корицей и ванилью",
+    "lead": "Традиционное немецкое лакомство.",
+    "description": [
+      "Цельный миндаль готовят постепенной карамелизацией с ароматной корицей и ванилью.",
+      "Под хрустящей сахарно-карамельной оболочкой сохраняется насыщенный ореховый вкус."
+    ],
+    "composition": [
+      "Цельный миндаль",
+      "Корица",
+      "Ваниль",
+      "Сахарно-карамельная оболочка"
+    ],
+    "formats": [],
+    "photo": {
+      "file": "gebrannte-mandeln-pack.jpg",
+      "ratio": "4:5",
+      "title": "Пакет с миндалём",
+      "shot": "Пакет миндаля в карамели.",
+      "caption": "Миндаль в карамели с корицей.",
+      "alt": "Прозрачный пакет с карамелизованным миндалём и бумажной этикеткой на красной коробке",
+      "position": "50% 42%"
+    },
+    "order": 4,
+    "featured": false,
+    "available": true,
+    "price": null,
+    "facts": {
+      "ingredients": null,
+      "allergens": "Миндаль",
+      "weight": null,
+      "shelfLife": null,
+      "nutrition": null,
+      "storage": null
+    }
   }
 ]
