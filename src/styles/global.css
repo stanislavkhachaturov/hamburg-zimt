@@ -30,11 +30,12 @@
     width: 100%;
     overflow-x: clip;
   }
-  /* Safari на iPhone берёт цвет строки состояния и нижней панели из фона html/body
-     и из закреплённых полос у края. Пока открыт первый экран, фон тёмный, как у фото. */
+  /* iOS 26 Safari игнорирует theme-color. В самом верху страницы строка состояния
+     и зона вокруг нижней панели закрашиваются цветом фона html/body, а не пикселями
+     фото. Цвет снят с затемнённых краёв первого кадра, чтобы полоса не читалась отдельно. */
   html.home,
   html.home body {
-    background: #2a1a12;
+    background-color: #5c3b1e;
   }
   html.home.past-hero,
   html.home.past-hero body {
@@ -45,7 +46,7 @@
     overflow: hidden;
   }
   .hero-shell {
-    background: #2a1a12;
+    background: #5c3b1e;
     min-height: 100vh;
   }
   @supports (min-height: 100svh) {
@@ -229,8 +230,7 @@
 .on-burgundy a:hover {
   color: var(--color-cream);
 }
-.on-burgundy .text-wood-soft,
-.on-burgundy .meta-note {
+.on-burgundy .text-wood-soft {
   color: color-mix(in srgb, var(--color-cream) 82%, transparent);
 }
 .on-burgundy .rule {
