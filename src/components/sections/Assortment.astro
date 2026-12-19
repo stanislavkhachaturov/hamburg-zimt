@@ -12,7 +12,7 @@ interface Props {
 const { products, startRed = false } = Astro.props;
 ---
 
-<section id="baking" aria-labelledby="more-title" class="border-t rule" tabindex="-1">
+<section id="baking" aria-labelledby="more-title" class="border-t rule bg-cream" tabindex="-1">
   <div class="wrap pb-2 pt-16 md:pb-12 md:pt-32">
     <div class="grid-12">
       <div class="col-span-4 md:col-span-6 lg:col-span-7">
@@ -28,7 +28,7 @@ const { products, startRed = false } = Astro.props;
       const red = startRed ? i % 2 === 0 : i % 2 === 1;
       return (
         <article
-          class:list={["py-10 md:py-20", red && "on-burgundy bg-burgundy text-cream"]}
+          class:list={["py-10 md:py-20", red ? "on-burgundy bg-burgundy text-cream" : "bg-cream"]}
           aria-labelledby={`p-${entry.id}`}
         >
           <div class="wrap">
