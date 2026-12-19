@@ -4,7 +4,7 @@ import type { CollectionEntry } from "astro:content";
 import Photo from "../Photo.astro";
 import ProductFacts from "../ProductFacts.astro";
 import AddToCart from "../AddToCart.astro";
-import { deliveryNote } from "../../config/site";
+import { deliveryNote, frozenPriceNote } from "../../config/site";
 
 interface Props {
   products: CollectionEntry<"products">[];
@@ -70,7 +70,14 @@ const { products, startRed = false } = Astro.props;
                     <li>{c}</li>
                   ))}
                 </ul>
-                <AddToCart id={entry.id} title={p.title} price={p.price} per={p.unit.per} class="mt-8 border-t rule pt-6" />
+                <AddToCart
+                  id={entry.id}
+                  title={p.title}
+                  price={p.price}
+                  per={p.unit.per}
+                  note={p.facts.preparation !== undefined ? frozenPriceNote : undefined}
+                  class="mt-8 border-t rule pt-6"
+                />
                 <ProductFacts facts={p.facts} class="mt-8 border-t rule pt-5" />
                 <p class="mt-6 text-sm text-wood-soft">{deliveryNote}</p>
               </div>

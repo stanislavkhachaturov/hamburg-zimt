@@ -8,9 +8,10 @@ interface Props {
   title: string;
   price: number;
   per: string;
+  note?: string;
   class?: string;
 }
-const { id, title, price, per, class: cls = "" } = Astro.props;
+const { id, title, price, per, note, class: cls = "" } = Astro.props;
 ---
 
 <div class:list={["add-to-cart", cls]} data-cart-item={id}>
@@ -18,6 +19,7 @@ const { id, title, price, per, class: cls = "" } = Astro.props;
     <span class="font-display text-[1.75rem] leading-none md:text-[2rem]">{formatRub(price)}</span>
     <span class="text-[0.9375rem] text-wood-soft">{per}</span>
   </p>
+  {note && <p class="mt-2 text-[0.9375rem] text-wood-soft">{note}</p>}
   <div class="add-to-cart-controls mt-5" data-cart-controls hidden>
     <button type="button" class="btn btn-primary add-to-cart-btn" data-cart-add>В корзину</button>
     <div class="qty" data-cart-stepper role="group" aria-label={`${title}: количество в корзине`} hidden>
