@@ -30,12 +30,26 @@
     width: 100%;
     overflow-x: clip;
   }
+  /* На iPhone Safari красит строку состояния и нижнюю панель цветом html.
+     Пока на экране фото первого кадра, этот цвет тёмный, иначе видны кремовые полосы. */
+  html.home,
+  html.home body {
+    background: #2a1a12;
+  }
+  html.home.past-hero,
+  html.home.past-hero body {
+    background: var(--color-cream);
+  }
   html.menu-open,
   html.menu-open body {
     overflow: hidden;
   }
   .hero-shell {
     background: #2a1a12;
+    min-height: 100svh;
+  }
+  .hero-shell {
+    min-height: var(--hero-h, 100lvh);
   }
   body {
     width: 100%;

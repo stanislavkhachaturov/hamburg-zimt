@@ -21,21 +21,23 @@ const fonts = [prataCyrillic, prataLatin, onestCyrillic, onestLatin];
 interface Props {
   title: string;
   description: string;
+  themeColor?: string;
+  htmlClass?: string;
 }
-const { title, description } = Astro.props;
+const { title, description, themeColor = "#f6ecdf", htmlClass } = Astro.props;
 const ogImage = Astro.site ? new URL("/og.jpg", Astro.site).href : "/og.jpg";
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 ---
 
 <!doctype html>
-<html lang="ru">
+<html lang="ru" class={htmlClass}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
     {canonical && <link rel="canonical" href={canonical} />}
-    <meta name="theme-color" content="#f6ecdf" />
+    <meta name="theme-color" content={themeColor} />
     {fonts.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png" />
