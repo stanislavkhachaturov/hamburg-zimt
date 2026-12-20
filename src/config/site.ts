@@ -133,7 +133,39 @@ export const nav = [
   { href: "/#delivery", label: "Доставка" },
   { href: "/#order", label: "Как заказать" },
   { href: "/#faq", label: "Вопросы" },
+  { href: "/blog/", label: "Блог" },
 ];
+
+// Страницы товаров. Цены и фото берутся из products.json, адрес страницы задаётся здесь.
+export const productPages: Record<string, { href: string; title: string; description: string }> = {
+  franzbroetchen: {
+    href: "/bulochki-s-koricey/",
+    title: "Гамбургские булочки с корицей",
+    description:
+      "Гамбургская булочка с корицей Franzbrötchen: слоистое тесто, готовые булочки и замороженные заготовки. Цена на сайте, доставка по КМВ.",
+  },
+  brezel: {
+    href: "/brezel/",
+    title: "Немецкий крендель с солью",
+    description: "Немецкий крендель, брецель Brezel, на сливочном масле с крупной солью. Цена на сайте, доставка по КМВ.",
+  },
+  vanillekipferl: {
+    href: "/vanilnye-rogaliki/",
+    title: "Ванильные рогалики",
+    description: "Ванильные рогалики Vanillekipferl: миндальные полумесяцы в сахарной пудре, коробочка 200 г. Доставка по КМВ.",
+  },
+  "gebrannte-mandeln": {
+    href: "/mindal-v-karameli/",
+    title: "Миндаль в карамели с корицей",
+    description: "Миндаль в карамели с корицей Gebrannte Mandeln, пакет 100 г. Цена на сайте, доставка по КМВ.",
+  },
+};
+
+// Официальные профили появятся позже. Пустая строка скрывает ссылку.
+export const profiles = {
+  yandexBusiness: "",
+  googleBusiness: "",
+};
 
 if (sellerRows.length === 0 && import.meta.env.PROD) {
   console.warn("\n[Дом немецкой выпечки] Сведения о продавце в src/config/site.ts (seller) пока пусты: в подвале только почта и телефон\n");

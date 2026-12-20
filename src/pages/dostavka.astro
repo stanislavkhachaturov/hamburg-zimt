@@ -1,0 +1,69 @@
+---
+import Base from "../layouts/Base.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import CookieConsent from "../components/CookieConsent.astro";
+import Cart from "../components/Cart.astro";
+import { deliveryAreaText, legalPages, profiles, serviceCities, site } from "../config/site";
+import { breadcrumbJsonLd } from "../lib/product-schema";
+
+const pageUrl = Astro.site ?? new URL("https://www.hamburg-zimt.ru/");
+const crumbs = breadcrumbJsonLd(pageUrl, [
+  { name: "Главная", path: "/" },
+  { name: "Доставка", path: "/dostavka/" },
+]);
+const profileLinks = [
+  profiles.yandexBusiness && { href: profiles.yandexBusiness, label: "Яндекс Бизнес" },
+  profiles.googleBusiness && { href: profiles.googleBusiness, label: "Google Business Profile" },
+].filter(Boolean) as { href: string; label: string }[];
+---
+
+<Base
+  title={`Доставка выпечки по КМВ — ${site.name}`}
+  description="Доставка немецкой выпечки во все города и посёлки КМВ. Самовывоз из Винсадов. Стоимость доставки называют при звонке."
+>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(crumbs)} />
+  <Header />
+  <main id="main" tabindex="-1" class="wrap pb-28 pt-12 md:pb-36 md:pt-20">
+    <nav aria-label="Навигация" class="text-sm text-wood-soft">
+      <a class="link-quiet text-wood" href="/">Главная</a>
+      <span aria-hidden="true"> / </span>
+      <span>Доставка</span>
+    </nav>
+    <h1 class="mt-8 font-display text-[clamp(2rem,4.4vw,3.5rem)] leading-[1.08]">Доставка выпечки по КМВ</h1>
+    <div class="measure mt-8 space-y-5">
+      <p>
+        Доставляю выпечку во все города, посёлки, сёла и другие населённые пункты Кавказских Минеральных Вод. Отдельного списка исключений нет.
+      </p>
+      <p>
+        Крупные города, которые чаще всего называют при заказе: {serviceCities.join(", ")}. Доставка есть и в остальные населённые пункты, зона заказа охватывает {deliveryAreaText}.
+      </p>
+      <p>
+        Стоимость доставки зависит от адреса. Я считаю её и называю при звонке, когда подтверждаю заказ. Заказ с доставкой выполняю, только если вы согласились с этой стоимостью. Бесплатную доставку, доставку в день заказа и фиксированный тариф заранее не обещаю.
+      </p>
+      <p>
+        Самовывоз из Винсадов, по договорённости. Точный адрес на сайте не публикую: время и место сообщаю при подтверждении заказа.
+      </p>
+      <p>
+        Выпекаю на заказ, поэтому о дне лучше договориться заранее. На сайте оплаты нет. Способ оплаты выбираете при звонке: при получении или предоплатой после этого звонка. Подробности в <a class="link-quiet text-wood" href={legalPages.terms.href}>условиях заказа</a>.
+      </p>
+      <p>
+        Заказать можно в корзине на сайте, по телефону или сообщением. После заявки с сайта вы увидите номер заказа.
+      </p>
+    </div>
+    {
+      profileLinks.length > 0 && (
+        <ul class="mt-8">
+          {profileLinks.map((item) => (
+            <li>
+              <a class="link-quiet text-wood" href={item.href}>{item.label}</a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </main>
+  <Footer />
+  <Cart />
+  <CookieConsent />
+</Base>
