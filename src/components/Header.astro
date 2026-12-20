@@ -19,8 +19,8 @@ const { overlay = false } = Astro.props;
     <nav aria-label="Разделы" class="hidden lg:block">
       <ul class="flex gap-4 xl:gap-8 text-[0.9375rem]">
         {
-          nav.map((n, i) => (
-            <li style={`--order:${i}`}>
+          nav.map((n) => (
+            <li>
               <a class="link-nav" href={n.href}>
                 {n.label}
               </a>
@@ -33,12 +33,12 @@ const { overlay = false } = Astro.props;
       <button
         type="button"
         id="menu-toggle"
-        class="link-nav menu-toggle min-w-[5.75rem] justify-end text-[0.9375rem] lg:hidden"
+        class="link-nav menu-toggle min-w-[4.75rem] justify-end text-[0.9375rem] underline decoration-1 underline-offset-4 lg:hidden"
         aria-expanded="false"
         aria-controls="menu-panel"
         hidden
       >
-        <span class="menu-icon" aria-hidden="true"></span><span class="menu-label">Меню</span>
+        Меню
       </button>
       <a
         class="link-nav header-phone text-[0.9375rem] font-medium underline decoration-1 underline-offset-4"
@@ -49,13 +49,13 @@ const { overlay = false } = Astro.props;
       </a>
     </div>
   </div>
-  <nav id="menu-panel" aria-label="Разделы сайта" class="menu-panel lg:hidden" data-lenis-prevent hidden>
+  <nav id="menu-panel" aria-label="Разделы сайта" class="menu-panel lg:hidden" hidden>
     <ul class="wrap menu-list">
       {
-        nav.map((n, i) => (
-          <li style={`--order:${i}`}>
+        nav.map((n) => (
+          <li>
             <a class="menu-link" href={n.href}>
-              <span>{n.label}</span><span class="direction" aria-hidden="true">{n.href.startsWith("/#") ? "↓" : "→"}</span>
+              {n.label}
             </a>
           </li>
         ))
@@ -169,48 +169,6 @@ const { overlay = false } = Astro.props;
   .menu-link:hover {
     color: var(--color-burgundy);
   }
-  @media (min-width:1024px) { .menu-toggle, .menu-panel {display:none} }
-  .menu-toggle[hidden], .menu-panel[hidden] {display:none}
-  .menu-toggle { gap: .55rem }
-  .menu-icon { position: relative; width: 20px; height: 14px }
-  .menu-icon::before, .menu-icon::after {
-    content: ""; position:absolute; inset:50% 0 auto; height:1.5px; background:currentColor;
-    transform: translateY(-4px);
-  }
-  .menu-icon::after { transform:translateY(3px) }
-  [aria-expanded="true"] .menu-icon::before {transform:rotate(45deg)}
-  [aria-expanded="true"] .menu-icon::after {transform:rotate(-45deg)}
-  @media (max-width:1023px) {
-    .site-header-plain {position:relative;z-index:30}
-    .site-header.is-open {display:block;max-height:none;overflow:visible}
-    .menu-panel {position:absolute;top:100%;left:0;box-shadow:0 12px 20px #27150b12}
-    .menu-link {justify-content:space-between}
-    .menu-link .direction { font-weight:400; color:var(--color-burgundy); font-size:.95rem}
-    .menu-panel:not([hidden]) {display:block}
-  }
-  @media (prefers-reduced-motion:no-preference) {
-    .menu-icon::before, .menu-icon::after {transition:transform 220ms cubic-bezier(.2,.8,.2,1)}
-    .site-header-overlay {transition:background-color 160ms ease}
-    .site-header-bar nav li, .site-header-bar > div, .site-header-plain .site-header-bar > a {
-      animation:header-arrive 380ms cubic-bezier(.2,.8,.2,1) backwards;
-      animation-delay:calc(var(--order,0) * 32ms)
-    }
-    .site-header-bar nav a {position:relative;text-decoration:none}
-    .site-header-bar nav a::after {
-      content:"";position:absolute;inset:auto 0 7px;height:1px;background:currentColor;
-      transform:scaleX(0);transform-origin:left;transition:transform 230ms ease-out
-    }
-    .site-header-bar nav a:is(:hover,:focus-visible)::after {transform:scaleX(1)}
-    .is-open .menu-panel {animation:panel-in 220ms cubic-bezier(.2,.8,.2,1)}
-    .is-open .menu-list li {
-      animation:row-in 285ms cubic-bezier(.2,.8,.2,1) backwards;
-      animation-delay:calc(var(--order) * 34ms)
-    }
-    .menu-list li:focus-within {animation:none}
-    @keyframes header-arrive {from {opacity:.18;transform:translateY(-8px)}}
-    @keyframes panel-in {from {opacity:.45;transform:translateY(-8px)}}
-    @keyframes row-in {from {opacity:.15;transform:translateY(-7px)}}
-  }
 </style>
 
 <script>
@@ -219,28 +177,14 @@ const { overlay = false } = Astro.props;
   const panel = document.getElementById("menu-panel");
   if (header && toggle && panel) {
     toggle.hidden = false;
-    const label = toggle.querySelector<HTMLElement>(".menu-label")!;
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    let closing: Animation | undefined;
     const set = (open: boolean) => {
-      closing?.cancel();
-      closing = undefined;
       toggle.setAttribute("aria-expanded", String(open));
-      label.textContent = open ? "Закрыть" : "Меню";
+      toggle.textContent = open ? "Закрыть" : "Меню";
       panel.hidden = !open;
       header.classList.toggle("is-open", open);
       document.documentElement.classList.toggle("menu-open", open);
     };
-    toggle.addEventListener("click", () => {
-      if (closing || panel.hidden) return set(true);
-      if (reduced.matches || !panel.animate) return set(false);
-      const exit = panel.animate(
-        [{opacity:1,transform:"none"},{opacity:0,transform:"translateY(-8px)"}],
-        {duration:145,easing:"ease-out",fill:"forwards"}
-      );
-      closing = exit;
-      exit.onfinish = () => { if (closing === exit) set(false); };
-    });
+    toggle.addEventListener("click", () => set(toggle.getAttribute("aria-expanded") !== "true"));
     panel.addEventListener("click", (e) => {
       if ((e.target as HTMLElement).closest("a")) set(false);
     });

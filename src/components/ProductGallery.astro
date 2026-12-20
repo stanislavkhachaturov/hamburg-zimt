@@ -77,21 +77,8 @@ const multi = gallery.length > 1;
   @media(prefers-reduced-motion:no-preference){.track {scroll-behavior:smooth}}
 </style>
 <script>
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const observer = !reduced.matches && "IntersectionObserver" in window
-    ? new IntersectionObserver((entries, watcher) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          watcher.unobserve(entry.target);
-          if (!reduced.matches) entry.target.animate?.(
-            [{ opacity: .8, transform: "translateY(9px)" }, { opacity: 1, transform: "none" }],
-            { duration: 440, easing: "cubic-bezier(.2,.75,.2,1)" }
-          );
-        }
-      }) : null;
   for (const root of document.querySelectorAll<HTMLElement>("[data-product-gallery]")) {
     const track = root.querySelector<HTMLElement>(".track")!;
-    if (root.closest("#baking")) observer?.observe(track);
     const slides = Array.from(track.querySelectorAll<HTMLElement>(".slide"));
     const modal = root.querySelector("dialog")!;
     const full = modal.querySelector("img")!;
