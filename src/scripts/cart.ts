@@ -428,9 +428,18 @@ export function initCart() {
   const addressInput = q<HTMLInputElement>("#order-address");
   const options = q<HTMLElement>("#address-options");
   const summary = q<HTMLElement>("[data-quote]");
+  const optIn = q<HTMLInputElement>("#address-opt-in");
+  const hint = q<HTMLElement>("[data-address-status]");
+  const attribution = q<HTMLElement>("[data-address-source]");
+  let pending: AbortController | undefined;
+  let delay: number | undefined;
   let active = -1;
   let matches: string[] = [];
   function closeOptions() {
+    window.clearTimeout(delay);
+    pending?.abort();
+    pending = undefined;
+    hint.textContent = "";
     active = -1;
     options.hidden = true;
     addressInput.setAttribute("aria-expanded", "false");
@@ -438,9 +447,44 @@ export function initCart() {
   }
   function suggest() {
     closeOptions();
-    const prefix = normalize(withoutPrefix(addressInput.value));
-    if (!prefix || /[,;0-9]/.test(prefix)) return;
-    matches = places.filter(p => normalize(p).startsWith(prefix)).slice(0, 7);
+    if (!optIn.checked) return;
+    const query = addressInput.value.split(/(?:^|[\s,;])(?:кв(?:артира)?|подъезд|этаж|домофон|офис)(?=[.\s\d:№]|$)/i);
+    const text = query[0].trim();
+    if (text.length < 3 || query.length > 1 || /,\s*\d+\s*,\s*\d+/.test(text)) return;
+    delay = window.setTimeout(async () => {
+      const current = new AbortController();
+      pending = current;
+      const timeout = window.setTimeout(() => {
+        if (pending === current) {
+          current.abort();
+          hint.textContent = "Введите адрес вручную, подсказки не отвечают.";
+        }
+      }, 7000);
+      try {
+        const response = await fetch(config.endpoint,{
+          method:"POST", headers:{"Content-Type":"text/plain;charset=UTF-8"},
+          body:JSON.stringify({action:"address",optIn:true,query:text}),signal:current.signal
+        });
+        if (!response.ok) throw new Error();
+        const body = await response.json();
+        if (current.signal.aborted || pending !== current) return;
+        if (!Array.isArray(body.items)) throw new Error();
+        matches = body.items;
+        if (!matches.length) hint.textContent = "Нет подходящих подсказок. Можно ввести адрес вручную.";
+        drawOptions();
+      } catch {
+        if (!current.signal.aborted) hint.textContent = "Подсказки недоступны. Введите адрес вручную.";
+      } finally {
+        window.clearTimeout(timeout);
+      }
+    },420);
+  }
+  optIn.addEventListener("change", () => {
+    closeOptions();
+    attribution.hidden = !optIn.checked;
+    if (optIn.checked) addressInput.focus();
+  });
+  function drawOptions() {
     if (!matches.length) return;
     options.replaceChildren(...matches.map((city, i) => {
       const item = document.createElement("li");
@@ -454,7 +498,7 @@ export function initCart() {
     addressInput.setAttribute("aria-expanded", "true");
   }
   function selectPlace(city: string) {
-    addressInput.value = city + ", ";
+    addressInput.value = /, (?:д|дом|влд|зд|стр)\.?\s*\d/i.test(city) ? city : city + ", ";
     addressInput.focus({ preventScroll:true });
     const end = addressInput.value.length;
     addressInput.setSelectionRange(end,end);
@@ -617,6 +661,7 @@ export function initCart() {
     items = {};
     save();
     form.reset();
+    attribution.hidden = true;
     closeOptions();
     q<HTMLInputElement>("#order-address").required = false;
     addressField.hidden = true;

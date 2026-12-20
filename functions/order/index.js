@@ -178,6 +178,11 @@ module.exports.handler = async function handler(event) {
   if (!data || typeof data !== "object") return reply(400, { ok: false, error: "Проверьте данные и отправьте ещё раз" }, origin);
 
   const now = Date.now();
+  if (data.action === "address") {
+    const source = event.requestContext?.identity?.sourceIp || "unknown";
+    const [status, body] = await require("./address").suggest(data, source, now);
+    return reply(status, body, origin);
+  }
   // Ловушка для ботов: невидимое поле заполнено — делаем вид, что всё хорошо, и ничего не сохраняем.
   if (clean(data.website, 200)) return reply(200, { ok: true, orderId: newOrderId(now), total: 0 }, origin);
   if (!(Number(data.elapsedMs) >= cfg.MIN_FILL_MS)) return reply(400, { ok: false, error: "Слишком быстро. Проверьте данные и отправьте ещё раз" }, origin);
