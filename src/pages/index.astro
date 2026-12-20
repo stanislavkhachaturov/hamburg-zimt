@@ -11,10 +11,15 @@ import BakeAtHome from "../components/sections/BakeAtHome.astro";
 import Assortment from "../components/sections/Assortment.astro";
 import Delivery from "../components/sections/Delivery.astro";
 import HowToOrder from "../components/sections/HowToOrder.astro";
+import BlogCard from "../components/BlogCard.astro";
 import Faq from "../components/sections/Faq.astro";
 import CookieConsent from "../components/CookieConsent.astro";
 import Cart from "../components/Cart.astro";
 import { site, serviceCitiesText } from "../config/site";
+
+const latestPosts = (await getCollection("blog"))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf() || a.data.title.localeCompare(b.data.title, "ru"))
+  .slice(0, 3);
 
 const products = (await getCollection("products")).filter((p) => p.data.available).sort((a, b) => a.data.order - b.data.order);
 
@@ -97,9 +102,23 @@ const productsLd = {
     <Delivery />
     <HowToOrder tone="red" />
     <Faq />
-    <p class="bg-cream border-t rule py-8 text-center text-sm text-wood-soft">
-      <a class="link-quiet text-wood" href="/blog/">Блог</a>
-    </p>
+    {latestPosts.length > 0 && (
+      <section id="from-blog" class="bg-cream border-t rule py-12 md:py-20" aria-labelledby="from-blog-title">
+        <div class="wrap">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3">
+            <h2 class="section-title" id="from-blog-title">Из блога пекарни</h2>
+            <a class="link-quiet text-burgundy whitespace-nowrap py-2" href="/blog/">Все статьи <span aria-hidden="true">→</span></a>
+          </div>
+          <ul class="mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-1 pt-1 pb-4 scroll-px-1 md:mt-9 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible lg:gap-8">
+            {latestPosts.map(post => (
+              <li class="min-w-0 flex-none basis-[84%] snap-start sm:basis-[60%]">
+                <BlogCard post={post} compact />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )}
   </main>
   <Footer />
   <Cart />
