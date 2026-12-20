@@ -1,0 +1,16 @@
+---
+interface Props { divider?: boolean }
+const { divider = false } = Astro.props;
+---
+<div aria-hidden="true" class:list={["brezel-mark", { divider }]}>
+  <svg viewBox="0 0 90 64" width="56" height="40" fill="none" stroke-linecap="round">
+    <path d="M25 51C41 40 56 6 69 9C83 11 88 25 80 38C67 61 24 61 10 38C2 25 7 11 21 9C34 6 49 40 65 51" stroke="currentColor" stroke-width="12"/>
+    <path d="M24 50Q39 35 46 25M53 36L64 49M10 19L14 17M21 7L24 10M32 17L31 20M58 14L60 16M73 9L75 12M82 23L80 26M73 39L70 40M52 53L54 56M35 55L38 53M17 41L20 40M8 28L10 30" stroke="var(--color-cream)" stroke-width="2.1"/>
+  </svg>
+</div>
+<style>
+  .brezel-mark {display:flex;align-items:center;color:var(--color-burgundy)}
+  .divider {width:100%;gap:1.125rem}
+  .divider svg {width:clamp(38px,4vw,48px);height:auto}
+  .divider::before,.divider::after {content:"";flex:1;height:1px;background:currentColor;opacity:.27}
+</style>

@@ -3,6 +3,7 @@ import { getCollection } from "astro:content";
 import { getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import Base from "../layouts/Base.astro";
+import BrezelMark from "../components/BrezelMark.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import Hero from "../components/sections/Hero.astro";
@@ -94,6 +95,7 @@ const productsLd = {
           Я&nbsp;немка, около 20&nbsp;лет прожила в&nbsp;Гамбурге. Теперь пеку здесь, в&nbsp;Винсадах,
           по&nbsp;родным рецептам: на&nbsp;настоящем сливочном масле и&nbsp;вручную. Привожу заказы в&nbsp;{serviceCitiesText}.
         </p>
+        <div class="mt-10 md:mt-14"><BrezelMark divider /></div>
       </div>
     </section>
     <Story tone="red" />
@@ -103,8 +105,9 @@ const productsLd = {
     <HowToOrder tone="red" />
     <Faq />
     {latestPosts.length > 0 && (
-      <section id="from-blog" class="bg-cream border-t rule py-12 md:py-20" aria-labelledby="from-blog-title">
+      <section id="from-blog" class="bg-cream pb-12 md:pb-20" aria-labelledby="from-blog-title">
         <div class="wrap">
+          <div class="pb-12 md:pb-20"><BrezelMark divider /></div>
           <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3">
             <h2 class="section-title" id="from-blog-title">Из блога пекарни</h2>
             <a class="link-quiet text-burgundy whitespace-nowrap py-2" href="/blog/">Все статьи <span aria-hidden="true">→</span></a>
