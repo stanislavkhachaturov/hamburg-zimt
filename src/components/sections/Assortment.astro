@@ -28,24 +28,25 @@ const { products, startRed = false } = Astro.props;
           {i === 0 && (
             <div class="wrap pb-8 md:pb-12">
               <div class="pb-5 md:pb-8"><BrezelMark divider /></div>
-              <h2 id="more-title" class="section-title">Наш ассортимент</h2>
+              <h2 id="more-title" class="section-title text-center">Наш ассортимент</h2>
             </div>
           )}
           <div class="wrap">
-            <div class="grid-12 items-center gap-y-8 md:gap-y-10">
+            <div class="grid-12 items-start gap-y-8 md:gap-y-10 lg:gap-x-16">
               <ProductGallery entry={entry}
+                frameRatio="4:5"
                 class={
                   flip
                     ? "col-span-4 md:col-span-6 lg:col-span-6 lg:col-start-7 lg:row-start-1"
-                    : "col-span-4 md:col-span-4 lg:col-span-5"
+                    : "col-span-4 md:col-span-6 lg:col-span-6"
                 }
                 tone={red ? "burgundy" : "cream"}
               />
               <div
                 class={
                   flip
-                    ? "col-span-4 md:col-span-6 lg:col-span-5 lg:col-start-1 lg:row-start-1"
-                    : "col-span-4 md:col-span-6 lg:col-span-5 lg:col-start-8"
+                    ? "col-span-4 md:col-span-6 lg:col-span-6 lg:col-start-1 lg:row-start-1"
+                    : "col-span-4 md:col-span-6 lg:col-span-6 lg:col-start-7"
                 }
               >
                 <h3 id={`p-${entry.id}`}>

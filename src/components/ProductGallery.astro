@@ -7,8 +7,9 @@ interface Props {
   class?: string;
   tone?: "cream" | "burgundy";
   eager?: boolean;
+  frameRatio?: "4:5" | "5:4" | "3:2" | "3:4";
 }
-const { entry, class: cls, tone, eager=false } = Astro.props;
+const { entry, class: cls, tone, eager=false, frameRatio } = Astro.props;
 const id = entry.id;
 const p = entry.data;
 const gallery = [p.photo];
@@ -29,8 +30,8 @@ const multi = gallery.length > 1;
     <div class="track" tabindex={multi ? "0" : undefined} aria-label="Фото товара">
       {gallery.map((image,i) => (
         <div class="slide" data-caption={image.caption}>
-          {i === 0 ? <Photo {...image} caption="" tone={tone} eager={eager} full={id === "franzbroetchen"} />
-            : <Photo deferred eager {...image} caption="" tone={tone} full={image.file.endsWith(".jpg") && Object.values(bakeryPhotos).some(item => item.file === image.file && item.file !== "franzbroetchen-layers.jpg")} />}
+          {i === 0 ? <Photo {...image} ratio={frameRatio ?? image.ratio} caption="" tone={tone} eager={eager} full={id === "franzbroetchen"} />
+            : <Photo deferred eager {...image} ratio={frameRatio ?? image.ratio} caption="" tone={tone} full={image.file.endsWith(".jpg") && Object.values(bakeryPhotos).some(item => item.file === image.file && item.file !== "franzbroetchen-layers.jpg")} />}
         </div>
       ))}
     </div>
