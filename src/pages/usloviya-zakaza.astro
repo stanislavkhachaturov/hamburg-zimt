@@ -5,7 +5,7 @@ import { getCollection } from "astro:content";
 import Legal from "../layouts/Legal.astro";
 import { site, sellerRows, contacts, links, legalPages, orders, formatRub } from "../config/site";
 
-const edition = "Редакция 1.1 от 19 декабря 2026 года. Действует с момента публикации на сайте.";
+const edition = "Редакция 1.2 от 20 декабря 2026 года. Действует с момента публикации на сайте.";
 const products = (await getCollection("products")).filter((p) => p.data.available).sort((a, b) => a.data.order - b.data.order);
 ---
 
@@ -22,7 +22,7 @@ const products = (await getCollection("products")).filter((p) => p.data.availabl
   </ul>
 
   <h2>2. Товары и&nbsp;цены</h2>
-  <p>Цена указана в&nbsp;рублях за&nbsp;единицу продажи. Состав, масса и&nbsp;другие сведения о&nbsp;товаре приведены в&nbsp;карточках на&nbsp;главной странице.
+  <p>Цена указана в&nbsp;рублях за&nbsp;единицу продажи. Состав, масса и&nbsp;другие сведения о&nbsp;товаре приведены в&nbsp;карточках на&nbsp;главной странице и&nbsp;на&nbsp;отдельных страницах товаров.
     Готовые изделия и&nbsp;замороженные заготовки стоят одинаково.</p>
   <ul>
     {
