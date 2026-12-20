@@ -3,6 +3,7 @@
 // Без JavaScript корзины нет: видна только цена, заказ по телефону и в WhatsApp.
 import { formatRub } from "../config/site";
 
+import { variants } from "../../functions/order/shipping.mjs";
 interface Props {
   id: string;
   title: string;
@@ -12,14 +13,21 @@ interface Props {
   class?: string;
 }
 const { id, title, price, per, note, class: cls = "" } = Astro.props;
+const both = variants.includes(id);
 ---
 
-<div class:list={["add-to-cart", cls]} data-cart-item={id}>
+<div class:list={["add-to-cart", cls]} data-choice>
   <p class="flex flex-wrap items-baseline gap-x-2">
     <span class="font-display text-[1.75rem] leading-none md:text-[2rem]">{formatRub(price)}</span>
     <span class="text-[0.9375rem] text-wood-soft">{per}</span>
   </p>
   {note && <p class="mt-2 text-[0.9375rem] text-wood-soft">{note}</p>}
+  {both && <div class="choices mt-4" role="group" aria-label="Вариант выпечки" hidden>
+    <button type="button" aria-pressed="true">Готовые</button>
+    <button type="button" aria-pressed="false">Допеку дома</button>
+  </div>}
+  {(both ? [id, id+"-frozen"] : [id]).map((key,i) => (
+  <div data-cart-item={key} hidden={i===1}>
   <div class="add-to-cart-controls mt-5" data-cart-controls hidden>
     <button type="button" class="btn btn-primary add-to-cart-btn" data-cart-add>В корзину</button>
     <div class="qty" data-cart-stepper role="group" aria-label={`${title}: количество в корзине`} hidden>
@@ -28,9 +36,29 @@ const { id, title, price, per, note, class: cls = "" } = Astro.props;
       <button type="button" class="btn btn-secondary qty-btn" data-cart-inc aria-label={`Добавить ещё: ${title}`}>+</button>
     </div>
   </div>
+  </div>))}
 </div>
 
+<script>
+  for (const group of document.querySelectorAll<HTMLElement>("[data-choice]")) {
+    const choices = group.querySelector<HTMLElement>(".choices");
+    if (!choices) continue;
+    choices.hidden = false;
+    const buttons = choices.querySelectorAll("button");
+    const rows = group.querySelectorAll<HTMLElement>("[data-cart-item]");
+    buttons.forEach((button,i) => button.addEventListener("click", () => {
+      buttons.forEach((b,j) => b.setAttribute("aria-pressed", String(i===j)));
+      rows.forEach((row,j) => row.hidden = i!==j);
+    }));
+  }
+</script>
+
 <style>
+  .choices:not([hidden]) {display:inline-flex; flex-wrap:wrap; border:1px solid; border-radius:1.6rem; padding:3px}
+  .choices button {padding:.6rem .85rem; border-radius:1.5rem; font-size:.94rem; cursor:pointer}
+  .choices button[aria-pressed=true] {background:var(--color-burgundy); color:var(--color-cream)}
+  :global(.on-burgundy) .choices button[aria-pressed=true] {background:var(--color-cream);color:var(--color-burgundy)}
+  [data-cart-item][hidden] {display:none}
   .add-to-cart-controls {
     min-height: 52px;
   }

@@ -1,0 +1,30 @@
+---
+import { rates } from "../../functions/order/shipping.mjs";
+import { formatRub } from "../config/site";
+---
+<div class="rates mt-6">
+  <table>
+    <thead><tr><th>Куда</th><th>Доставка</th><th>Бесплатно от</th></tr></thead>
+    <tbody>{rates.filter(r=>!r.minutes).map(r => (
+      <tr><td>{r.places.join(", ")}</td><td>{formatRub(r.fee)}</td><td>{formatRub(r.free)}</td></tr>
+    ))}</tbody>
+  </table>
+  <details class="mt-4">
+    <summary class="cursor-pointer">Другие города, сёла и посёлки</summary>
+    <p class="mt-3">Здесь цены и пороги бесплатной доставки ориентировочные. Маршрут и цену подтвержу по телефону.</p>
+    {rates.filter(r=>r.minutes).map(r => (
+      <div class="mt-4">
+        <strong>{formatRub(r.fee)} · бесплатно от {formatRub(r.free)}</strong>
+        <p>{r.places.join(", ")}</p>
+      </div>
+    ))}
+    <p class="mt-4">Не нашли свой адрес? Введите название вручную в корзине. Для примерного расчёта укажите время в пути от Винсадов на машине в пределах часа.</p>
+  </details>
+</div>
+<style>
+  .rates {font-size:clamp(.875rem,2vw,1rem);text-align:left}
+  table {width:100%;border-collapse:collapse}
+  th,td {padding:.65rem .2rem; text-align:right;border-bottom:1px solid color-mix(in srgb,currentColor 22%,transparent)}
+  th:first-child,td:first-child {text-align:left;overflow-wrap:anywhere;width:46%}
+  td:not(:first-child) {white-space:nowrap}
+</style>

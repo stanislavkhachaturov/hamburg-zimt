@@ -1,4 +1,5 @@
 ---
+import DeliveryRates from "../DeliveryRates.astro";
 import { site } from "../../config/site";
 
 interface Props {
@@ -10,7 +11,7 @@ const red = tone === "red";
 const items = [
   {
     title: "Доставка",
-    text: "Доставлю свежую выпечку в\u00A0любой город и\u00A0посёлок КМВ. Стоимость доставки посчитаю по\u00A0адресу и\u00A0назову при\u00A0звонке, там\u00A0же договоримся о\u00A0времени.",
+    text: "Доставлю свежую выпечку в\u00A0любой город и\u00A0посёлок КМВ. Выберите населённый пункт в корзине, чтобы узнать стоимость. Время согласуем по телефону.",
   },
   {
     title: "Самовывоз",
@@ -33,6 +34,7 @@ const items = [
     <div class="col-span-4 md:col-span-6 lg:col-span-5">
       <h2 id="delivery-title" class="section-title">Доставка и&nbsp;самовывоз</h2>
       <p class="lead mt-6 text-wood-soft">{site.location}</p>
+      <DeliveryRates />
     </div>
     <dl class:list={["col-span-4 md:col-span-6 lg:col-span-6 lg:col-start-7 border-t", red ? "border-cream/20" : "border-wood/20"]}>
       {

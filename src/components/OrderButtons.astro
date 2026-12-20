@@ -15,7 +15,8 @@ const rowAlign =
 
 <div class={cls} data-tone={tone}>
   <div class={`flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center ${rowAlign}`}>
-    <a class:list={["btn btn-primary", tone === "photo" && "w-full sm:w-auto"]} href={links.phone} data-goal="call">Позвонить</a>
+    {tone === "photo" && <a class="btn btn-primary w-full sm:w-auto" href="/#baking">Выбрать выпечку</a>}
+    <a class:list={[tone === "photo" ? "btn btn-secondary w-full sm:w-auto" : "btn btn-primary"]} href={links.phone} data-goal="call">Позвонить</a>
     <a class:list={["btn btn-secondary", tone === "photo" && "w-full sm:w-auto"]} href={links.whatsapp} target="_blank" rel="noopener" data-goal="whatsapp">
       Написать
     </a>

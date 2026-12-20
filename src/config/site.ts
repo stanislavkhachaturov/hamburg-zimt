@@ -51,8 +51,8 @@ export const links = {
   email: `mailto:${contacts.email.address}`,
 };
 
-export const deliveryNote = "Стоимость доставки посчитаем по\u00A0адресу и\u00A0сообщим при\u00A0звонке.";
-export const frozenPriceNote = "Готовые булочки и\u00A0замороженные заготовки стоят одинаково.";
+export const deliveryNote = "Выберите населённый пункт при оформлении, чтобы узнать стоимость доставки.";
+export const frozenPriceNote = "Готовая выпечка и замороженные заготовки стоят одинаково. Можно добавить оба варианта.";
 
 // Приём заказов из корзины. endpoint — адрес Yandex Cloud Function (functions/order), задаётся при сборке
 // переменной PUBLIC_ORDER_ENDPOINT. Пока он пуст, корзина работает, а отправка просит позвонить или написать.

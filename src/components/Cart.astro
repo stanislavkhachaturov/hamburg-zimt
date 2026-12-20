@@ -11,7 +11,9 @@ import { orders, legalPages, deliveryNote } from "../config/site";
 const photos = import.meta.glob<{ default: ImageMetadata }>("../assets/photos/*.{jpg,jpeg,png,webp}", { eager: true });
 const products = (await getCollection("products")).filter((p) => p.data.available).sort((a, b) => a.data.order - b.data.order);
 
-const catalog = await Promise.all(
+import { rates, variants } from "../../functions/order/shipping.mjs";
+const cities = rates.flatMap(r => r.places).sort((a,b) => a.localeCompare(b,"ru"));
+const baseCatalog = await Promise.all(
   products.map(async ({ id, data }) => {
     const src = Object.entries(photos).find(([p]) => p.endsWith(`/${data.photo.file}`))?.[1].default;
     const thumb = src ? await getImage({ src, width: 160, height: 160, fit: "cover", format: "webp" }) : null;
@@ -25,6 +27,10 @@ const catalog = await Promise.all(
     };
   }),
 );
+const catalog = baseCatalog.flatMap(p => variants.includes(p.id) ? [
+  {...p, title:p.title+" — готовая выпечка"},
+  {...p, id:p.id+"-frozen", title:p.title+" — допеку дома (заморожено)"}
+] : [p]);
 const config = { endpoint: orders.endpoint, minFillMs: orders.minFillMs, maxPerItem: orders.maxPerItem };
 ---
 
@@ -79,12 +85,20 @@ const config = { endpoint: orders.endpoint, minFillMs: orders.minFillMs, maxPerI
             <label class="choice"><input type="radio" name="delivery" value="delivery" required /> Доставка</label>
             <label class="choice"><input type="radio" name="delivery" value="pickup" /> Самовывоз</label>
           </div>
-          <p class="mt-1 text-sm text-wood-soft">Стоимость доставки и&nbsp;адрес самовывоза сообщу по&nbsp;телефону.</p>
+          <p class="mt-1 text-sm text-wood-soft">Самовывоз из Винсадов бесплатный. Адрес сообщу по телефону.</p>
           <p class="field-error" data-error-for="delivery" hidden>Выберите доставку или самовывоз.</p>
         </fieldset>
 
         <div class="field" data-address-field hidden>
-          <label for="order-address">Адрес доставки</label>
+          <label for="order-city">Населённый пункт</label>
+          <input id="order-city" name="city" type="text" list="order-cities" autocomplete="address-level2" placeholder="Выберите или впишите свой" maxlength="100" />
+          <datalist id="order-cities">{cities.map(city => <option value={city} />)}</datalist>
+          <p class="field-error" data-error-for="city" hidden>Укажите город, село или посёлок.</p>
+          <div data-custom-city hidden class="my-3">
+            <label for="order-minutes">Минут на машине от Винсадов (необязательно)</label>
+            <input id="order-minutes" type="text" inputmode="numeric" name="minutes" maxlength="3" placeholder="Для оценки в пределах часа" />
+          </div>
+          <label class="mt-4" for="order-address">Улица, дом, квартира</label>
           <input id="order-address" name="address" type="text" autocomplete="street-address" maxlength="200" />
           <p class="field-error" data-error-for="address" hidden>Напишите адрес доставки.</p>
         </div>
@@ -119,10 +133,11 @@ const config = { endpoint: orders.endpoint, minFillMs: orders.minFillMs, maxPerI
         </div>
 
         <p class="flex items-baseline justify-between gap-4 border-t rule pt-4">
-          <span class="font-medium">Итого без доставки</span>
+          <span class="font-medium">За товары</span>
           <span class="font-display text-[1.5rem] leading-none" data-cart-total></span>
         </p>
 
+        <p data-quote aria-live="polite" class="font-medium"></p>
         <p class="form-error" data-form-error role="alert" hidden></p>
 
         <div class="flex flex-col gap-3">
@@ -137,9 +152,10 @@ const config = { endpoint: orders.endpoint, minFillMs: orders.minFillMs, maxPerI
         <p class="mt-3 text-wood-soft">{orders.callbackNote}</p>
         <ul class="cart-list mt-6 border-t rule" data-done-list></ul>
         <p class="mt-4 flex items-baseline justify-between gap-4">
-          <span class="font-medium">Итого без доставки</span>
+          <span class="font-medium">За товары</span>
           <span class="font-display text-[1.5rem] leading-none" data-done-total></span>
         </p>
+        <p data-done-quote class="mt-2"></p>
         <p class="mt-6 text-sm text-wood-soft">Если хотите что-то уточнить сейчас:</p>
         <OrderButtons class="mt-3" />
       </div>

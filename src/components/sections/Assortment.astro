@@ -78,7 +78,7 @@ const { products, startRed = false } = Astro.props;
                   title={p.title}
                   price={p.price}
                   per={p.unit.per}
-                  note={p.facts.preparation !== undefined ? frozenPriceNote : undefined}
+                  note={["franzbroetchen","brezel"].includes(entry.id) ? frozenPriceNote : undefined}
                   class="mt-8 border-t rule pt-6"
                 />
                 <ProductFacts facts={p.facts} quantityLabel={entry.id === "jasmine-tea" ? "Объём" : "Масса"} class="mt-8 border-t rule pt-5" />

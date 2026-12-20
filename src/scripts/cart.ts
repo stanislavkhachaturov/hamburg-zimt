@@ -1,3 +1,4 @@
+import { quote } from "../../functions/order/shipping.mjs";
 // Корзина без библиотек. Состав хранится в localStorage (только id и количество), личные данные — нигде в браузере.
 
 type Product = { id: string; title: string; per: string; price: number; thumb: string | null; position: string };
@@ -232,6 +233,7 @@ export function initCart() {
     q<HTMLElement>("[data-cart-empty]").hidden = !empty;
     q<HTMLElement>("[data-cart-summary]").hidden = empty;
     qa<HTMLElement>("[data-cart-total]", root!).forEach((el) => (el.textContent = rub(total())));
+    updateQuote();
     if (focusId) {
       const row = listEl.querySelector<HTMLElement>(`li[data-id="${focusId}"]`);
       const target = row?.querySelector<HTMLButtonElement>(focusKind === "inc" ? "[data-row-inc]:not([disabled])" : "[data-row-dec]");
@@ -251,7 +253,7 @@ export function initCart() {
     for (const el of qa<HTMLElement>("[data-step]", root!)) el.hidden = el.dataset.step !== next;
     heading.textContent = next === "checkout" ? "Оформление заказа" : next === "done" ? "Заказ отправлен" : "Корзина";
     if (next === "checkout") formOpenedAt = Date.now();
-    if (next === "cart") renderList();
+    if (next === "cart" || next === "checkout") renderList();
     q<HTMLElement>(".cart-scroll").scrollTop = 0;
   }
 
@@ -369,10 +371,32 @@ export function initCart() {
     if (phoneDigits(phone.value).length === 0) phone.value = "";
   });
 
+  const cityInput = q<HTMLInputElement>("#order-city");
+  const minutesInput = q<HTMLInputElement>("#order-minutes");
+  const summary = q<HTMLElement>("[data-quote]");
+  function updateQuote() {
+    const method = new FormData(form).get("delivery");
+    const result = quote(cityInput.value, total(), Number(minutesInput.value));
+    q<HTMLElement>("[data-custom-city]").hidden = !cityInput.value.trim() || (!!result && !result.custom);
+    if (method !== "delivery") {
+      summary.textContent = method === "pickup" ? "Самовывоз бесплатно. Итого " + rub(total()) : "";
+    } else if (!result) {
+      summary.textContent = cityInput.value.trim() ? "Маршрут и цену согласуем по телефону." : "Укажите населённый пункт для расчёта.";
+    } else {
+      summary.textContent = (result.estimate ? "Ориентировочно. " : "") +
+        (result.fee ? "Доставка " + rub(result.fee) : "Доставка бесплатно") +
+        ". Итого " + rub(result.total) + "." +
+        (result.gap ? " До бесплатной доставки ещё " + rub(result.gap) + "." : "") +
+        (result.estimate ? " Подтвердим маршрут и цену при звонке." : "");
+    }
+  }
+
   const addressField = q<HTMLElement>("[data-address-field]");
   form.addEventListener("change", (e) => {
     const t = e.target as HTMLInputElement;
     if (t.name === "delivery") {
+      cityInput.required = t.value === "delivery";
+      updateQuote();
       addressField.hidden = t.value !== "delivery";
       q<HTMLInputElement>("#order-address").required = t.value === "delivery";
     }
@@ -381,6 +405,8 @@ export function initCart() {
   // Text errors clear while typing, not on change: change fires on blur, and the
   // collapsing message would shift the form under the pointer mid-click.
   form.addEventListener("input", (e) => {
+    if (e.target === cityInput) minutesInput.value = "";
+    if (e.target === cityInput || e.target === minutesInput) updateQuote();
     const t = e.target as HTMLInputElement;
     if (t.name && t.type !== "radio" && t.type !== "checkbox") setError(t.name, false);
   });
@@ -409,16 +435,19 @@ export function initCart() {
     if (name.length < 2) errors.push("name");
     if (digits.length !== 10) errors.push("phone");
     if (delivery !== "delivery" && delivery !== "pickup") errors.push("delivery");
+    if (delivery === "delivery" && !cityInput.value.trim()) errors.push("city");
     if (delivery === "delivery" && address.length < 5) errors.push("address");
     if (!f.get("consent")) errors.push("consent");
     if (!f.get("terms")) errors.push("terms");
-    for (const n of ["name", "phone", "delivery", "address", "consent", "terms"]) setError(n, errors.includes(n));
+    for (const n of ["name", "phone", "delivery", "city", "address", "consent", "terms"]) setError(n, errors.includes(n));
     return {
       errors,
       payload: {
         name,
         phone: `+7${digits}`,
         delivery,
+        city: delivery === "delivery" ? cityInput.value.trim() : "",
+        minutes: delivery === "delivery" ? Number(minutesInput.value) || 0 : 0,
         address: delivery === "delivery" ? address : "",
         comment: String(f.get("comment") ?? "").trim().slice(0, 500),
         website: String(f.get("website") ?? ""),
@@ -488,7 +517,10 @@ export function initCart() {
     q<HTMLElement>("[data-done-total]").textContent = rub(sum);
     items = {};
     save();
+    q<HTMLElement>("[data-done-quote]").textContent = summary.textContent;
     form.reset();
+    cityInput.required = false;
+    q<HTMLInputElement>("#order-address").required = false;
     addressField.hidden = true;
     show("done");
     render();

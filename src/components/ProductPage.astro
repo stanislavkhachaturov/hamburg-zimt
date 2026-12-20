@@ -19,6 +19,12 @@ const entry = await getEntry("products", id);
 const page = productPages[id];
 if (!entry || !page) throw new Error(`Нет товара ${id}`);
 const p = entry.data;
+const gallery = [p.photo];
+if (id === "franzbroetchen" || id === "brezel") {
+  const buns = id === "franzbroetchen";
+  const alt = buns ? "Булочки с корицей на противне" : "Замороженные заготовки на противне";
+  gallery.push({...p.photo, file:buns ? "hero-buns-tray.jpg" : "brezel-raw-tray.jpg", title:alt, shot:alt, alt, caption:alt, position:"50% 50%"});
+}
 const pageUrl = Astro.site ?? new URL("https://www.hamburg-zimt.ru/");
 const productLd = await productJsonLd(entry, pageUrl, page.href);
 const crumbs = breadcrumbJsonLd(pageUrl, [
@@ -40,17 +46,21 @@ const crumbs = breadcrumbJsonLd(pageUrl, [
       </nav>
     </div>
     <article class="wrap grid-12 items-start gap-y-8 pt-8 md:gap-y-10 md:pt-12">
-      <Photo
-        class="col-span-4 md:col-span-6 lg:col-span-5"
-        file={p.photo.file}
-        ratio={p.photo.ratio}
-        title={p.photo.title}
-        shot={p.photo.shot}
-        caption={p.photo.caption}
-        alt={p.photo.alt}
-        position={p.photo.position}
-        eager
-      />
+      <div class="col-span-4 md:col-span-6 lg:col-span-5 min-w-0">
+        <div class="gallery">
+          {gallery.map((image,i) => <div data-slide><Photo {...image} eager={i===0} /></div>)}
+        </div>
+        <div class="mt-4 flex flex-wrap gap-4 text-sm" data-gallery-actions hidden>
+          {gallery.length>1 && <button class="link-quiet" data-switch type="button">Фото 1 / 2 →</button>}
+          <button type="button" class="link-quiet" data-zoom>Увеличить</button>
+          <button type="button" class="link-quiet" data-share>Поделиться</button>
+          <span aria-live="polite" class="break-all" data-status></span>
+        </div>
+        <dialog aria-label="Фото товара" class="m-auto bg-cream p-3">
+          <button type="button" class="mb-2 link-quiet">Закрыть</button>
+          <img alt="" class="max-h-[80dvh] max-w-[90vw] object-contain" />
+        </dialog>
+      </div>
       <div class="col-span-4 md:col-span-6 lg:col-span-6 lg:col-start-7">
         <h1 class="product-title">{p.title}</h1>
         <p class="mt-2 font-display text-[1.375rem] leading-tight text-wood-soft" lang="de">{p.name}</p>
@@ -75,7 +85,7 @@ const crumbs = breadcrumbJsonLd(pageUrl, [
           title={p.title}
           price={p.price}
           per={p.unit.per}
-          note={p.facts.preparation !== undefined ? frozenPriceNote : undefined}
+          note={["franzbroetchen","brezel"].includes(entry.id) ? frozenPriceNote : undefined}
           class="mt-8 border-t rule pt-6"
         />
         <ProductFacts facts={p.facts} quantityLabel={entry.id === "jasmine-tea" ? "Объём" : "Масса"} class="mt-8 border-t rule pt-5" />
@@ -89,3 +99,45 @@ const crumbs = breadcrumbJsonLd(pageUrl, [
   <Cart />
   <CookieConsent />
 </Base>
+
+<style>
+  .gallery {display:flex; overflow-x:auto; scroll-snap-type:x mandatory}
+  [data-slide] {flex:0 0 100%;scroll-snap-align:start}
+  [data-gallery-actions][hidden]{display:none}
+  dialog::backdrop {background:#21160dcc}
+  @media(prefers-reduced-motion:no-preference) {
+    .gallery {scroll-behavior:smooth}
+    dialog[open] {animation:appear .24s ease-out}
+    @keyframes appear {from {opacity:0; transform:translateY(8px)}}
+  }
+</style>
+<script>
+  const gallery = document.querySelector<HTMLElement>(".gallery")!;
+  const actions = document.querySelector<HTMLElement>("[data-gallery-actions]")!;
+  actions.hidden = false;
+  const next = actions.querySelector("button[data-switch]");
+  const index = () => Math.round(gallery.scrollLeft / (gallery.clientWidth || 1));
+  next?.addEventListener("click", () => gallery.scrollTo({left:index() ? 0 : gallery.clientWidth}));
+  if (next) gallery.addEventListener("scroll", () => next.textContent = index() ? "← Фото 2 / 2" : "Фото 1 / 2 →");
+  const modal = actions.nextElementSibling as HTMLDialogElement;
+  modal.addEventListener("click", () => modal.close());
+  actions.querySelector("[data-zoom]")!.addEventListener("click", () => {
+    const source = gallery.children[index()]?.querySelector("img");
+    if (!source) return;
+    const image = modal.querySelector("img")!;
+    image.src = source.currentSrc || source.src;
+    image.alt = source.alt;
+    modal.showModal();
+  });
+  actions.querySelector("[data-share]")!.addEventListener("click", async () => {
+    const status = actions.querySelector("[data-status]")!;
+    const url = location.origin + location.pathname;
+    try {
+      if (navigator.share) return await navigator.share({title:document.title,url});
+      await navigator.clipboard.writeText(url);
+      status.textContent = "Ссылка скопирована";
+    } catch (e) {
+      if ((e as Error).name !== "AbortError") status.textContent = url;
+    }
+  });
+</script>
