@@ -87,8 +87,8 @@ const extraLink = post.data.productHref !== productPages[product?.id ?? ""]?.hre
         {extraLink && <a class="link-quiet text-wood" href={post.data.productHref}>{post.data.productLabel}</a>}
         <a class="link-quiet text-wood" href="/dostavka/">Доставка и самовывоз</a>
       </div>
-      <aside class="mx-auto mt-14 flex max-w-4xl flex-wrap items-center gap-6">
-        {portrait && <Photo class="w-28" file="hostess-portrait.jpg" ratio="4:5" title="Хозяйка пекарни" alt="Елена, хозяйка пекарни" shot="" />}
+      <aside class="mx-auto mt-14 flex max-w-4xl flex-col items-start gap-6 sm:flex-row sm:items-center">
+        {portrait && <Photo class="w-24 sm:w-32" position="50% 30%" file="hostess-portrait.jpg" ratio="4:5" title="Хозяйка пекарни" alt="Елена, хозяйка пекарни" shot="" />}
         <div class="min-w-0 flex-1 border-l-2 border-burgundy pl-5">
           <blockquote class="font-display text-xl leading-snug text-burgundy">«Но как бы далеко мы ни уезжали, частичка родины всегда остаётся внутри нас».</blockquote>
           <p class="mt-3 text-wood-soft">Елена, хозяйка пекарни</p>

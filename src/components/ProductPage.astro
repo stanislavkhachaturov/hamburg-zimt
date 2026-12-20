@@ -78,7 +78,7 @@ const crumbs = breadcrumbJsonLd(pageUrl, [
           note={p.facts.preparation !== undefined ? frozenPriceNote : undefined}
           class="mt-8 border-t rule pt-6"
         />
-        <ProductFacts facts={p.facts} class="mt-8 border-t rule pt-5" />
+        <ProductFacts facts={p.facts} quantityLabel={entry.id === "jasmine-tea" ? "Объём" : "Масса"} class="mt-8 border-t rule pt-5" />
         <p class="mt-6 text-sm">
           <a class="link-quiet text-wood" href="/dostavka/">Доставка и самовывоз</a>
         </p>

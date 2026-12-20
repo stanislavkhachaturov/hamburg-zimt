@@ -1,7 +1,7 @@
 ---
 // Цена, единица продажи и кнопка «В корзину» в карточке. После добавления кнопка становится счётчиком − / +.
 // Без JavaScript корзины нет: видна только цена, заказ по телефону и в WhatsApp.
-import { formatRub } from "../config/site";
+import { formatRub, links, contacts } from "../config/site";
 
 interface Props {
   id: string;
@@ -14,12 +14,21 @@ interface Props {
 const { id, title, price, per, note, class: cls = "" } = Astro.props;
 ---
 
-<div class:list={["add-to-cart", cls]} data-cart-item={id}>
+<div class:list={["add-to-cart", cls]} data-cart-item={id === "jasmine-tea" ? undefined : id}>
   <p class="flex flex-wrap items-baseline gap-x-2">
     <span class="font-display text-[1.75rem] leading-none md:text-[2rem]">{formatRub(price)}</span>
     <span class="text-[0.9375rem] text-wood-soft">{per}</span>
   </p>
   {note && <p class="mt-2 text-[0.9375rem] text-wood-soft">{note}</p>}
+  {id === "jasmine-tea" ? (
+    <div class="mt-5">
+      <p class="mb-4">Чай можно заказать по телефону или в сообщении.</p>
+      <div class="flex flex-wrap gap-3">
+        <a class="btn btn-primary" href={links.phone} data-goal="call">Позвонить</a>
+        <a class="btn btn-secondary" href={`https://wa.me/${contacts.whatsapp.number}?text=${encodeURIComponent("Здравствуйте! Хочу заказать жасминовый чай с манго и ананасом, 0,5 л.")}`} data-goal="whatsapp">Написать</a>
+      </div>
+    </div>
+  ) : (
   <div class="add-to-cart-controls mt-5" data-cart-controls hidden>
     <button type="button" class="btn btn-primary add-to-cart-btn" data-cart-add>В корзину</button>
     <div class="qty" data-cart-stepper role="group" aria-label={`${title}: количество в корзине`} hidden>
@@ -28,6 +37,7 @@ const { id, title, price, per, note, class: cls = "" } = Astro.props;
       <button type="button" class="btn btn-secondary qty-btn" data-cart-inc aria-label={`Добавить ещё: ${title}`}>+</button>
     </div>
   </div>
+  )}
 </div>
 
 <style>

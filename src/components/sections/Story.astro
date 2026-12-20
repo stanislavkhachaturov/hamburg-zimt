@@ -1,5 +1,6 @@
 ---
 // Текст из поста хозяйки «Давайте знакомиться», почти дословно.
+import Photo from "../Photo.astro";
 import { site } from "../../config/site";
 
 interface Props {
@@ -16,19 +17,12 @@ const red = tone === "red";
   tabindex="-1"
 >
   <div class="wrap grid-12 gap-y-10">
-    <!-- Портрета хозяйки нет: на десктопе её слова стоят крупно в закреплённой колонке, на телефоне цитата остаётся в тексте. -->
-    <figure class="hidden lg:col-span-5 lg:block">
-      <div class="sticky top-10 border-t rule pt-8">
-        <blockquote>
-          <p class="max-w-[16ch] font-display text-[clamp(2.25rem,3.4vw,3.25rem)] leading-[1.14] text-burgundy">
-            Но&nbsp;как бы далеко мы&nbsp;ни&nbsp;уезжали, частичка родины всегда остаётся внутри нас.
-          </p>
-        </blockquote>
-        <figcaption class="mt-8 text-sm font-medium leading-snug text-wood-soft">
-          Хозяйка пекарни «{site.name}». Много лет в&nbsp;Германии, теперь Кавминводы.
-        </figcaption>
-      </div>
-    </figure>
+    <div class="col-span-4 md:col-span-6 lg:col-span-5">
+      <Photo class="mx-auto max-w-lg lg:sticky lg:top-10"
+        file="hostess-portrait.jpg" ratio="4:5" position="50% 35%"
+        title="Елена" shot="Портрет хозяйки" alt="Елена, хозяйка пекарни, на фоне предгорий"
+        caption={`Елена, хозяйка пекарни «${site.name}»`} tone={red ? "burgundy" : "cream"} />
+    </div>
 
     <div class="col-span-4 md:col-span-6 lg:col-span-6 lg:col-start-7">
       <h2 id="history-title" class="section-title">Давайте знакомиться</h2>
@@ -45,7 +39,7 @@ const red = tone === "red";
         </p>
       </div>
 
-      <blockquote class="my-10 border-l-0 md:my-14 lg:hidden">
+      <blockquote class="my-10 border-l-0 md:my-14">
         <p class="font-display text-[clamp(1.75rem,3vw,2.5rem)] leading-[1.22] text-burgundy max-w-[24ch]">
           Но&nbsp;как бы далеко мы&nbsp;ни&nbsp;уезжали, частичка родины всегда остаётся внутри нас.
         </p>

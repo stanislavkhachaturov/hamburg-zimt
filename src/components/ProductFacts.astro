@@ -13,13 +13,14 @@ interface Props {
     storage: string | null;
     preparation?: string | null;
   };
+  quantityLabel?: string;
   class?: string;
 }
-const { facts, class: cls = "" } = Astro.props;
+const { facts, quantityLabel = "Масса", class: cls = "" } = Astro.props;
 const rows = [
   { label: "Состав", value: facts.ingredients },
   { label: "Аллергены", value: facts.allergens },
-  { label: "Масса", value: facts.weight },
+  { label: quantityLabel, value: facts.weight },
   { label: "Срок годности", value: facts.shelfLife },
   { label: "Пищевая ценность", value: facts.nutrition },
   { label: "Условия хранения", value: facts.storage },

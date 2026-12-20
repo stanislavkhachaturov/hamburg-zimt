@@ -4,7 +4,7 @@ import type { CollectionEntry } from "astro:content";
 import Photo from "../Photo.astro";
 import ProductFacts from "../ProductFacts.astro";
 import AddToCart from "../AddToCart.astro";
-import { deliveryNote, frozenPriceNote } from "../../config/site";
+import { deliveryNote, frozenPriceNote, productPages } from "../../config/site";
 
 interface Props {
   products: CollectionEntry<"products">[];
@@ -26,7 +26,7 @@ const { products, startRed = false } = Astro.props;
         >
           {i === 0 && (
             <div class="wrap pb-8 md:pb-12">
-              <h2 id="more-title" class="section-title">Выпечка</h2>
+              <h2 id="more-title" class="section-title">Выпечка и чай</h2>
             </div>
           )}
           <div class="wrap">
@@ -70,6 +70,9 @@ const { products, startRed = false } = Astro.props;
                     <li>{c}</li>
                   ))}
                 </ul>
+                {productPages[entry.id] && <p class="mt-5">
+                  <a class="link-quiet text-wood" href={productPages[entry.id].href} aria-label={`Подробнее — ${p.title}`}>Подробнее</a>
+                </p>}
                 <AddToCart
                   id={entry.id}
                   title={p.title}
@@ -78,7 +81,7 @@ const { products, startRed = false } = Astro.props;
                   note={p.facts.preparation !== undefined ? frozenPriceNote : undefined}
                   class="mt-8 border-t rule pt-6"
                 />
-                <ProductFacts facts={p.facts} class="mt-8 border-t rule pt-5" />
+                <ProductFacts facts={p.facts} quantityLabel={entry.id === "jasmine-tea" ? "Объём" : "Масса"} class="mt-8 border-t rule pt-5" />
                 <p class="mt-6 text-sm text-wood-soft">{deliveryNote}</p>
               </div>
             </div>
