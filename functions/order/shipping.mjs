@@ -27,3 +27,20 @@ export function quote(city, subtotal, minutes = 0) {
   const fee = gap ? rate.fee : 0;
   return { fee, gap, total: subtotal + fee, estimate: !!rate.minutes, custom: !known };
 }
+
+// Structured directory lookup. Never forward the original field or free-form notes.
+export function directoryQuery(city, street, house = "") {
+  if (!rates.some(r => r.places.includes(city)) || typeof street !== "string" ||
+      !/^(?:\d{1,3} )?[а-яё]{3,6}$/i.test(street) ||
+      typeof house !== "string" || (house && !/^\d{1,4}[а-яё]?(?:\/\d{1,3})?$/i.test(house))) return "";
+  return city + ", " + street + (house ? ", д " + house : "");
+}
+
+export function directoryParts(city, rest) {
+  const clean = rest.trim().toLowerCase().replace(/^(?:ул(?:ица)?|пр-кт|проспект|пр-т|переулок|пер|проезд|пр-д|шоссе|ш|бульвар|б-р|площадь|пл)(?:\.\s*|\s+)/,"");
+  const parsed = clean.match(/^((?:\d{1,3} )?[а-яё]{3,}(?:-[а-яё]+)?)(?:[,\s]+(?:(?:дом|д|зд|влд)\.?\s*)?(\d{1,4}[а-яё]?(?:\/\d{1,3})?))?[, ]*$/);
+  if (!parsed) return null;
+  const street = parsed[1].match(/^(?:\d{1,3} )?[а-яё]{3,6}/)[0];
+  const house = parsed[2] || "";
+  return directoryQuery(city, street, house) ? {city, street, house} : null;
+}

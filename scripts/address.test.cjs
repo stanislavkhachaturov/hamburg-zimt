@@ -10,7 +10,7 @@ test("inside, outside, holes and disjoint areas",()=>{
   assert(!contains(zone,45,43));
   assert(contains({type:"MultiPolygon",coordinates:[zone.coordinates]},43,44));
 });
-test("no requests without consent or for phone numbers",async()=>{
+test("reject raw free text without legacy opt-in and reject phone numbers",async()=>{
   assert.equal((await suggest({query:"Пятигорск"},"local",0))[0],400);
   assert.equal(cleanQuery("Пятигорск, Ленина 1, кв. 6"),"Пятигорск, Ленина 1");
   assert.equal(cleanQuery("89991234567"),"");
@@ -30,4 +30,17 @@ test("only addresses with coordinates inside the zone",async()=>{
 });
 test("provider failure has no unfiltered fallback",async()=>{
   await assert.rejects(addresses("Винсады","test",zone,async()=>({ok:false})));
+});
+
+test("automatic lookup accepts only known towns, short street prefixes and house numbers", async()=>{
+  const {directoryParts, directoryQuery} = await import("../functions/order/shipping.mjs");
+  const place = "Пятигорск";
+  assert.deepEqual(directoryParts(place,"ул. Октябрьская, д. 45а"),{city:place,street:"октябр",house:"45а"});
+  assert.equal(directoryQuery(place,"кирова","15"),"Пятигорск, кирова, д 15");
+  assert.equal(directoryQuery("Москва","кирова","15"),"");
+  assert.equal(directoryQuery(place,"кирова","15 кв 2"),"");
+  assert.equal(directoryQuery(place,"кирова","89991234567"),"");
+  for (const input of ["Иван Иванов", "Ленина 1 кв 2","Ленина 15 34","Ленина 1 позвоните","+79991234567","a@b.ru"])
+    assert.equal(directoryParts(place,input), null);
+  assert.equal((await suggest({city:place,street:"ул. Ленина 1, кв. 6"},"test",0))[0],400);
 });

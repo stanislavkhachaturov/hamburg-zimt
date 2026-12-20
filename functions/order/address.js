@@ -68,9 +68,12 @@ async function addresses(query, token, zone, request = fetch) {
 }
 
 async function suggest(data, ip, now) {
-  if (data.optIn !== true) return [400,{}];
+  const { directoryQuery } = await import("./shipping.mjs");
   if (!allowed(ip,now)) return [429,{}];
-  const query = cleanQuery(data.query);
+  // Legacy clients explicitly enabled lookup. New clients send only directory keys.
+  const query = data.optIn === true ? cleanQuery(data.query) :
+    directoryQuery(data.city, data.street, data.house);
+  if (!query && data.optIn !== true) return [400,{}];
   if (!query) return [200,{items:[]}];
   const token = process.env.DADATA_API_KEY;
   if (!token) return [503,{}];
