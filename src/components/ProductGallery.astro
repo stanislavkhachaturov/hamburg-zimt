@@ -52,7 +52,12 @@ const multi = gallery.length > 1;
     {gallery.slice(1).map(image => <span aria-hidden="true">{image.caption}</span>)}
   </p>
   <dialog autofocus aria-label={p.title} class="m-auto bg-cream text-wood" data-lenis-prevent>
-    <img alt="" />
+    <div class="stage">
+      <div class="canvas"></div>
+      {multi && <span class="page" aria-live="polite"></span>}
+      <span class="progress" role="status"></span>
+      <button type="button" class="retry" hidden>Повторить</button>
+    </div>
     <div class="viewer">
       {multi && <button type="button" data-dir="-1" aria-label="Предыдущее фото">←</button>}
       <button type="button" data-close>Закрыть</button>
@@ -76,14 +81,36 @@ const multi = gallery.length > 1;
   button {min-width:44px;min-height:44px;cursor:pointer;border-radius:99px}
   button[data-dir] {font-size:1.35rem}
   @media (hover:hover) {button:hover {background:#6b202510}}
-  .viewer button[data-dir] {background:rgb(107 28 38 / .065)}
-  .viewer button[data-dir]:active {background:rgb(107 28 38 / .15)}
+  .viewer, .viewer button {color:var(--color-burgundy);font-weight:600}
+  .viewer button {min-width:48px;min-height:48px;touch-action:manipulation}
+  .viewer button[data-dir] {background:var(--color-burgundy);color:var(--color-cream);font-size:1.55rem}
+  .viewer button[data-dir]:active {background:var(--color-burgundy-ink);transform:scale(.94)}
+  .viewer button[data-dir]:focus-visible {outline-color:var(--color-cream);outline-offset:-4px}
+  .viewer button[data-close] {padding-inline:12px}
   .viewer button:focus-visible {outline-offset:-2px}
   dialog.using-pointer .viewer button:focus-visible, dialog:focus {outline:none}
   .expand:hover {background:var(--color-cream)}
   dialog {padding:0;max-width:96vw;max-height:96dvh;border-radius:var(--photo-corner)}
   dialog::backdrop {background:rgb(30 15 10 / 83%)}
-  dialog img {display:block;max-height:calc(94dvh - 56px);max-width:95vw;margin:auto;object-fit:contain}
+  .stage {
+    position:relative;width:min(95vw,1100px);height:min(127vw,calc(92vh - 60px));
+    height:min(127vw,calc(92dvh - 60px));background:#271811;
+    touch-action:pan-y pinch-zoom;user-select:none;overflow:hidden;
+  }
+  .canvas {position:absolute;inset:0;background:transparent center / contain no-repeat}
+  .canvas :global(img) {
+    display:block;position:absolute;inset:0;width:100%;height:100%;
+    object-position:center!important;object-fit:contain;pointer-events:none;
+  }
+  .page,.progress:not(:empty),.retry {
+    position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;
+    background:rgb(40 20 12 / .85);color:var(--color-cream);padding:5px 14px;
+    font-size:.9rem;font-weight:500;border-radius:99px;
+  }
+  .page {top:12px;font-variant-numeric:tabular-nums}
+  .progress {top:40%}
+  .retry {top:56%;background:var(--color-cream);color:var(--color-burgundy)}
+  .retry[hidden] {display:none}
   .viewer {display:flex;align-items:center;justify-content:space-evenly;gap:12px;padding:6px 12px}
 
   @media(prefers-reduced-motion:no-preference){.track {scroll-behavior:smooth}}
@@ -93,7 +120,12 @@ const multi = gallery.length > 1;
     const track = root.querySelector<HTMLElement>(".track")!;
     const slides = Array.from(track.querySelectorAll<HTMLElement>(".slide"));
     const modal = root.querySelector("dialog")!;
-    const full = modal.querySelector("img")!;
+    const stage = modal.querySelector<HTMLElement>(".stage")!;
+    const canvas = modal.querySelector<HTMLElement>(".canvas")!;
+    const page = modal.querySelector<HTMLElement>(".page");
+    const status = modal.querySelector<HTMLElement>(".progress")!;
+    const retry = modal.querySelector<HTMLButtonElement>(".retry")!;
+    let request = 0;
     const count = root.querySelector<HTMLElement>("[data-count]");
     const caption = root.querySelector<HTMLElement>("[data-caption-text]")!;
     root.querySelector<HTMLElement>(".tools")!.hidden = false;
@@ -127,8 +159,43 @@ const multi = gallery.length > 1;
       loadSlide(current);
       const img = slide.querySelector("img");
       if (!img) return;
-      full.src = slide.querySelector("figure")?.dataset.original || img.currentSrc || img.src;
+      const token = ++request;
+      if (page) page.textContent = (current+1)+" / "+slides.length;
+      retry.hidden = true;
+      status.textContent = "";
+      const cached = img.complete && img.naturalWidth > 0 && img.currentSrc;
+      canvas.style.backgroundImage = cached ? 'url("'+cached+'")' : "none";
+      // Используем те же форматы, что в карточке. На большом экране браузер
+      // подберёт вариант крупнее, пока под ним виден уже загруженный кадр.
+      const wide = window.innerWidth >= 768;
+      const copy = !wide && cached ? new Image() :
+        (img.closest("picture") ?? img).cloneNode(true) as HTMLElement;
+      const full = copy instanceof HTMLImageElement ? copy : copy.querySelector("img")!;
+      full.loading = "eager";
+      full.fetchPriority = "high";
       full.alt = img.alt;
+      if (wide) {
+        const sizes = "(min-width:1158px) 1100px, 95vw";
+        copy.querySelectorAll("source").forEach(source => source.sizes = sizes);
+        full.sizes = sizes;
+      }
+      full.onload = () => {
+        if (token !== request) return;
+        canvas.style.backgroundImage = "none";
+        status.textContent = "";
+      };
+      full.onerror = () => {
+        if (token !== request) return;
+        full.hidden = true;
+        full.style.display = "none";
+        status.textContent = cached ? "Не загрузилось увеличение" : "Фото не загрузилось";
+        retry.hidden = false;
+      };
+      if (!wide && cached) full.src = cached;
+      canvas.replaceChildren(copy);
+      window.setTimeout(() => {
+        if (token === request && !full.complete && !cached) status.textContent = "Загружаем фото…";
+      }, 120);
       if (!modal.open) {
         modal.showModal();
         modal.focus({preventScroll:true});
@@ -156,6 +223,31 @@ const multi = gallery.length > 1;
         e.preventDefault();
         move(e.key==="ArrowLeft" ? -1 : 1);
       }
+    });
+    let start: {x:number;y:number} | null = null;
+    stage.addEventListener("touchstart", e => {
+      const t = e.touches[0];
+      start = e.touches.length === 1 && slides.length > 1 && e.target !== retry
+        && (window.visualViewport?.scale ?? 1) <= 1
+        ? {x:t.clientX,y:t.clientY} : null;
+    }, {passive:true});
+    stage.addEventListener("touchcancel", () => {start = null}, {passive:true});
+    stage.addEventListener("touchend", e => {
+      if (!start) return;
+      const origin = start;
+      start = null;
+      const t = e.changedTouches[0];
+      if (!t || e.touches.length) return;
+      const dx = t.clientX-origin.x;
+      const dy = t.clientY-origin.y;
+      if (Math.abs(dx) >= 36 && Math.abs(dx) > Math.abs(dy)*1.4) move(dx < 0 ? 1 : -1);
+    }, {passive:true});
+    retry.addEventListener("click", enlarge);
+    modal.addEventListener("close", () => {
+      ++request;
+      start = null;
+      canvas.replaceChildren();
+      canvas.style.backgroundImage = "none";
     });
     modal.addEventListener("pointerdown", () => modal.classList.add("using-pointer"), {passive:true});
     modal.addEventListener("keydown", () => modal.classList.remove("using-pointer"));
