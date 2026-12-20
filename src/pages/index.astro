@@ -86,7 +86,7 @@ const productsLd = {
     <Hero />
   </div>
   <main id="main" tabindex="-1">
-    <section class="bg-cream py-16 md:py-24" aria-label="Коротко о пекарне">
+    <section class="bg-cream pt-16 pb-5 md:pt-24 md:pb-8" aria-label="Коротко о пекарне">
       <div class="wrap">
         <p class="lead max-w-[22ch] text-wood">
           Гамбургские булочки с&nbsp;корицей и&nbsp;другая немецкая выпечка, которую я&nbsp;пеку дома на&nbsp;заказ
@@ -95,7 +95,7 @@ const productsLd = {
           Я&nbsp;немка, около 20&nbsp;лет прожила в&nbsp;Гамбурге. Теперь пеку здесь, в&nbsp;Винсадах,
           по&nbsp;родным рецептам: на&nbsp;настоящем сливочном масле и&nbsp;вручную. Привожу заказы в&nbsp;{serviceCitiesText}.
         </p>
-        <div class="mt-10 md:mt-14"><BrezelMark divider /></div>
+        <div class="mt-5 md:mt-8"><BrezelMark divider /></div>
       </div>
     </section>
     <Story tone="red" />
@@ -103,11 +103,11 @@ const productsLd = {
     <BakeAtHome tone="red" />
     <Delivery />
     <HowToOrder tone="red" />
-    <Faq />
+    <Faq compactBottom={latestPosts.length > 0} />
     {latestPosts.length > 0 && (
       <section id="from-blog" class="bg-cream pb-12 md:pb-20" aria-labelledby="from-blog-title">
         <div class="wrap">
-          <div class="pb-12 md:pb-20"><BrezelMark divider /></div>
+          <div class="pb-5 md:pb-8"><BrezelMark divider /></div>
           <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3">
             <h2 class="section-title" id="from-blog-title">Из блога пекарни</h2>
             <a class="link-quiet text-burgundy whitespace-nowrap py-2" href="/blog/">Все статьи <span aria-hidden="true">→</span></a>
