@@ -1,7 +1,7 @@
 ---
 // Все позиции одним видом: фото, названия, текст, факты. Фон чередуется с соседними сегментами.
 import type { CollectionEntry } from "astro:content";
-import Photo from "../Photo.astro";
+import ProductGallery from "../ProductGallery.astro";
 import ProductFacts from "../ProductFacts.astro";
 import AddToCart from "../AddToCart.astro";
 import { deliveryNote, frozenPriceNote, productPages } from "../../config/site";
@@ -31,19 +31,12 @@ const { products, startRed = false } = Astro.props;
           )}
           <div class="wrap">
             <div class="grid-12 items-center gap-y-8 md:gap-y-10">
-              <Photo
+              <ProductGallery entry={entry}
                 class={
                   flip
                     ? "col-span-4 md:col-span-6 lg:col-span-6 lg:col-start-7 lg:row-start-1"
                     : "col-span-4 md:col-span-4 lg:col-span-5"
                 }
-                file={p.photo.file}
-                ratio={p.photo.ratio}
-                title={p.photo.title}
-                shot={p.photo.shot}
-                caption={p.photo.caption}
-                alt={p.photo.alt}
-                position={p.photo.position}
                 tone={red ? "burgundy" : "cream"}
               />
               <div

@@ -90,13 +90,21 @@ const config = { endpoint: orders.endpoint, minFillMs: orders.minFillMs, maxPerI
 
         <div class="field" data-address-field hidden>
           <label for="order-address">Адрес доставки</label>
+          <label class="choice text-sm">
+            <input id="address-opt-in" type="checkbox" />
+            <span>Разрешаю передать вводимую часть адреса в DaData для подсказок улиц и домов.
+              <a class="link-quiet" href="/soglasie-pd/#address-help" target="_blank" rel="noopener">Условия</a>
+            </span>
+          </label>
           <div class="address-box">
             <input id="order-address" name="address" type="text" maxlength="200"
               role="combobox" aria-controls="address-options" aria-autocomplete="list" aria-expanded="false"
               autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"
               placeholder="Город или посёлок, улица, дом, кв." />
-            <ul id="address-options" role="listbox" aria-label="Населённые пункты" hidden></ul>
+            <ul id="address-options" role="listbox" aria-label="Адреса в зоне доставки" hidden></ul>
           </div>
+          <p class="text-sm text-wood-soft" data-address-status aria-live="polite"></p>
+          <p class="text-sm text-wood-soft" data-address-source hidden>До часа от центра Винсадов без пробок · © openrouteservice.org by HeiGIT · © OpenStreetMap contributors</p>
           <p class="field-error" data-error-for="address" hidden>Укажите населённый пункт, улицу и номер дома.</p>
         </div>
 

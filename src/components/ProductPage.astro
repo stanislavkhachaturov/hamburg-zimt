@@ -5,8 +5,7 @@ import Header from "./Header.astro";
 import Footer from "./Footer.astro";
 import CookieConsent from "./CookieConsent.astro";
 import Cart from "./Cart.astro";
-import { bakeryPhotos, productPhotos } from "../lib/bakery-photos";
-import Photo from "./Photo.astro";
+import ProductGallery from "./ProductGallery.astro";
 import AddToCart from "./AddToCart.astro";
 import ProductFacts from "./ProductFacts.astro";
 import { frozenPriceNote, productPages, site } from "../config/site";
@@ -20,16 +19,6 @@ const entry = await getEntry("products", id);
 const page = productPages[id];
 if (!entry || !page) throw new Error(`Нет товара ${id}`);
 const p = entry.data;
-const gallery = [p.photo];
-for (const key of productPhotos[id] ?? []) {
-  const shot = bakeryPhotos[key];
-  gallery.push({...p.photo,...shot, title:shot.alt, shot:shot.alt, caption:shot.alt});
-}
-if (id === "franzbroetchen" || id === "brezel") {
-  const buns = id === "franzbroetchen";
-  const alt = buns ? "Булочки с корицей на противне" : "Замороженные заготовки на противне";
-  gallery.push({...p.photo, file:buns ? "hero-buns-tray.jpg" : "brezel-raw-tray.jpg", title:alt, shot:alt, alt, caption:alt, position:"50% 50%"});
-}
 const pageUrl = Astro.site ?? new URL("https://www.hamburg-zimt.ru/");
 const productLd = await productJsonLd(entry, pageUrl, page.href);
 const crumbs = breadcrumbJsonLd(pageUrl, [
@@ -52,23 +41,11 @@ const crumbs = breadcrumbJsonLd(pageUrl, [
     </div>
     <article class="wrap grid-12 items-start gap-y-8 pt-8 md:gap-y-10 md:pt-12">
       <div class="col-span-4 md:col-span-6 lg:col-span-5 min-w-0">
-        <div class="gallery">
-          {gallery.map((image,i) => <div data-slide><Photo {...image} eager={i===0} /></div>)}
-        </div>
-        <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm" data-gallery-actions hidden>
-          {gallery.length > 1 && <div class="flex items-center gap-3" role="group" aria-label="Фотографии">
-            <button type="button" class="size-11 border border-wood/30 text-xl" data-prev aria-label="Предыдущее фото">←</button>
-            <span data-page aria-live="polite">1 / {gallery.length}</span>
-            <button type="button" class="size-11 border border-wood/30 text-xl" data-next aria-label="Следующее фото">→</button>
-          </div>}
-          <button type="button" class="link-quiet" data-zoom>Увеличить</button>
+        <ProductGallery entry={entry} eager />
+        <div class="mt-4 flex flex-wrap items-center gap-3 text-sm" data-gallery-actions hidden>
           <button type="button" class="link-quiet" data-share>Поделиться</button>
           <span aria-live="polite" class="break-all" data-status></span>
         </div>
-        <dialog aria-label="Фото товара" class="m-auto bg-cream p-3">
-          <button type="button" class="mb-2 link-quiet">Закрыть</button>
-          <img alt="" class="max-h-[80dvh] max-w-[90vw] object-contain" />
-        </dialog>
       </div>
       <div class="col-span-4 md:col-span-6 lg:col-span-6 lg:col-start-7">
         <h1 class="product-title">{p.title}</h1>
@@ -109,44 +86,9 @@ const crumbs = breadcrumbJsonLd(pageUrl, [
   <CookieConsent />
 </Base>
 
-<style>
-  .gallery {display:flex; overflow-x:auto; scroll-snap-type:x mandatory}
-  [data-slide] {flex:0 0 100%;scroll-snap-align:start}
-  [data-gallery-actions][hidden]{display:none}
-  dialog::backdrop {background:#21160dcc}
-  @media(prefers-reduced-motion:no-preference) {
-    .gallery {scroll-behavior:smooth}
-    dialog[open] {animation:appear .24s ease-out}
-    @keyframes appear {from {opacity:0; transform:translateY(8px)}}
-  }
-</style>
 <script>
-  const gallery = document.querySelector<HTMLElement>(".gallery")!;
   const actions = document.querySelector<HTMLElement>("[data-gallery-actions]")!;
   actions.hidden = false;
-  const count = gallery.children.length;
-  const page = actions.querySelector("[data-page]");
-  const index = () => Math.min(count-1, Math.max(0, Math.round(gallery.scrollLeft / (gallery.clientWidth || 1))));
-  function change(delta: number) {
-    const target = (index() + delta + count) % count;
-    gallery.scrollTo({left:target * gallery.clientWidth});
-  }
-  actions.querySelector("[data-prev]")?.addEventListener("click", () => change(-1));
-  actions.querySelector("[data-next]")?.addEventListener("click", () => change(1));
-  if (page) gallery.addEventListener("scroll", () => {
-    const label = (index()+1) + " / " + count;
-    if (page.textContent !== label) page.textContent = label;
-  });
-  const modal = actions.nextElementSibling as HTMLDialogElement;
-  modal.addEventListener("click", () => modal.close());
-  actions.querySelector("[data-zoom]")!.addEventListener("click", () => {
-    const source = gallery.children[index()]?.querySelector("img");
-    if (!source) return;
-    const image = modal.querySelector("img")!;
-    image.src = source.currentSrc || source.src;
-    image.alt = source.alt;
-    modal.showModal();
-  });
   actions.querySelector("[data-share]")!.addEventListener("click", async () => {
     const status = actions.querySelector("[data-status]")!;
     const url = location.origin + location.pathname;

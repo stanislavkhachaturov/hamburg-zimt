@@ -1,0 +1,133 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { bakeryPhotos, productPhotos } from "../lib/bakery-photos";
+import Photo from "./Photo.astro";
+interface Props {
+  entry: CollectionEntry<"products">;
+  class?: string;
+  tone?: "cream" | "burgundy";
+  eager?: boolean;
+}
+const { entry, class: cls, tone, eager=false } = Astro.props;
+const id = entry.id;
+const p = entry.data;
+const gallery = [p.photo];
+for (const key of productPhotos[id] ?? []) {
+  const shot = bakeryPhotos[key];
+  gallery.push({...p.photo,...shot, title:shot.alt, shot:shot.alt, caption:shot.alt});
+}
+if (id === "franzbroetchen" || id === "brezel") {
+  const buns = id === "franzbroetchen";
+  const alt = buns ? "Булочки с корицей на противне" : "Замороженные заготовки на противне";
+  gallery.push({...p.photo, file:buns ? "hero-buns-tray.jpg" : "brezel-raw-tray.jpg", title:alt, shot:alt, alt, caption:alt, position:"50% 50%"});
+}
+
+const multi = gallery.length > 1;
+---
+<div class:list={["product-gallery",cls]} data-product-gallery aria-label={p.title} role="group">
+  <div class="frame">
+    <div class="track" tabindex={multi ? "0" : undefined} aria-label="Фото товара">
+      {gallery.map((image,i) => (
+        <div class="slide" data-caption={image.caption}>
+          {i === 0 ? <Photo {...image} caption="" tone={tone} eager={eager} full={id === "franzbroetchen"} />
+            : <template><Photo {...image} caption="" tone={tone} full={image.file.endsWith(".jpg") && Object.values(bakeryPhotos).some(item => item.file === image.file && item.file !== "franzbroetchen-layers.jpg")} /></template>}
+        </div>
+      ))}
+    </div>
+    <div class="tools" hidden>
+      <button type="button" class="expand" aria-label="Увеличить фото">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/>
+        </svg>
+      </button>
+      {multi && <div class="controls">
+        <button type="button" data-dir="-1" aria-label="Предыдущее фото">←</button>
+        <span aria-live="polite" data-count>1 / {gallery.length}</span>
+        <button type="button" data-dir="1" aria-label="Следующее фото">→</button>
+      </div>}
+    </div>
+  </div>
+  <p class="mt-3 text-sm font-medium leading-snug opacity-80" data-caption-text>{p.photo.caption}</p>
+  <dialog aria-label={p.title} class="m-auto bg-cream text-wood" data-lenis-prevent>
+    <img alt="" />
+    <div class="viewer">
+      {multi && <button type="button" data-dir="-1" aria-label="Предыдущее фото">←</button>}
+      <button type="button" data-close>Закрыть</button>
+      {multi && <button type="button" data-dir="1" aria-label="Следующее фото">→</button>}
+    </div>
+  </dialog>
+</div>
+<style>
+  .product-gallery {min-width:0}
+  .frame {position:relative}
+  .track {display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior-x:contain}
+  .track::-webkit-scrollbar {display:none}
+  .slide {flex:0 0 100%;min-width:0;scroll-snap-align:start;cursor:zoom-in}
+  .controls,.expand {position:absolute;display:flex;align-items:center;background:rgb(255 249 239 / 94%);color:var(--color-burgundy);border-radius:99px;box-shadow:0 2px 12px #29120d24}
+  .controls {bottom:14px;left:50%;transform:translateX(-50%);font-size:.875rem;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .expand {right:14px;top:14px;justify-content:center}
+  button {min-width:44px;min-height:44px;cursor:pointer;border-radius:99px}
+  button[data-dir] {font-size:1.35rem}
+  button:hover {background:#6b202510}
+  .expand:hover {background:var(--color-cream)}
+  dialog {padding:0;max-width:96vw;max-height:96dvh}
+  dialog::backdrop {background:rgb(30 15 10 / 83%)}
+  dialog img {display:block;max-height:calc(94dvh - 56px);max-width:95vw;margin:auto;object-fit:contain}
+  .viewer {display:flex;align-items:center;justify-content:space-evenly;gap:12px;padding:4px 12px}
+  @media(prefers-reduced-motion:no-preference){.track {scroll-behavior:smooth}}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>("[data-product-gallery]")) {
+    const track = root.querySelector<HTMLElement>(".track")!;
+    const slides = Array.from(track.querySelectorAll<HTMLElement>(".slide"));
+    const modal = root.querySelector("dialog")!;
+    const full = modal.querySelector("img")!;
+    const count = root.querySelector<HTMLElement>("[data-count]");
+    const caption = root.querySelector<HTMLElement>("[data-caption-text]")!;
+    root.querySelector<HTMLElement>(".tools")!.hidden = false;
+    let current = 0;
+    function loadSlide(i:number) {
+      const template = slides[i]?.querySelector("template");
+      if (template) template.replaceWith(template.content.cloneNode(true));
+    }
+    function show(i:number) {
+      current = i;
+      loadSlide(i);
+      if (count) count.textContent = (i+1)+" / "+slides.length;
+      caption.textContent = slides[i].dataset.caption || "";
+    }
+    function enlarge() {
+      const slide = slides[current];
+      const img = slide.querySelector("img")!;
+      full.src = slide.querySelector("figure")?.dataset.original || img.currentSrc || img.src;
+      full.alt = img.alt;
+      if (!modal.open) modal.showModal();
+    }
+    function move(delta:number) {
+      const next = (current+delta+slides.length)%slides.length;
+      loadSlide(next);
+      track.scrollTo({left:next*track.clientWidth,behavior:modal.open?"instant":"auto"});
+      show(next);
+      if (modal.open) enlarge();
+    }
+    track.addEventListener("scroll", () => {
+      const pos = track.scrollLeft / (track.clientWidth || 1);
+      loadSlide(Math.floor(pos));
+      loadSlide(Math.ceil(pos));
+      const i = Math.max(0,Math.min(slides.length-1,Math.round(pos)));
+      if (i !== current && !modal.open) show(i);
+    },{passive:true});
+    track.addEventListener("pointerdown", () => {loadSlide(current+1);loadSlide(current-1)}, {passive:true});
+    track.addEventListener("click",enlarge);
+    root.querySelector(".expand")!.addEventListener("click", enlarge);
+    root.querySelectorAll<HTMLButtonElement>("[data-dir]").forEach(b=>b.addEventListener("click",()=>move(Number(b.dataset.dir))));
+    root.addEventListener("keydown", e => {
+      if (e.key==="ArrowLeft" || e.key==="ArrowRight") {
+        e.preventDefault();
+        move(e.key==="ArrowLeft" ? -1 : 1);
+      }
+    });
+    modal.querySelector("[data-close]")!.addEventListener("click",()=>modal.close());
+    modal.addEventListener("click", e=>{if(e.target===modal) modal.close()});
+  }
+</script>

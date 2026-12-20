@@ -51,7 +51,7 @@ jobs:
   deploy:
     name: Выкладка в Yandex Cloud Functions
     needs: test
-    if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.deploy) || (github.event_name == 'push' && github.event.before == '48bac4df1a3b3b376158174818e642054371f574' && startsWith(github.event.head_commit.message, 'Использовать новый адрес API HeiGIT для часовой зоны')))
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:

@@ -22,6 +22,7 @@ interface Props {
   class?: string;
   eager?: boolean;
   position?: string;
+  full?: boolean;
 }
 
 const { file, ratio, title, shot, caption, alt, tone = "cream", class: cls = "", eager = false, position } = Astro.props;
@@ -30,7 +31,7 @@ const widths = image ? [...WIDTHS.filter((x) => x < image.width), Math.min(image
 const [w, h] = ratio.split(":").map(Number);
 ---
 
-<figure class={cls}>
+<figure class={cls} data-original={Astro.props.full ? image?.src : undefined}>
   <div class="photo-frame relative overflow-hidden" data-tone={tone} style={`aspect-ratio: ${w} / ${h}`}>
     {
       image ? (
@@ -41,7 +42,7 @@ const [w, h] = ratio.split(":").map(Number);
           fallbackFormat="jpg"
           widths={widths}
           width={Math.min(image.width, 1200)}
-          sizes="(min-width: 1024px) 50vw, 100vw"
+          sizes="(min-width: 1440px) 680px, (min-width: 768px) 50vw, 92vw"
           class="absolute inset-0 h-full w-full object-cover"
           style={position ? `object-position: ${position}` : undefined}
           loading={eager ? "eager" : "lazy"}
