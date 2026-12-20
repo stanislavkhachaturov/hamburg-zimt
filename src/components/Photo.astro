@@ -3,7 +3,7 @@
 // Пока файла нет — заглушка в стиле вёрстки с подсказкой, что снять.
 // Фото не копируются как есть: при сборке Astro нарезает AVIF и WebP нескольких ширин
 // и лёгкий JPG для старых браузеров, поэтому оригиналы 2000–2400 px посетители не скачивают.
-import { Picture } from "astro:assets";
+import { Picture, getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
 
 const photos = import.meta.glob<{ default: ImageMetadata }>("../assets/photos/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}", {
@@ -22,19 +22,24 @@ interface Props {
   class?: string;
   eager?: boolean;
   position?: string;
+  deferred?: boolean;
   full?: boolean;
 }
 
 const { file, ratio, title, shot, caption, alt, tone = "cream", class: cls = "", eager = false, position } = Astro.props;
 const image = Object.entries(photos).find(([p]) => p.endsWith(`/${file}`))?.[1].default;
 const widths = image ? [...WIDTHS.filter((x) => x < image.width), Math.min(image.width, 2000)] : [];
+const preview = image && Astro.props.deferred
+  ? await getImage({src:image,width:72,format:"webp",quality:55}) : null;
+const Holder = Astro.props.deferred ? "template" : "div";
 const [w, h] = ratio.split(":").map(Number);
 ---
 
 <figure class={cls} data-original={Astro.props.full ? image?.src : undefined}>
-  <div class="photo-frame relative overflow-hidden" data-tone={tone} style={`aspect-ratio: ${w} / ${h}`}>
+  <div class="photo-frame relative overflow-hidden" data-tone={tone} style={`aspect-ratio: ${w} / ${h};${preview ? "background-image:url("+preview.src+");background-size:cover;background-position:"+(position || "center") : ""}`}>
     {
       image ? (
+        <Holder>
         <Picture
           src={image}
           alt={alt}
@@ -48,6 +53,7 @@ const [w, h] = ratio.split(":").map(Number);
           loading={eager ? "eager" : "lazy"}
           decoding="async"
         />
+        </Holder>
       ) : (
         <div class="photo-placeholder absolute inset-0 flex flex-col justify-between p-5 md:p-7" role="img" aria-label={alt}>
           <span class="photo-meta">Здесь будет фото</span>
@@ -64,6 +70,11 @@ const [w, h] = ratio.split(":").map(Number);
 </figure>
 
 <style>
+  .photo-frame {border-radius:var(--photo-corner)}
+  .photo-frame::after {
+    content:""; position:absolute; inset:0; pointer-events:none;
+    border-radius:inherit; border:1px solid rgb(58 36 25 / .14);
+  }
   .photo-frame[data-tone="cream"] {
     background: var(--color-cream-deep);
     color: var(--color-wood);

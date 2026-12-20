@@ -10,7 +10,7 @@ const { tone = "cream" } = Astro.props;
 const red = tone === "red";
 ---
 
-<section aria-labelledby="home-title" class:list={["pb-16 pt-16 md:pb-36 md:pt-32", red ? "on-burgundy bg-burgundy text-cream" : "bg-cream"]}>
+<section aria-labelledby="home-title" class:list={["section-space", red ? "on-burgundy bg-burgundy text-cream" : "bg-cream"]}>
   <div class="wrap grid-12 items-start gap-y-10">
     <Photo
       class="col-span-4 md:col-span-6 lg:col-span-6"

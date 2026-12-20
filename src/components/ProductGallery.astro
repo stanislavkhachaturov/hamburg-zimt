@@ -30,7 +30,7 @@ const multi = gallery.length > 1;
       {gallery.map((image,i) => (
         <div class="slide" data-caption={image.caption}>
           {i === 0 ? <Photo {...image} caption="" tone={tone} eager={eager} full={id === "franzbroetchen"} />
-            : <template><Photo {...image} caption="" tone={tone} full={image.file.endsWith(".jpg") && Object.values(bakeryPhotos).some(item => item.file === image.file && item.file !== "franzbroetchen-layers.jpg")} /></template>}
+            : <Photo deferred eager {...image} caption="" tone={tone} full={image.file.endsWith(".jpg") && Object.values(bakeryPhotos).some(item => item.file === image.file && item.file !== "franzbroetchen-layers.jpg")} />}
         </div>
       ))}
     </div>
@@ -47,7 +47,10 @@ const multi = gallery.length > 1;
       </div>}
     </div>
   </div>
-  <p class="mt-3 text-sm font-medium leading-snug opacity-80" data-caption-text>{p.photo.caption}</p>
+  <p class="gallery-caption mt-3 text-sm font-medium leading-snug opacity-80">
+    <span data-caption-text>{p.photo.caption}</span>
+    {gallery.slice(1).map(image => <span aria-hidden="true">{image.caption}</span>)}
+  </p>
   <dialog aria-label={p.title} class="m-auto bg-cream text-wood" data-lenis-prevent>
     <img alt="" />
     <div class="viewer">
@@ -59,7 +62,11 @@ const multi = gallery.length > 1;
 </div>
 <style>
   .product-gallery {min-width:0}
-  .frame {position:relative}
+  .gallery-caption {display:grid;grid-template-columns:minmax(0,1fr)}
+  .gallery-caption span {grid-area:1/1}
+  .gallery-caption [aria-hidden] {visibility:hidden}
+  .frame {position:relative;border-radius:var(--photo-corner);overflow:hidden}
+  .track:focus-visible {outline-offset:-3px}
   .track {display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior-x:contain}
   .track::-webkit-scrollbar {display:none}
   .slide {flex:0 0 100%;min-width:0;scroll-snap-align:start;cursor:zoom-in}
@@ -90,15 +97,31 @@ const multi = gallery.length > 1;
       const template = slides[i]?.querySelector("template");
       if (template) template.replaceWith(template.content.cloneNode(true));
     }
+    function prepare(i:number) {
+      loadSlide((i+1)%slides.length);
+      loadSlide((i+slides.length-1)%slides.length);
+    }
+    if (slides.length > 1 && "IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) {
+          observer.disconnect();
+          prepare(current);
+        }
+      }, {rootMargin:"450px 0px"});
+      observer.observe(track);
+    } else prepare(0);
     function show(i:number) {
       current = i;
       loadSlide(i);
+      prepare(i);
       if (count) count.textContent = (i+1)+" / "+slides.length;
       caption.textContent = slides[i].dataset.caption || "";
     }
     function enlarge() {
       const slide = slides[current];
-      const img = slide.querySelector("img")!;
+      loadSlide(current);
+      const img = slide.querySelector("img");
+      if (!img) return;
       full.src = slide.querySelector("figure")?.dataset.original || img.currentSrc || img.src;
       full.alt = img.alt;
       if (!modal.open) modal.showModal();
@@ -106,9 +129,8 @@ const multi = gallery.length > 1;
     function move(delta:number) {
       const next = (current+delta+slides.length)%slides.length;
       loadSlide(next);
-      track.scrollTo({left:next*track.clientWidth,behavior:modal.open?"instant":"auto"});
-      show(next);
-      if (modal.open) enlarge();
+      track.scrollTo({left:next*track.clientWidth,behavior:modal.open || Math.abs(next-current)>1?"instant":"auto"});
+      if (modal.open) { show(next); enlarge(); }
     }
     track.addEventListener("scroll", () => {
       const pos = track.scrollLeft / (track.clientWidth || 1);

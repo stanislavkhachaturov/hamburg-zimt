@@ -1,9 +1,8 @@
 ---
-// Первый экран: фото булочек на весь кадр, поверх крупный логотип, название и кнопки заказа.
+// Первый экран: фото булочек на весь кадр, поверх крупный логотип, название и переход к ассортименту.
 // Длинный текст про хозяйку стоит ниже, чтобы первый экран не был забит.
 import { Picture } from "astro:assets";
 import Logo from "../Logo.astro";
-import OrderButtons from "../OrderButtons.astro";
 import { site } from "../../config/site";
 import heroPhoto from "../../assets/photos/hero-buns-tray.jpg";
 
@@ -24,14 +23,17 @@ const widths = [480, 800, Math.min(heroPhoto.width, 1200)];
     decoding="async"
   />
   <div class="hero-copy relative z-10 flex flex-col items-center px-[clamp(20px,5vw,72px)] text-center">
-    <div class="hero-logo w-[min(86vw,340px)] md:w-[min(52vw,460px)]">
+    <div class="hero-logo w-[min(90vw,370px)] md:w-[min(55vw,490px)]">
       <Logo variant="horizontal" />
     </div>
     <h1 id="hero-title" class="hero-title mt-6 max-w-[12ch] font-display text-[clamp(2.25rem,7vw,4.5rem)] leading-[1.12] tracking-[-0.02em] md:mt-8 md:max-w-none">
       {site.name}
     </h1>
-    <div class="hero-actions mt-auto w-full max-w-md pt-16">
-      <OrderButtons tone="photo" align="center" />
+    <div class="hero-actions w-full max-w-xs pt-10">
+      <a href="/#baking" class="btn hero-choose w-full">
+        Выбрать выпечку
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg>
+      </a>
     </div>
   </div>
 </section>
@@ -81,7 +83,11 @@ const widths = [480, 800, Math.min(heroPhoto.width, 1200)];
       color-mix(in srgb, #2a1a12 46%, transparent);
     pointer-events: none;
   }
+  .hero-choose {background:var(--color-cream);color:var(--color-burgundy);gap:.8rem;min-height:56px;font-size:1.1rem}
+  .hero-choose:hover {background:var(--color-cream-deep)}
+  .hero-choose:focus-visible {outline-color:var(--color-cream)}
   .hero-copy {
+    justify-content:center;
     min-height: 100vh;
     padding-top: max(6rem, calc(env(safe-area-inset-top) + 4.5rem));
     padding-bottom: max(2.5rem, calc(env(safe-area-inset-bottom) + 5.5rem));

@@ -1,7 +1,7 @@
 ---
 import BrezelMark from "./BrezelMark.astro";
 import Logo from "./Logo.astro";
-import { contacts, nav, site } from "../config/site";
+import { contacts, links, nav, site } from "../config/site";
 
 interface Props {
   overlay?: boolean;
@@ -43,12 +43,12 @@ const { overlay = false } = Astro.props;
       </ul>
     </nav>
       <a
-        class="link-nav header-phone text-[0.9375rem] font-medium underline decoration-1 underline-offset-4"
-        href={contacts.phone.href}
-        data-goal="call"
+        class="link-nav header-contact text-[0.9375rem] font-medium underline decoration-1 underline-offset-4"
+        href={links.whatsapp}
+        target="_blank" rel="noopener" data-goal="whatsapp"
       >
-        <svg class="lg:hidden" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.6 3H4.9C3.6 3 2.8 4 3 5.3c1.2 8.3 7.4 14.5 15.7 15.7 1.3.2 2.3-.6 2.3-1.9v-2.7c0-.8-.5-1.5-1.3-1.7l-3.1-.9c-.6-.2-1.3 0-1.8.5l-1.4 1.4a15 15 0 0 1-5.1-5.1l1.4-1.4c.5-.5.7-1.2.5-1.8l-.9-3.1C9.1 3.5 8.4 3 7.6 3Z"/></svg>
-        <span class="lg:hidden">Позвонить</span><span class="hidden lg:inline">{contacts.phone.display}</span>
+        <svg class="lg:hidden" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-7l-6 3v-5a4 4 0 0 1-1-2V8a4 4 0 0 1 4-4Z M8 9h8m-8 4h5"/></svg>
+        Написать
       </a>
   </div>
   <dialog id="menu-panel" aria-label="Меню сайта" data-lenis-prevent>
@@ -119,19 +119,19 @@ const { overlay = false } = Astro.props;
     z-index: 30;
   }
   .site-header-overlay .link-nav,
-  .site-header-overlay .header-phone,
+  .site-header-overlay .header-contact,
   .site-header-overlay .menu-toggle {
     color: var(--color-cream);
     text-shadow: 0 1px 10px rgb(20 10 8 / 0.65);
   }
   .site-header-overlay .link-nav:hover,
-  .site-header-overlay .header-phone:hover,
+  .site-header-overlay .header-contact:hover,
   .site-header-overlay .menu-toggle:hover {
     color: var(--color-cream);
   }
-  .site-header-plain .header-phone {color:var(--color-burgundy)}
-  .site-header-plain .header-phone:hover {color:var(--color-burgundy-ink)}
-  .header-phone {justify-self:end}
+  .site-header-plain .header-contact {color:var(--color-burgundy)}
+  .site-header-plain .header-contact:hover {color:var(--color-burgundy-ink)}
+  .header-contact {justify-self:end}
   @media (max-width:1023px) {
     .site-header-bar {
       display:grid;
@@ -142,25 +142,25 @@ const { overlay = false } = Astro.props;
     }
     .home-link {grid-column:2;grid-row:1;justify-self:center}
     .menu-toggle {grid-column:1;grid-row:1;justify-self:start}
-    .header-phone {grid-column:3;grid-row:1}
-    .site-header-bar :is(.menu-toggle,.header-phone) {
+    .header-contact {grid-column:3;grid-row:1}
+    .site-header-bar :is(.menu-toggle,.header-contact) {
       display:inline-flex;align-items:center;justify-content:center;
       gap:.5rem;min-height:48px;width:min(100%,9.5rem);min-width:0;
       font:500 1.0625rem/1.2 var(--font-sans);text-decoration:none;
       border:1px solid color-mix(in srgb,currentColor 50%,transparent);
-      border-radius:4px;
+      border-radius:var(--action-corner);
     }
-    .site-header-bar :is(.menu-toggle,.header-phone) svg {width:21px;height:21px;flex-shrink:0}
+    .site-header-bar :is(.menu-toggle,.header-contact) svg {width:21px;height:21px;flex-shrink:0}
     .site-header-plain .menu-toggle {color:var(--color-burgundy)}
-    .site-header-overlay :is(.menu-toggle,.header-phone) {background:rgb(40 18 10 / .2)}
+    .site-header-overlay :is(.menu-toggle,.header-contact) {background:rgb(40 18 10 / .2)}
     .site-header-bar .menu-toggle[hidden] {display:none}
   }
   @media (max-width:519px) {
     .site-header-plain .home-link {grid-column:1/-1;grid-row:1}
-    .site-header-plain :is(.menu-toggle,.header-phone) {grid-row:2}
+    .site-header-plain :is(.menu-toggle,.header-contact) {grid-row:2}
   }
   @media (max-width:359px) {
-    .site-header-bar :is(.menu-toggle,.header-phone) {font-size:1rem;gap:.35rem}
+    .site-header-bar :is(.menu-toggle,.header-contact) {font-size:1rem;gap:.35rem}
   }
   .menu-toggle[hidden],#menu-panel:not([open]) {display:none}
   #menu-panel {
@@ -183,6 +183,16 @@ const { overlay = false } = Astro.props;
     font-family:var(--font-display);font-size:clamp(1.55rem,min(7.5vw,4.2dvh),2.3rem);
     line-height:1.28;min-height:52px;padding-block:.4em;
     border-bottom:1px solid rgb(107 28 38 / .23);
+  }
+  .menu-link {padding-inline:.4rem;margin-inline:-.4rem}
+  .menu-link:is(:focus-visible,.touching) {
+    background:rgb(107 28 38 / .09);color:var(--color-burgundy-ink);
+  }
+  @media (hover:hover) {
+    .menu-link:hover {background:rgb(107 28 38 / .09);color:var(--color-burgundy-ink)}
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .menu-link {transition:background-color .13s,color .13s}
   }
   .menu-contact p {font-size:.72rem;letter-spacing:.14em;text-transform:uppercase}
   .menu-contact a {display:inline-flex;align-items:center;min-height:44px;font:1.4rem var(--font-display);margin-top:.25rem}
@@ -213,7 +223,20 @@ const { overlay = false } = Astro.props;
         sync();
       }
     });
-    panel.addEventListener("close", sync);
+    let touched: Element | null = null;
+    const highlight = (event?: TouchEvent) => {
+      const touch = event?.touches[0];
+      const next = touch ? document.elementFromPoint(touch.clientX,touch.clientY)?.closest(".menu-link") ?? null : null;
+      if (next === touched) return;
+      touched?.classList.remove("touching");
+      touched = next;
+      touched?.classList.add("touching");
+    };
+    panel.addEventListener("touchstart", highlight, {passive:true});
+    panel.addEventListener("touchmove", highlight, {passive:true});
+    panel.addEventListener("touchend", () => highlight(), {passive:true});
+    panel.addEventListener("touchcancel", () => highlight(), {passive:true});
+    panel.addEventListener("close", () => { highlight(); sync(); });
     panel.addEventListener("click", (event) => {
       if (event.target === panel || (event.target as Element).closest("a,.menu-close")) closeMenu();
     }, true);

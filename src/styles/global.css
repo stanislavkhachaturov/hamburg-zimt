@@ -95,6 +95,17 @@
 }
 
 @layer components {
+  :root {
+    --photo-corner: 14px;
+    --action-corner: 999px;
+    --section-gap: 2rem;
+  }
+  @media (min-width:768px) {
+    :root {--section-gap:3rem}
+  }
+  .section-space {padding-block:var(--section-gap)}
+  .section-start {padding-top:var(--section-gap)}
+  .section-end {padding-bottom:var(--section-gap)}
   .wrap {
     width: 100%;
     max-width: 1504px;
@@ -124,7 +135,7 @@
     justify-content: center;
     min-height: 52px;
     padding: 0 26px;
-    border-radius: 2px;
+    border-radius: var(--action-corner);
     font-weight: 500;
     font-size: 1rem;
     letter-spacing: 0.005em;
