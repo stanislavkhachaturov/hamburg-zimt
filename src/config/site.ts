@@ -51,14 +51,14 @@ export const links = {
   email: `mailto:${contacts.email.address}`,
 };
 
-export const deliveryNote = "Выберите населённый пункт при оформлении, чтобы узнать стоимость доставки.";
+export const deliveryNote = "Укажите адрес при оформлении, чтобы узнать стоимость доставки.";
 export const frozenPriceNote = "Готовая выпечка и замороженные заготовки стоят одинаково. Можно добавить оба варианта.";
 
 // Приём заказов из корзины. endpoint — адрес Yandex Cloud Function (functions/order), задаётся при сборке
 // переменной PUBLIC_ORDER_ENDPOINT. Пока он пуст, корзина работает, а отправка просит позвонить или написать.
 export const orders = {
   endpoint: (import.meta.env.PUBLIC_ORDER_ENDPOINT ?? "").trim(),
-  callbackNote: "Владелица свяжется с\u00A0вами в\u00A0течение дня, чтобы подтвердить заказ, доставку и\u00A0сроки.",
+  callbackNote: "Я перезвоню в течение дня, чтобы подтвердить заказ и договориться о времени.",
   // Защита от спама: форму нельзя отправить быстрее, чем через столько миллисекунд после открытия.
   minFillMs: 3000,
   maxPerItem: 50,

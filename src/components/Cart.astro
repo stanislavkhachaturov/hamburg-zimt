@@ -11,8 +11,7 @@ import { orders, legalPages, deliveryNote } from "../config/site";
 const photos = import.meta.glob<{ default: ImageMetadata }>("../assets/photos/*.{jpg,jpeg,png,webp}", { eager: true });
 const products = (await getCollection("products")).filter((p) => p.data.available).sort((a, b) => a.data.order - b.data.order);
 
-import { rates, variants } from "../../functions/order/shipping.mjs";
-const cities = rates.flatMap(r => r.places).sort((a,b) => a.localeCompare(b,"ru"));
+import { variants } from "../../functions/order/shipping.mjs";
 const baseCatalog = await Promise.all(
   products.map(async ({ id, data }) => {
     const src = Object.entries(photos).find(([p]) => p.endsWith(`/${data.photo.file}`))?.[1].default;
@@ -64,7 +63,7 @@ const config = { endpoint: orders.endpoint, minFillMs: orders.minFillMs, maxPerI
 
       <form class="wrap-cart cart-form" data-step="checkout" hidden novalidate>
         <p class="text-sm text-wood-soft">
-          Это заявка, а&nbsp;не&nbsp;оплата. {orders.callbackNote}
+          {orders.callbackNote} Оплачивать на сайте ничего не нужно.
         </p>
 
         <div class="field">
@@ -90,22 +89,20 @@ const config = { endpoint: orders.endpoint, minFillMs: orders.minFillMs, maxPerI
         </fieldset>
 
         <div class="field" data-address-field hidden>
-          <label for="order-city">Населённый пункт</label>
-          <input id="order-city" name="city" type="text" list="order-cities" autocomplete="address-level2" placeholder="Выберите или впишите свой" maxlength="100" />
-          <datalist id="order-cities">{cities.map(city => <option value={city} />)}</datalist>
-          <p class="field-error" data-error-for="city" hidden>Укажите город, село или посёлок.</p>
-          <div data-custom-city hidden class="my-3">
-            <label for="order-minutes">Минут на машине от Винсадов (необязательно)</label>
-            <input id="order-minutes" type="text" inputmode="numeric" name="minutes" maxlength="3" placeholder="Для оценки в пределах часа" />
+          <label for="order-address">Адрес доставки</label>
+          <div class="address-box">
+            <input id="order-address" name="address" type="text" maxlength="200"
+              role="combobox" aria-controls="address-options" aria-autocomplete="list" aria-expanded="false"
+              autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"
+              placeholder="Город или посёлок, улица, дом, кв." />
+            <ul id="address-options" role="listbox" aria-label="Населённые пункты" hidden></ul>
           </div>
-          <label class="mt-4" for="order-address">Улица, дом, квартира</label>
-          <input id="order-address" name="address" type="text" autocomplete="street-address" maxlength="200" />
-          <p class="field-error" data-error-for="address" hidden>Напишите адрес доставки.</p>
+          <p class="field-error" data-error-for="address" hidden>Укажите населённый пункт, улицу и номер дома.</p>
         </div>
 
         <div class="field">
           <label for="order-comment">Комментарий <span class="font-normal text-wood-soft">(необязательно)</span></label>
-          <textarea id="order-comment" name="comment" rows="3" maxlength="500" placeholder="К какому дню, готовые булочки или заготовки"></textarea>
+          <textarea id="order-comment" name="comment" rows="3" maxlength="500" placeholder="Например, к субботе после 14:00"></textarea>
         </div>
 
         <div class="hp" aria-hidden="true">
@@ -132,12 +129,7 @@ const config = { endpoint: orders.endpoint, minFillMs: orders.minFillMs, maxPerI
           <p class="field-error" data-error-for="terms" hidden>Отметьте, что ознакомились с&nbsp;условиями заказа.</p>
         </div>
 
-        <p class="flex items-baseline justify-between gap-4 border-t rule pt-4">
-          <span class="font-medium">За товары</span>
-          <span class="font-display text-[1.5rem] leading-none" data-cart-total></span>
-        </p>
-
-        <p data-quote aria-live="polite" class="font-medium"></p>
+        <div class="receipt" data-quote aria-live="polite" aria-atomic="true"></div>
         <p class="form-error" data-form-error role="alert" hidden></p>
 
         <div class="flex flex-col gap-3">
@@ -151,11 +143,7 @@ const config = { endpoint: orders.endpoint, minFillMs: orders.minFillMs, maxPerI
         <p class="mt-3 text-[1.0625rem]">Номер заказа: <strong class="font-display text-[1.375rem] font-normal" data-done-number></strong></p>
         <p class="mt-3 text-wood-soft">{orders.callbackNote}</p>
         <ul class="cart-list mt-6 border-t rule" data-done-list></ul>
-        <p class="mt-4 flex items-baseline justify-between gap-4">
-          <span class="font-medium">За товары</span>
-          <span class="font-display text-[1.5rem] leading-none" data-done-total></span>
-        </p>
-        <p data-done-quote class="mt-2"></p>
+        <div class="receipt mt-4" data-done-quote></div>
         <p class="mt-6 text-sm text-wood-soft">Если хотите что-то уточнить сейчас:</p>
         <OrderButtons class="mt-3" />
       </div>
@@ -177,6 +165,30 @@ const config = { endpoint: orders.endpoint, minFillMs: orders.minFillMs, maxPerI
 </script>
 
 <style>
+  .address-box { position: relative; }
+  .field #order-address {
+    display:block; appearance:none; font-size: max(16px, 1rem);
+    line-height:normal; height:52px; padding-block:0; scroll-margin-block:4rem;
+  }
+  #address-options {
+    position:absolute; inset:calc(100% + 4px) 0 auto; z-index:5;
+    max-height:min(28dvh, 12rem); overflow-y:auto; overscroll-behavior:contain;
+    background:#fffaf3; border:1px solid #40291c40; box-shadow:0 6px 16px #40291c15;
+  }
+  #address-options :global(li) {cursor:pointer; padding:.75rem .875rem; min-height:44px}
+  #address-options :global(li[aria-selected=true]), #address-options :global(li:hover) {
+    background:var(--color-cream); color:var(--color-burgundy);
+  }
+  .receipt {border-top:1px solid #40291c33; padding-top:1rem; font-variant-numeric:tabular-nums}
+  .receipt :global(div) {display:flex; align-items:baseline; justify-content:space-between; gap:.75rem}
+  .receipt :global(div + div) {margin-top:.5rem}
+  .receipt :global(div:last-of-type strong) {white-space:nowrap}
+  .receipt :global(.grand-total) {
+    border-top:1px solid #40291c33; padding-top:.7rem; margin-top:.85rem;
+    color:var(--color-burgundy); font-family:var(--font-display); font-size:1.55rem; line-height:1.2;
+  }
+  .receipt :global(p) {margin-top:.6rem; font-size:.94rem; color:var(--color-wood-soft)}
+
   .cart-fab {
     position: fixed;
     z-index: 40;

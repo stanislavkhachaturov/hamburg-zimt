@@ -1,4 +1,4 @@
-import { quote } from "../../functions/order/shipping.mjs";
+import { quote, rates } from "../../functions/order/shipping.mjs";
 // Корзина без библиотек. Состав хранится в localStorage (только id и количество), личные данные — нигде в браузере.
 
 type Product = { id: string; title: string; per: string; price: number; thumb: string | null; position: string };
@@ -52,6 +52,60 @@ function load(catalog: Map<string, Product>, max: number): Items {
     return items;
   } catch {
     return {};
+  }
+}
+
+const places: string[] = rates.flatMap(r => r.places);
+const normalize = (s: string) => s.toLowerCase().replace(/ё/g,"е").replace(/\s+/g," ").trim();
+const withoutPrefix = (s: string) => s.trim().replace(/^(?:г|город|с|село|пос|п|пос[её]лок|ст-ца|станица|х|хутор)(?:\.\s*|\s+)/i,"");
+function parseAddress(raw: string) {
+  const full = raw.trim();
+  const input = withoutPrefix(full).replace(/\s+/g," ");
+  const known = places.find(place => {
+    const start = normalize(input.slice(0,place.length));
+    return start === normalize(place) && (!input[place.length] || /[\s,;]/.test(input[place.length]));
+  });
+  const first = input.split(/[,;]/)[0].trim();
+  const city = known ?? (first.length < input.length && !/\d/.test(first) && first.length <= 100 ? first : "");
+  const rest = input.slice(city.length).replace(/^[\s,;]+/,"");
+  // Короткий адрес передаём целиком для совместимости с минимальной длиной на сервере.
+  const address = city && rest.length >= 5 ? rest : full;
+  return { city, address, valid: full.length >= 5 && !!rest && /\d/.test(rest) && /[а-яёa-z]/i.test(rest) };
+}
+
+function renderReceipt(box: HTMLElement, method: string, city: string, sum: number, done = false) {
+  box.replaceChildren();
+  function row(label: string, value: string, grand = false) {
+    const line = document.createElement("div");
+    const title = document.createElement("span");
+    const amount = document.createElement("strong");
+    title.textContent = label;
+    amount.textContent = value;
+    if (grand) line.className = "grand-total";
+    line.append(title, amount);
+    box.append(line);
+  }
+  function note(text: string) {
+    const p = document.createElement("p");
+    p.textContent = text;
+    box.append(p);
+  }
+  row("Товары", rub(sum));
+  if (method === "pickup") {
+    row("Самовывоз", "Бесплатно");
+    row("Итого", rub(sum), true);
+  } else if (method === "delivery") {
+    const result = quote(city, sum);
+    if (!result) {
+      row("Доставка", "Уточним");
+      note(city || done ? "Стоимость доставки согласуем по телефону." : "Начните адрес с города или посёлка для расчёта доставки.");
+      return;
+    }
+    const approx = result.estimate ? "≈ " : "";
+    row("Доставка", result.fee ? approx + rub(result.fee) : "Бесплатно");
+    row("Итого", approx + rub(result.total), true);
+    if (!done && result.gap) note("До бесплатной доставки ещё " + rub(result.gap));
+    if (result.estimate) note("Предварительный расчёт. Подтвержу стоимость по телефону.");
   }
 }
 
@@ -371,31 +425,76 @@ export function initCart() {
     if (phoneDigits(phone.value).length === 0) phone.value = "";
   });
 
-  const cityInput = q<HTMLInputElement>("#order-city");
-  const minutesInput = q<HTMLInputElement>("#order-minutes");
+  const addressInput = q<HTMLInputElement>("#order-address");
+  const options = q<HTMLElement>("#address-options");
   const summary = q<HTMLElement>("[data-quote]");
-  function updateQuote() {
-    const method = new FormData(form).get("delivery");
-    const result = quote(cityInput.value, total(), Number(minutesInput.value));
-    q<HTMLElement>("[data-custom-city]").hidden = !cityInput.value.trim() || (!!result && !result.custom);
-    if (method !== "delivery") {
-      summary.textContent = method === "pickup" ? "Самовывоз бесплатно. Итого " + rub(total()) : "";
-    } else if (!result) {
-      summary.textContent = cityInput.value.trim() ? "Маршрут и цену согласуем по телефону." : "Укажите населённый пункт для расчёта.";
-    } else {
-      summary.textContent = (result.estimate ? "Ориентировочно. " : "") +
-        (result.fee ? "Доставка " + rub(result.fee) : "Доставка бесплатно") +
-        ". Итого " + rub(result.total) + "." +
-        (result.gap ? " До бесплатной доставки ещё " + rub(result.gap) + "." : "") +
-        (result.estimate ? " Подтвердим маршрут и цену при звонке." : "");
-    }
+  let active = -1;
+  let matches: string[] = [];
+  function closeOptions() {
+    active = -1;
+    options.hidden = true;
+    addressInput.setAttribute("aria-expanded", "false");
+    addressInput.removeAttribute("aria-activedescendant");
   }
-
+  function suggest() {
+    closeOptions();
+    const prefix = normalize(withoutPrefix(addressInput.value));
+    if (!prefix || /[,;0-9]/.test(prefix)) return;
+    matches = places.filter(p => normalize(p).startsWith(prefix)).slice(0, 7);
+    if (!matches.length) return;
+    options.replaceChildren(...matches.map((city, i) => {
+      const item = document.createElement("li");
+      item.id = "address-option-" + i;
+      item.setAttribute("role", "option");
+      item.textContent = city;
+      item.addEventListener("click", () => selectPlace(city));
+      return item;
+    }));
+    options.hidden = false;
+    addressInput.setAttribute("aria-expanded", "true");
+  }
+  function selectPlace(city: string) {
+    addressInput.value = city + ", ";
+    addressInput.focus({ preventScroll:true });
+    const end = addressInput.value.length;
+    addressInput.setSelectionRange(end,end);
+    closeOptions();
+    setError("address", false);
+    updateQuote();
+  }
+  options.addEventListener("mousedown", e => e.preventDefault());
+  addressInput.addEventListener("focus", suggest);
+  addressInput.addEventListener("blur", closeOptions);
+  addressInput.addEventListener("keydown", e => {
+    if (e.isComposing) return;
+    if (options.hidden && e.key === "ArrowDown") suggest();
+    if (options.hidden) return;
+    if (e.key === "Escape") {
+      e.stopPropagation();
+      e.preventDefault();
+      closeOptions();
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (active >= 0 || matches.length === 1) selectPlace(matches[Math.max(0,active)]);
+      else closeOptions();
+    } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      active = e.key === "ArrowDown" ? (active+1)%matches.length : active <= 0 ? matches.length-1 : active-1;
+      Array.from(options.children).forEach((el,i) => el.setAttribute("aria-selected",String(i===active)));
+      const selected = options.children[active];
+      addressInput.setAttribute("aria-activedescendant", selected.id);
+      selected.scrollIntoView({block:"nearest"});
+    }
+  });
+  function updateQuote() {
+    const method = String(new FormData(form).get("delivery") || "");
+    renderReceipt(summary, method, parseAddress(addressInput.value).city, total());
+  }
   const addressField = q<HTMLElement>("[data-address-field]");
   form.addEventListener("change", (e) => {
     const t = e.target as HTMLInputElement;
     if (t.name === "delivery") {
-      cityInput.required = t.value === "delivery";
+      closeOptions();
       updateQuote();
       addressField.hidden = t.value !== "delivery";
       q<HTMLInputElement>("#order-address").required = t.value === "delivery";
@@ -405,8 +504,10 @@ export function initCart() {
   // Text errors clear while typing, not on change: change fires on blur, and the
   // collapsing message would shift the form under the pointer mid-click.
   form.addEventListener("input", (e) => {
-    if (e.target === cityInput) minutesInput.value = "";
-    if (e.target === cityInput || e.target === minutesInput) updateQuote();
+    if (e.target === addressInput) {
+      if (!(e as InputEvent).isComposing) suggest();
+      updateQuote();
+    }
     const t = e.target as HTMLInputElement;
     if (t.name && t.type !== "radio" && t.type !== "checkbox") setError(t.name, false);
   });
@@ -431,23 +532,21 @@ export function initCart() {
     const name = String(f.get("name") ?? "").trim();
     const digits = phoneDigits(String(f.get("phone") ?? ""));
     const delivery = String(f.get("delivery") ?? "");
-    const address = String(f.get("address") ?? "").trim();
+    const { city, address, valid } = parseAddress(addressInput.value);
     if (name.length < 2) errors.push("name");
     if (digits.length !== 10) errors.push("phone");
     if (delivery !== "delivery" && delivery !== "pickup") errors.push("delivery");
-    if (delivery === "delivery" && !cityInput.value.trim()) errors.push("city");
-    if (delivery === "delivery" && address.length < 5) errors.push("address");
+    if (delivery === "delivery" && !valid) errors.push("address");
     if (!f.get("consent")) errors.push("consent");
     if (!f.get("terms")) errors.push("terms");
-    for (const n of ["name", "phone", "delivery", "city", "address", "consent", "terms"]) setError(n, errors.includes(n));
+    for (const n of ["name", "phone", "delivery", "address", "consent", "terms"]) setError(n, errors.includes(n));
     return {
       errors,
       payload: {
         name,
         phone: `+7${digits}`,
         delivery,
-        city: delivery === "delivery" ? cityInput.value.trim() : "",
-        minutes: delivery === "delivery" ? Number(minutesInput.value) || 0 : 0,
+        city: delivery === "delivery" ? city : "",
         address: delivery === "delivery" ? address : "",
         comment: String(f.get("comment") ?? "").trim().slice(0, 500),
         website: String(f.get("website") ?? ""),
@@ -495,7 +594,7 @@ export function initCart() {
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok || !body.ok) throw new Error(body.error || `HTTP ${res.status}`);
-      showDone(String(body.orderId), body.total ?? payload.total);
+      showDone(String(body.orderId), body.total ?? payload.total, payload.delivery, payload.city);
     } catch (err) {
       formError.textContent =
         err instanceof Error && /Слишком|Проверьте|Корзина/.test(err.message)
@@ -509,17 +608,16 @@ export function initCart() {
     }
   });
 
-  function showDone(orderId: string, sum: number) {
+  function showDone(orderId: string, sum: number, method: string, city: string) {
     q<HTMLElement>("[data-done-number]").textContent = `№\u00A0${orderId}`;
     const done = q<HTMLUListElement>("[data-done-list]");
     done.replaceChildren();
     for (const p of list) if (items[p.id]) done.append(rowHtml(p, items[p.id], false));
-    q<HTMLElement>("[data-done-total]").textContent = rub(sum);
+    renderReceipt(q<HTMLElement>("[data-done-quote]"), method, city, sum, true);
     items = {};
     save();
-    q<HTMLElement>("[data-done-quote]").textContent = summary.textContent;
     form.reset();
-    cityInput.required = false;
+    closeOptions();
     q<HTMLInputElement>("#order-address").required = false;
     addressField.hidden = true;
     show("done");
