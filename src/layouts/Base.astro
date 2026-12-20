@@ -69,6 +69,18 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
     <slot />
     <script>
       import { initMotion } from "../scripts/motion";
+      // На iPhone отмена системного запроса должна оставлять посетителя здесь.
+      // Никаких отложенных переходов на веб-версию.
+      if (/iPhone|iPod/i.test(navigator.userAgent)) {
+        for (const link of document.querySelectorAll<HTMLAnchorElement>('a[href^="https://wa.me/"]')) {
+          const url = new URL(link.href);
+          const phone = url.pathname.slice(1);
+          if (!/^\d+$/.test(phone)) continue;
+          url.searchParams.set("phone", phone);
+          link.removeAttribute("target");
+          link.href = "whatsapp://send?" + url.searchParams.toString().replace(/\+/g, "%20");
+        }
+      }
       initMotion();
     </script>
   </body>
