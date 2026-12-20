@@ -17,7 +17,7 @@ export const serviceCitiesText = `${serviceCities.slice(0, -1).join(", ")} и\u0
 
 // Подтверждение прав на сайт в поисковиках. Коды выдают кабинеты Яндекс Вебмастера и Google Search Console
 // (метатег «content» из HTML-тега); пока строка пустая, метатег не выводится.
-export const searchVerification = { yandex: "", google: "" };
+export const searchVerification = { yandex: "", google: "Zbbr2tcCohUuRryCV-kwmNzYC7LNGTDFGJL0YGamdAg" };
 
 // Пометка к каждому упоминанию WhatsApp (ч. 2 ст. 13.15 КоАП): Meta Platforms Inc. в перечне
 // запрещённых организаций Минюста. Звёздочка ставится рядом со словом WhatsApp.
