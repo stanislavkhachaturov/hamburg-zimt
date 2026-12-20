@@ -1,5 +1,5 @@
 ---
-import { site } from "../../config/site";
+import { site, serviceCitiesText } from "../../config/site";
 
 interface Props {
   tone?: "cream" | "red";
@@ -10,7 +10,7 @@ const red = tone === "red";
 const items = [
   {
     title: "Доставка",
-    text: "Заказ можно получить с\u00A0доставкой. Стоимость посчитаем по\u00A0адресу и\u00A0сообщим при\u00A0звонке, там\u00A0же договоримся о\u00A0времени.",
+    text: `Доставляю по\u00A0КМВ: ${serviceCitiesText}. Стоимость посчитаем по\u00A0адресу и\u00A0сообщим при\u00A0звонке, там\u00A0же договоримся о\u00A0времени.`,
   },
   {
     title: "Самовывоз",
