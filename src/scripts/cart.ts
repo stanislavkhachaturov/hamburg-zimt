@@ -1,4 +1,4 @@
-import { quote, rates } from "../../functions/order/shipping.mjs";
+import { quote, rates, directoryParts } from "../../functions/order/shipping.mjs";
 // Корзина без библиотек. Состав хранится в localStorage (только id и количество), личные данные — нигде в браузере.
 
 type Product = { id: string; title: string; per: string; price: number; thumb: string | null; position: string };
@@ -303,7 +303,7 @@ export function initCart() {
   }
 
   function show(next: Step) {
-    if (next !== "checkout") toggleLookup(false);
+    if (next !== "checkout") closeOptions();
     step = next;
     for (const el of qa<HTMLElement>("[data-step]", root!)) el.hidden = el.dataset.step !== next;
     heading.textContent = next === "checkout" ? "Оформление заказа" : next === "done" ? "Заказ отправлен" : "Корзина";
@@ -349,7 +349,7 @@ export function initCart() {
   }
 
   function close() {
-    toggleLookup(false);
+    closeOptions();
     root!.classList.remove("is-open");
     document.documentElement.classList.remove("cart-open");
     document.dispatchEvent(new CustomEvent("scroll-lock", { detail: false }));
@@ -449,15 +449,8 @@ export function initCart() {
   const addressInput = q<HTMLInputElement>("#order-address");
   const options = q<HTMLElement>("#address-options");
   const summary = q<HTMLElement>("[data-quote]");
-  const optIn = q<HTMLButtonElement>("#address-opt-in");
   const hint = q<HTMLElement>("[data-address-status]");
   const pickupNote = q<HTMLElement>("[data-pickup-note]");
-  let lookup = false;
-  function toggleLookup(enabled: boolean) {
-    lookup = enabled;
-    optIn.setAttribute("aria-pressed", String(enabled));
-    closeOptions();
-  }
   let pending: AbortController | undefined;
   let delay: number | undefined;
   let active = -1;
@@ -481,7 +474,7 @@ export function initCart() {
     matches = towns;
     if (towns.length) return drawOptions();
 
-    const cut = raw.search(/(?:^|[\s,;])(?:кв(?:артира)?|подъезд|этаж|домофон|офис|телефон)(?=[.\s\d:№]|$)/i);
+    const cut = raw.search(/(?:^|[\s,;])(?:кв(?:артира)?|подъезд|под|этаж|эт|домофон|офис|телефон|тел|код|комната|парадная)(?=[.\s\d:№]|$)/i);
     const parts = (cut < 0 ? raw : raw.slice(0,cut)).trim().replace(/[,;]+$/,"");
     const extra = parts.match(/\d[а-яa-z]?\s*([,;]\s*\d+)$/i)?.[1] ?? "";
     const text = (extra ? parts.slice(0,-extra.length) : parts).trim();
@@ -496,7 +489,10 @@ export function initCart() {
       if (formatted !== raw && formatted.length <= 200) matches = [formatted];
     }
     drawOptions();
-    if (!lookup || text.length < 3 || !config.endpoint || !/[а-яё]/i.test(text)) return;
+    if (!city || !config.endpoint) return;
+    const rest = withoutPrefix(text).replace(/\s+/g," ").slice(city.length).replace(/^[\s,;]+/,"");
+    const keys = directoryParts(city, rest);
+    if (!keys || (tail && !keys.house)) return;
     delay = window.setTimeout(async () => {
       const current = new AbortController();
       pending = current;
@@ -504,12 +500,14 @@ export function initCart() {
       try {
         const response = await fetch(config.endpoint,{
           method:"POST", headers:{"Content-Type":"text/plain;charset=UTF-8"},
-          body:JSON.stringify({action:"address",optIn:lookup,query:text}),signal:current.signal
+          credentials:"omit", referrerPolicy:"no-referrer",
+          body:JSON.stringify({action:"address",...keys}),signal:current.signal
         });
         if (!response.ok) return;
         const body = await response.json();
         if (current.signal.aborted || pending !== current || !Array.isArray(body.items) || active >= 0) return;
-        const results = (body.items as string[]).filter(v => typeof v === "string" && v.includes(", ") &&
+        const results = (body.items as string[]).filter(v => typeof v === "string" && normalize(v).startsWith(normalize(city) + ", ") &&
+          (!keys.house || normalize(v).split(", ").some(part => /^(?:д|дом|влд|зд|стр)\.?\s/.test(part) && part.split(" ").pop() === normalize(keys.house))) &&
           (!(tail || house) || /, (?:д|дом|влд|зд|стр)\.?\s*\d/i.test(v)))
           .map(v => v + tail).filter(v => v.length <= 200 && v !== raw);
         if (results.length) {
@@ -525,10 +523,6 @@ export function initCart() {
       }
     },320);
   }
-  optIn.addEventListener("click", () => {
-    toggleLookup(!lookup);
-    addressInput.focus({preventScroll:true});
-  });
   function drawOptions() {
     if (!matches.length) return;
     options.replaceChildren(...matches.map((city, i) => {
@@ -586,7 +580,6 @@ export function initCart() {
       closeOptions();
       updateQuote();
       pickupNote.hidden = t.value !== "pickup";
-      if (t.value === "pickup") toggleLookup(false);
       addressField.hidden = t.value !== "delivery";
       q<HTMLInputElement>("#order-address").required = t.value === "delivery";
     }
@@ -708,7 +701,6 @@ export function initCart() {
     items = {};
     save();
     form.reset();
-    toggleLookup(false);
     pickupNote.hidden = true;
     closeOptions();
     q<HTMLInputElement>("#order-address").required = false;

@@ -89,14 +89,7 @@ const config = { endpoint: orders.endpoint, minFillMs: orders.minFillMs, maxPerI
         </fieldset>
 
         <div class="field" data-address-field hidden>
-          <div class="address-title">
-            <label for="order-address">Адрес доставки</label>
-            <div class="address-actions">
-              <button type="button" id="address-opt-in" aria-pressed="false" aria-describedby="lookup-info">Подсказки улиц</button>
-              <a class="link-quiet" href="/soglasie-pd/#address-help" target="_blank" rel="noopener" aria-label="Как работают подсказки DaData">ⓘ</a>
-              <span class="sr-only" id="lookup-info">Включить поиск по адресу до дома через DaData</span>
-            </div>
-          </div>
+          <label for="order-address">Адрес доставки</label>
           <div class="address-box">
             <input id="order-address" name="address" type="text" maxlength="200"
               role="combobox" aria-controls="address-options" aria-autocomplete="list" aria-expanded="false"
@@ -173,14 +166,6 @@ const config = { endpoint: orders.endpoint, minFillMs: orders.minFillMs, maxPerI
 </script>
 
 <style>
-  .address-title, .address-actions { display:flex; align-items:center; gap:.45rem; flex-wrap:wrap }
-  .address-title { justify-content:space-between; font-size:.9375rem; font-weight:500 }
-  .address-actions {font-size:.83rem;color:var(--color-burgundy)}
-  .address-actions a, #address-opt-in {display:inline-flex; align-items:center; min-height:36px}
-  .address-actions a {font-size:1.05rem;text-decoration:none}
-  #address-opt-in {cursor:pointer;gap:.35rem}
-  #address-opt-in::before {content:""; width:1.7rem; height:1rem; border-radius:1rem; background:radial-gradient(circle at .5rem center,white .33rem,transparent .36rem) #a89c90}
-  #address-opt-in[aria-pressed=true]::before {background:radial-gradient(circle at 1.2rem center,white .33rem,transparent .36rem) var(--color-burgundy)}
   [data-address-status]:empty {display:none}
   .address-box { position: relative; }
   .field #order-address {
