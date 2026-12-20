@@ -128,6 +128,10 @@ function letter(record) {
   };
 }
 
+function mailOptions(record) {
+  return { from: `"Заказы с сайта" <${cfg.SMTP_USER}>`, to: cfg.ORDER_EMAIL_TO, ...letter(record) };
+}
+
 async function sendEmail(record) {
   const pass = process.env.SMTP_PASSWORD;
   if (!pass) throw new Error("SMTP_PASSWORD не задан");
@@ -137,8 +141,7 @@ async function sendEmail(record) {
     secure: cfg.SMTP_PORT === 465,
     auth: { user: cfg.SMTP_USER, pass },
   });
-  const { subject, text } = letter(record);
-  await transport.sendMail({ from: `"Заказы с сайта" <${cfg.SMTP_USER}>`, to: cfg.ORDER_EMAIL_TO, subject, text });
+  await transport.sendMail(mailOptions(record));
 }
 
 module.exports.handler = async function handler(event) {
@@ -201,4 +204,4 @@ module.exports.handler = async function handler(event) {
   return reply(200, { ok: true, orderId, total: order.total }, origin);
 };
 
-module.exports._test = { validate, rateLimited, hits, letter };
+module.exports._test = { validate, rateLimited, hits, letter, mailOptions };

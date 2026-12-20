@@ -98,3 +98,11 @@ test("письмо без IP и с составом", () => {
   assert.match(text, /Гамбургская булочка с корицей, шт\.: 4 × 250/);
   assert.doesNotMatch(text, /10\.0\.0/);
 });
+
+test("письмо уходит с lenkhach@yandex.ru на оба адреса", () => {
+  const { order } = _test.validate(good);
+  const m = _test.mailOptions({ orderId: "1219-1234", receivedMs: Date.now(), order });
+  assert.equal(m.from, '"Заказы с сайта" <lenkhach@yandex.ru>');
+  assert.deepEqual(m.to, ["lenkhach@yandex.ru", "maschuk-stas@yandex.ru"]);
+  assert.match(m.subject, /1219-1234/);
+});
