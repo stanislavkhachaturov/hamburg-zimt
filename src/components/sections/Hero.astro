@@ -62,6 +62,15 @@ const widths = [480, 800, Math.min(heroPhoto.width, 1200)];
     width: 100%;
     height: 100%;
   }
+  /* На десктопе cover показывает всю ширину исходника, и справа светлый срез булочки.
+     Кадр чуть крупнее и прижат влево: справа оказывается тёмный зазор подноса.
+     На телефоне кадр уже обрезан по высоте, его не трогаем. */
+  @media (min-width: 768px) {
+    .hero :global(picture) {
+      inset: 0 auto 0 0;
+      width: 117.46%;
+    }
+  }
   .hero-photo {
     display: block;
     width: 100%;
