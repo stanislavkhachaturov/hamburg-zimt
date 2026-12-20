@@ -3,7 +3,7 @@ import address from "../functions/order/address.js";
 
 // Public village centre, longitude first. No customer coordinates.
 const origin = [42.9611,44.0823];
-const res = await fetch("https://api.openrouteservice.org/v2/isochrones/driving-car",{
+const res = await fetch("https://api.heigit.org/openrouteservice/v2/isochrones/driving-car",{
   method:"POST", redirect:"error", signal:AbortSignal.timeout(60000),
   headers:{Authorization:process.env.ORS_API_KEY,"Content-Type":"application/json"},
   body:JSON.stringify({locations:[origin],range_type:"time",range:[3600],location_type:"start",smoothing:0})
