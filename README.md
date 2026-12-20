@@ -86,7 +86,7 @@ Workflow [`.github/workflows/order-function.yml`](.github/workflows/order-functi
 | Цены и единицы («за штуку», «за коробочку 200 г») | `src/data/products.json` → `price`, `unit`, затем `npm run order-function:catalog` |
 | Корзина: адрес приёма заказов, текст про звонок владелицы, лимиты | `src/config/site.ts` → `orders` |
 | Условия заказа: цены, доставка, оплата, отмена и возврат, претензии | `src/pages/usloviya-zakaza.astro` |
-| Коды подтверждения Яндекс Вебмастера и Google Search Console, список городов доставки | `src/config/site.ts` → `searchVerification`, `serviceCities`. Что делать в кабинетах — `docs/seo-indexing-setup.md` |
+| Коды подтверждения Яндекс Вебмастера и Google Search Console, зона доставки и место самовывоза | `src/config/site.ts` → `searchVerification`, `serviceCities`, `deliveryAreaText`, `pickupPlace`. Что делать в кабинетах — `docs/seo-indexing-setup.md` |
 | Яндекс Метрика | `src/config/site.ts` → `analytics`. Включать только после уведомления в Роскомнадзор и публикации политики и согласия |
 | Товары: названия, описания, состав, аллергены, масса, срок годности, пищевая ценность, условия хранения, способ допекания заготовок | `src/data/products.json` |
 | Первый экран | `src/components/sections/Hero.astro` |
