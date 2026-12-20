@@ -51,7 +51,7 @@ const multi = gallery.length > 1;
     <span data-caption-text>{p.photo.caption}</span>
     {gallery.slice(1).map(image => <span aria-hidden="true">{image.caption}</span>)}
   </p>
-  <dialog aria-label={p.title} class="m-auto bg-cream text-wood" data-lenis-prevent>
+  <dialog autofocus aria-label={p.title} class="m-auto bg-cream text-wood" data-lenis-prevent>
     <img alt="" />
     <div class="viewer">
       {multi && <button type="button" data-dir="-1" aria-label="Предыдущее фото">←</button>}
@@ -75,12 +75,17 @@ const multi = gallery.length > 1;
   .expand {right:14px;top:14px;justify-content:center}
   button {min-width:44px;min-height:44px;cursor:pointer;border-radius:99px}
   button[data-dir] {font-size:1.35rem}
-  button:hover {background:#6b202510}
+  @media (hover:hover) {button:hover {background:#6b202510}}
+  .viewer button[data-dir] {background:rgb(107 28 38 / .065)}
+  .viewer button[data-dir]:active {background:rgb(107 28 38 / .15)}
+  .viewer button:focus-visible {outline-offset:-2px}
+  dialog.using-pointer .viewer button:focus-visible, dialog:focus {outline:none}
   .expand:hover {background:var(--color-cream)}
-  dialog {padding:0;max-width:96vw;max-height:96dvh}
+  dialog {padding:0;max-width:96vw;max-height:96dvh;border-radius:var(--photo-corner)}
   dialog::backdrop {background:rgb(30 15 10 / 83%)}
   dialog img {display:block;max-height:calc(94dvh - 56px);max-width:95vw;margin:auto;object-fit:contain}
-  .viewer {display:flex;align-items:center;justify-content:space-evenly;gap:12px;padding:4px 12px}
+  .viewer {display:flex;align-items:center;justify-content:space-evenly;gap:12px;padding:6px 12px}
+
   @media(prefers-reduced-motion:no-preference){.track {scroll-behavior:smooth}}
 </style>
 <script>
@@ -124,7 +129,10 @@ const multi = gallery.length > 1;
       if (!img) return;
       full.src = slide.querySelector("figure")?.dataset.original || img.currentSrc || img.src;
       full.alt = img.alt;
-      if (!modal.open) modal.showModal();
+      if (!modal.open) {
+        modal.showModal();
+        modal.focus({preventScroll:true});
+      }
     }
     function move(delta:number) {
       const next = (current+delta+slides.length)%slides.length;
@@ -149,6 +157,9 @@ const multi = gallery.length > 1;
         move(e.key==="ArrowLeft" ? -1 : 1);
       }
     });
+    modal.addEventListener("pointerdown", () => modal.classList.add("using-pointer"), {passive:true});
+    modal.addEventListener("keydown", () => modal.classList.remove("using-pointer"));
+    modal.addEventListener("close", () => modal.classList.remove("using-pointer"));
     modal.querySelector("[data-close]")!.addEventListener("click",()=>modal.close());
     modal.addEventListener("click", e=>{if(e.target===modal) modal.close()});
   }

@@ -252,8 +252,6 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .choices button {transition: background-color .18s, color .18s}
-  [data-choice] [data-cart-item]:not([hidden]) {animation: variant-in .2s ease-out}
-  @keyframes variant-in {from {opacity:0;transform:translateY(4px)}}
 }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
   #baking .photo-frame img {transition:transform .45s ease-out}
