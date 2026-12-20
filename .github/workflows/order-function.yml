@@ -47,7 +47,7 @@ jobs:
   deploy:
     name: Выкладка в Yandex Cloud Functions
     needs: test
-    if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.deploy) || (github.event_name == 'push' && github.event.before == '50039b8621b3f8771e7a177b9df99324c5de314f' && startsWith(github.event.head_commit.message, 'Чай с манго и ананасом, портрет Елены и границы карточек блога')))
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
