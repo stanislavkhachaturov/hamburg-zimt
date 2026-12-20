@@ -1,0 +1,114 @@
+---
+import { getCollection, render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+import CookieConsent from "../../components/CookieConsent.astro";
+import Cart from "../../components/Cart.astro";
+import { site } from "../../config/site";
+import { breadcrumbJsonLd } from "../../lib/product-schema";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("blog");
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const all = await getCollection("blog");
+const related = post.data.related
+  .map((id) => all.find((item) => item.id === id))
+  .filter((item) => item !== undefined);
+const pageUrl = Astro.site ?? new URL("https://www.hamburg-zimt.ru/");
+const path = `/blog/${post.id}/`;
+const crumbs = breadcrumbJsonLd(pageUrl, [
+  { name: "Главная", path: "/" },
+  { name: "Блог", path: "/blog/" },
+  { name: post.data.title, path },
+]);
+const articleLd = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: post.data.pubDate.toISOString().slice(0, 10),
+  dateModified: post.data.pubDate.toISOString().slice(0, 10),
+  mainEntityOfPage: new URL(path, pageUrl).href,
+  publisher: { "@type": "Organization", name: site.name },
+};
+const formatDate = (date: Date) =>
+  new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(date);
+---
+
+<Base title={`${post.data.title} — ${site.name}`} description={post.data.description}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(articleLd)} />
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(crumbs)} />
+  <Header />
+  <main id="main" tabindex="-1" class="wrap pb-28 pt-12 md:pb-36 md:pt-20">
+    <nav aria-label="Навигация" class="text-sm text-wood-soft">
+      <a class="link-quiet text-wood" href="/">Главная</a>
+      <span aria-hidden="true"> / </span>
+      <a class="link-quiet text-wood" href="/blog/">Блог</a>
+    </nav>
+    <article class="mt-8">
+      <p class="text-sm text-wood-soft">
+        <time datetime={post.data.pubDate.toISOString().slice(0, 10)}>{formatDate(post.data.pubDate)}</time>
+      </p>
+      <h1 class="mt-3 max-w-[22ch] font-display text-[clamp(2rem,4.4vw,3.25rem)] leading-[1.08]">{post.data.title}</h1>
+      <div class="article measure mt-8">
+        <Content />
+      </div>
+      <p class="mt-10">
+        <a class="link-quiet text-wood" href={post.data.productHref}>{post.data.productLabel}</a>
+      </p>
+      <p class="mt-4">
+        <a class="link-quiet text-wood" href="/dostavka/">Доставка и самовывоз</a>
+      </p>
+      {
+        related.length > 0 && (
+          <nav class="mt-12" aria-label="Другие статьи">
+            <h2 class="font-display text-2xl">Ещё по теме</h2>
+            <ul class="mt-4 space-y-2">
+              {related.map((item) => (
+                <li>
+                  <a class="link-quiet text-wood" href={`/blog/${item.id}/`}>{item.data.title}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )
+      }
+    </article>
+  </main>
+  <Footer />
+  <Cart />
+  <CookieConsent />
+</Base>
+
+<style>
+  .article :global(h2) {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    line-height: 1.2;
+    margin-top: 2rem;
+  }
+  .article :global(p),
+  .article :global(li) {
+    margin-top: 0.75rem;
+  }
+  .article :global(ul),
+  .article :global(ol) {
+    margin-top: 0.75rem;
+    padding-left: 1.25rem;
+  }
+  .article :global(ul) {
+    list-style: disc;
+  }
+  .article :global(ol) {
+    list-style: decimal;
+  }
+  .article :global(a) {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>

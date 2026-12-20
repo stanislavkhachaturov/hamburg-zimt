@@ -1,0 +1,91 @@
+---
+import { getEntry } from "astro:content";
+import Base from "../layouts/Base.astro";
+import Header from "./Header.astro";
+import Footer from "./Footer.astro";
+import CookieConsent from "./CookieConsent.astro";
+import Cart from "./Cart.astro";
+import Photo from "./Photo.astro";
+import AddToCart from "./AddToCart.astro";
+import ProductFacts from "./ProductFacts.astro";
+import { frozenPriceNote, productPages, site } from "../config/site";
+import { breadcrumbJsonLd, productJsonLd } from "../lib/product-schema";
+
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+const entry = await getEntry("products", id);
+const page = productPages[id];
+if (!entry || !page) throw new Error(`Нет товара ${id}`);
+const p = entry.data;
+const pageUrl = Astro.site ?? new URL("https://www.hamburg-zimt.ru/");
+const productLd = await productJsonLd(entry, pageUrl, page.href);
+const crumbs = breadcrumbJsonLd(pageUrl, [
+  { name: "Главная", path: "/" },
+  { name: page.title, path: page.href },
+]);
+---
+
+<Base title={`${page.title} — ${site.name}`} description={page.description}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(productLd)} />
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(crumbs)} />
+  <Header />
+  <main id="main" tabindex="-1" class="pb-16 md:pb-28">
+    <div class="wrap pt-8 md:pt-12">
+      <nav aria-label="Навигация" class="text-sm text-wood-soft">
+        <a class="link-quiet text-wood" href="/">Главная</a>
+        <span aria-hidden="true"> / </span>
+        <span>{page.title}</span>
+      </nav>
+    </div>
+    <article class="wrap grid-12 items-start gap-y-8 pt-8 md:gap-y-10 md:pt-12">
+      <Photo
+        class="col-span-4 md:col-span-6 lg:col-span-5"
+        file={p.photo.file}
+        ratio={p.photo.ratio}
+        title={p.photo.title}
+        shot={p.photo.shot}
+        caption={p.photo.caption}
+        alt={p.photo.alt}
+        position={p.photo.position}
+        eager
+      />
+      <div class="col-span-4 md:col-span-6 lg:col-span-6 lg:col-start-7">
+        <h1 class="product-title">{p.title}</h1>
+        <p class="mt-2 font-display text-[1.375rem] leading-tight text-wood-soft" lang="de">{p.name}</p>
+        <p class="mt-6 font-display text-[1.375rem] leading-[1.38] md:text-[1.5rem]">{p.lead}</p>
+        <div class="measure mt-5 space-y-4">
+          {p.description.map((text) => <p>{text}</p>)}
+        </div>
+        {
+          p.formats.length > 0 && (
+            <dl class="mt-8 space-y-4">
+              {p.formats.map((format) => (
+                <div>
+                  <dt class="font-medium">{format.title}</dt>
+                  <dd class="mt-1 text-wood-soft">{format.text}</dd>
+                </div>
+              ))}
+            </dl>
+          )
+        }
+        <AddToCart
+          id={entry.id}
+          title={p.title}
+          price={p.price}
+          per={p.unit.per}
+          note={p.facts.preparation !== undefined ? frozenPriceNote : undefined}
+          class="mt-8 border-t rule pt-6"
+        />
+        <ProductFacts facts={p.facts} class="mt-8 border-t rule pt-5" />
+        <p class="mt-6 text-sm">
+          <a class="link-quiet text-wood" href="/dostavka/">Доставка и самовывоз</a>
+        </p>
+      </div>
+    </article>
+  </main>
+  <Footer />
+  <Cart />
+  <CookieConsent />
+</Base>

@@ -1,6 +1,8 @@
 ---
-// Обязательные сведения о товаре. Пока владелица не заполнила поле в src/data/products.json, показываем «уточните при заказе».
-// preparation есть только у позиций с заготовками; если поля нет в products.json, строка не показывается.
+// Обязательные сведения о товаре. Известные поля показываем как есть.
+// Пустые поля не повторяем по одному: одна заметка «уточните при заказе» и, если аллергены неизвестны, отдельное предупреждение.
+import { links } from "../config/site";
+
 interface Props {
   facts: {
     ingredients: string | null;
@@ -23,15 +25,37 @@ const rows = [
   { label: "Условия хранения", value: facts.storage },
   ...(facts.preparation !== undefined ? [{ label: "Как допечь заготовки", value: facts.preparation }] : []),
 ];
+const known = rows.filter((r) => r.value);
+const missing = rows.filter((r) => !r.value).map((r) => r.label.toLowerCase());
+const allergensUnknown = !facts.allergens;
 ---
 
-<dl class={`grid grid-cols-2 gap-x-6 gap-y-3 text-sm ${cls}`}>
+<div class={cls}>
   {
-    rows.map((r) => (
-      <div>
-        <dt class="font-medium">{r.label}</dt>
-        <dd class="opacity-75">{r.value ?? "уточните при заказе"}</dd>
-      </div>
-    ))
+    known.length > 0 && (
+      <dl class="grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
+        {known.map((r) => (
+          <div>
+            <dt class="font-medium">{r.label}</dt>
+            <dd class="opacity-75">{r.value}</dd>
+          </div>
+        ))}
+      </dl>
+    )
   }
-</dl>
+  {
+    allergensUnknown && (
+      <p class:list={["text-sm font-medium", known.length > 0 && "mt-4"]}>
+        Аллергены пока не указаны. Перед заказом уточните их.
+      </p>
+    )
+  }
+  {
+    missing.length > 0 && (
+      <p class:list={["text-sm opacity-80", (known.length > 0 || allergensUnknown) && "mt-3"]}>
+        {missing.join(", ")}: уточните при заказе.{" "}
+        <a class="link-quiet" href={links.phone} data-goal="call">Позвонить</a>
+      </p>
+    )
+  }
+</div>

@@ -1,5 +1,5 @@
 import { defineCollection } from "astro:content";
-import { file } from "astro/loaders";
+import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
 
 // Ассортимент. Один файл src/data/products.json — карточки на сайте, корзина и прайс функции приёма заказов
@@ -48,4 +48,17 @@ const products = defineCollection({
   }),
 });
 
-export const collections = { products };
+const blog = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/blog" }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    excerpt: z.string(),
+    pubDate: z.coerce.date(),
+    productHref: z.string(),
+    productLabel: z.string(),
+    related: z.array(z.string()).default([]),
+  }),
+});
+
+export const collections = { products, blog };
