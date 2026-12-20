@@ -8,36 +8,26 @@ import Cart from "../../components/Cart.astro";
 import { site } from "../../config/site";
 import { breadcrumbJsonLd } from "../../lib/product-schema";
 
+import BlogCard from "../../components/BlogCard.astro";
+
 const posts = (await getCollection("blog")).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf() || a.data.title.localeCompare(b.data.title, "ru"));
 const pageUrl = Astro.site ?? new URL("https://www.hamburg-zimt.ru/");
 const crumbs = breadcrumbJsonLd(pageUrl, [
   { name: "Главная", path: "/" },
   { name: "Блог", path: "/blog/" },
 ]);
-const formatDate = (date: Date) =>
-  new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(date);
 ---
 
-<Base title={`Блог — ${site.name}`} description="Статьи о немецкой выпечке, заказе и доставке по КМВ.">
+<Base title={`Записки из немецкой пекарни — ${site.name}`} description="Статьи о немецкой выпечке, заказе и доставке по КМВ.">
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(crumbs)} />
   <Header />
   <main id="main" tabindex="-1" class="wrap pb-28 pt-12 md:pb-36 md:pt-20">
-    <h1 class="font-display text-[clamp(2rem,4.4vw,3.5rem)] leading-[1.08]">Блог</h1>
-    <p class="measure mt-6 text-wood-soft">Коротко о выпечке, заказе и доставке по КМВ.</p>
-    <ul class="mt-12 divide-y divide-wood/20 border-y border-wood/20">
-      {
-        posts.map((post) => (
-          <li class="py-8">
-            <p class="text-sm text-wood-soft">
-              <time datetime={post.data.pubDate.toISOString().slice(0, 10)}>{formatDate(post.data.pubDate)}</time>
-            </p>
-            <h2 class="mt-2 font-display text-[1.75rem] leading-tight">
-              <a class="link-quiet text-wood" href={`/blog/${post.id}/`}>{post.data.title}</a>
-            </h2>
-            <p class="measure mt-3">{post.data.excerpt}</p>
-          </li>
-        ))
-      }
+    <h1 class="max-w-[21ch] font-display text-[clamp(2rem,4.4vw,3.5rem)] leading-[1.14]">Записки из немецкой пекарни</h1>
+    <p class="measure mt-6 text-wood-soft">Из Гамбурга в Винсады я привезла любимые рецепты. Здесь рассказываю, как у булочки появляются два завитка, что подать к утреннему кофе и как заказать выпечку к нужному дню.</p>
+    <ul class="mt-12 grid gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
+      {posts.map((post, index) => (
+        <li class="min-w-0"><BlogCard post={post} eager={index < 2} /></li>
+      ))}
     </ul>
   </main>
   <Footer />

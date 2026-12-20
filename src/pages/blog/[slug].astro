@@ -8,6 +8,12 @@ import Cart from "../../components/Cart.astro";
 import { site } from "../../config/site";
 import { breadcrumbJsonLd } from "../../lib/product-schema";
 
+import Photo from "../../components/Photo.astro";
+import BlogCard from "../../components/BlogCard.astro";
+import AddToCart from "../../components/AddToCart.astro";
+import { productPages, frozenPriceNote } from "../../config/site";
+import { blogInfo, formatDate } from "../../lib/blog";
+
 export async function getStaticPaths() {
   const posts = await getCollection("blog");
   return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
@@ -36,8 +42,9 @@ const articleLd = {
   mainEntityOfPage: new URL(path, pageUrl).href,
   publisher: { "@type": "Organization", name: site.name },
 };
-const formatDate = (date: Date) =>
-  new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(date);
+const { cover, product, minutes } = blogInfo(post);
+const portrait = Object.keys(import.meta.glob("../../assets/photos/*.jpg")).some(p => p.endsWith("/hostess-portrait.jpg"));
+const extraLink = post.data.productHref !== productPages[product?.id ?? ""]?.href && post.data.productHref !== "/dostavka/";
 ---
 
 <Base title={`${post.data.title} — ${site.name}`} description={post.data.description}>
@@ -51,33 +58,51 @@ const formatDate = (date: Date) =>
       <a class="link-quiet text-wood" href="/blog/">Блог</a>
     </nav>
     <article class="mt-8">
-      <p class="text-sm text-wood-soft">
-        <time datetime={post.data.pubDate.toISOString().slice(0, 10)}>{formatDate(post.data.pubDate)}</time>
-      </p>
-      <h1 class="mt-3 max-w-[22ch] font-display text-[clamp(2rem,4.4vw,3.25rem)] leading-[1.08]">{post.data.title}</h1>
-      <div class="article measure mt-8">
+      <header class="grid items-center gap-8 md:grid-cols-2 md:gap-12">
+        <div class="min-w-0">
+          <p class="text-sm text-wood-soft">
+            <time datetime={post.data.pubDate.toISOString().slice(0, 10)}>{formatDate(post.data.pubDate)}</time>
+            <span aria-hidden="true"> · </span>{minutes} мин чтения
+          </p>
+          <h1 class="mt-4 font-display text-[clamp(1.875rem,3.5vw,3rem)] leading-[1.16] [overflow-wrap:anywhere]">{post.data.title}</h1>
+          <p class="mt-6 text-wood-soft">{post.data.excerpt}</p>
+        </div>
+        <Photo file={cover.file} alt={cover.alt} position={cover.position} title={post.data.title} shot="" ratio="5:4" eager />
+      </header>
+      <div class="article measure mx-auto mt-10 md:mt-16">
         <Content />
       </div>
-      <p class="mt-10">
-        <a class="link-quiet text-wood" href={post.data.productHref}>{post.data.productLabel}</a>
-      </p>
-      <p class="mt-4">
+      {product?.available && (
+        <aside aria-label="Выпечка к заказу" class="mx-auto mt-12 grid max-w-4xl items-center gap-6 border-y rule py-8 md:grid-cols-2 md:gap-10">
+          <Photo file={product.photo.file} alt={product.photo.alt} title={product.photo.title} shot={product.photo.shot} ratio="5:4" position={product.photo.position} />
+          <div class="min-w-0">
+            <h2 class="font-display text-2xl leading-tight">{product.title}</h2>
+            <p class="mt-3"><a class="link-quiet text-wood" href={productPages[product.id].href}>Подробнее о выпечке</a></p>
+            <AddToCart id={product.id} title={product.title} price={product.price} per={product.unit.per}
+              note={product.id === "franzbroetchen" ? frozenPriceNote : undefined} class="mt-5" />
+          </div>
+        </aside>
+      )}
+      <div class="mx-auto mt-6 flex max-w-4xl flex-wrap gap-x-8 gap-y-5">
+        {extraLink && <a class="link-quiet text-wood" href={post.data.productHref}>{post.data.productLabel}</a>}
         <a class="link-quiet text-wood" href="/dostavka/">Доставка и самовывоз</a>
-      </p>
-      {
-        related.length > 0 && (
-          <nav class="mt-12" aria-label="Другие статьи">
-            <h2 class="font-display text-2xl">Ещё по теме</h2>
-            <ul class="mt-4 space-y-2">
-              {related.map((item) => (
-                <li>
-                  <a class="link-quiet text-wood" href={`/blog/${item.id}/`}>{item.data.title}</a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )
-      }
+      </div>
+      <aside class="mx-auto mt-14 flex max-w-4xl flex-wrap items-center gap-6">
+        {portrait && <Photo class="w-28" file="hostess-portrait.jpg" ratio="4:5" title="Хозяйка пекарни" alt="Елена, хозяйка пекарни" shot="" />}
+        <div class="min-w-0 flex-1 border-l-2 border-burgundy pl-5">
+          <blockquote class="font-display text-xl leading-snug text-burgundy">«Но как бы далеко мы ни уезжали, частичка родины всегда остаётся внутри нас».</blockquote>
+          <p class="mt-3 text-wood-soft">Елена, хозяйка пекарни</p>
+          <p class="mt-3"><a class="link-quiet text-wood" href="/#history">История пекарни</a></p>
+        </div>
+      </aside>
+      {related.length > 0 && (
+        <nav class="mt-16 border-t rule pt-10" aria-label="Другие статьи">
+          <h2 class="font-display text-3xl">Ещё по теме</h2>
+          <ul class="mt-7 grid gap-8 md:grid-cols-2">
+            {related.map(item => <li class="min-w-0"><BlogCard post={item} compact /></li>)}
+          </ul>
+        </nav>
+      )}
     </article>
   </main>
   <Footer />
@@ -86,6 +111,18 @@ const formatDate = (date: Date) =>
 </Base>
 
 <style>
+  .article :global(img) {
+    display: block;
+    margin: 2rem auto;
+    width: 100%;
+    max-height: 28rem;
+    object-fit: cover;
+  }
+  .article :global(blockquote) {
+    border-left: 2px solid var(--color-burgundy);
+    padding-left: 1.25rem;
+    margin: 1.5rem 0;
+  }
   .article :global(h2) {
     font-family: var(--font-display);
     font-size: 1.5rem;
