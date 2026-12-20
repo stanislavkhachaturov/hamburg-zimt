@@ -1,5 +1,7 @@
 ---
 import { getCollection } from "astro:content";
+import { getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
 import Base from "../layouts/Base.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
@@ -16,19 +18,53 @@ import { site, serviceCitiesText } from "../config/site";
 
 const products = (await getCollection("products")).filter((p) => p.data.available).sort((a, b) => a.data.order - b.data.order);
 
+// Те же файлы, что показывает карточка: в разметку идёт абсолютный адрес сжатого JPG с сайта.
+const photos = import.meta.glob<{ default: ImageMetadata }>("../assets/photos/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}", {
+  eager: true,
+});
+const plain = (text: string) => text.replace(/\u00a0/g, " ");
+const pageUrl = Astro.site ?? new URL("https://www.hamburg-zimt.ru/");
+
+// Условия заказа, п. 6: товар надлежащего качества не возвращается. Брак — замена или возврат денег,
+// это описано на странице условий; в перечне Google отдельного значения для брака нет.
+const returnPolicy = {
+  "@type": "MerchantReturnPolicy",
+  applicableCountry: "RU",
+  returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
+  merchantReturnLink: new URL("/usloviya-zakaza/", pageUrl).href,
+};
+
+async function productImage(file: string) {
+  const src = Object.entries(photos).find(([path]) => path.endsWith(`/${file}`))?.[1].default;
+  if (!src) return undefined;
+  const image = await getImage({ src, width: Math.min(src.width, 1200), format: "jpg" });
+  return new URL(image.src, pageUrl).href;
+}
+
 const productsLd = {
   "@context": "https://schema.org",
   "@type": "ItemList",
-  itemListElement: products.map((p, i) => ({
-    "@type": "ListItem",
-    position: i + 1,
-    item: {
-      "@type": "Product",
-      name: p.data.title.replace(/\u00a0/g, " "),
-      alternateName: p.data.name,
-      offers: { "@type": "Offer", price: p.data.price, priceCurrency: "RUB", availability: "https://schema.org/InStock" },
-    },
-  })),
+  itemListElement: await Promise.all(
+    products.map(async (p, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      item: {
+        "@type": "Product",
+        name: plain(p.data.title),
+        alternateName: p.data.name,
+        description: plain([p.data.lead, ...p.data.description].join(" ")),
+        image: await productImage(p.data.photo.file),
+        brand: { "@type": "Brand", name: site.name },
+        offers: {
+          "@type": "Offer",
+          price: p.data.price,
+          priceCurrency: "RUB",
+          availability: "https://schema.org/InStock",
+          hasMerchantReturnPolicy: returnPolicy,
+        },
+      },
+    })),
+  ),
 };
 ---
 
