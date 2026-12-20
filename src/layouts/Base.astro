@@ -4,7 +4,7 @@ import prataCyrillic from "@fontsource/prata/files/prata-cyrillic-400-normal.wof
 import prataLatin from "@fontsource/prata/files/prata-latin-400-normal.woff2?url";
 import onestCyrillic from "@fontsource-variable/onest/files/onest-cyrillic-wght-normal.woff2?url";
 import onestLatin from "@fontsource-variable/onest/files/onest-latin-wght-normal.woff2?url";
-import { contacts, site } from "../config/site";
+import { contacts, site, serviceCities, searchVerification } from "../config/site";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -12,8 +12,11 @@ const jsonLd = {
   name: site.name,
   telephone: contacts.phone.href.replace("tel:", ""),
   email: contacts.email.address,
-  areaServed: site.location,
-  ...(Astro.site ? { url: Astro.site.href } : {}),
+  description: site.description,
+  address: { "@type": "PostalAddress", addressLocality: "Винсады", addressRegion: "Ставропольский край", addressCountry: "RU" },
+  areaServed: serviceCities.map((name) => ({ "@type": "City", name })),
+  servesCuisine: "Немецкая",
+  ...(Astro.site ? { url: Astro.site.href, image: new URL("/og.jpg", Astro.site).href } : {}),
 };
 
 const fonts = [prataCyrillic, prataLatin, onestCyrillic, onestLatin];
@@ -37,6 +40,8 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
     <title>{title}</title>
     <meta name="description" content={description} />
     {canonical && <link rel="canonical" href={canonical} />}
+    {searchVerification.yandex && <meta name="yandex-verification" content={searchVerification.yandex} />}
+    {searchVerification.google && <meta name="google-site-verification" content={searchVerification.google} />}
     <meta name="theme-color" content={themeColor} />
     {fonts.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
