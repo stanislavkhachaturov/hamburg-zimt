@@ -14,10 +14,10 @@ const { overlay = false } = Astro.props;
 >
   <div class="wrap site-header-bar">
     <a href="/" class="flex min-h-11 shrink-0 items-center" aria-label={`${site.name}, на главную`}>
-      {overlay ? <span class="sr-only">{site.name}</span> : <Logo variant="horizontal" class="w-[150px] md:w-[210px]" />}
+      {overlay ? <span class="sr-only">{site.name}</span> : <Logo variant="horizontal" class="w-[150px] md:w-[210px] lg:w-[165px] xl:w-[210px]" />}
     </a>
     <nav aria-label="Разделы" class="hidden lg:block">
-      <ul class="flex gap-8 text-[0.9375rem]">
+      <ul class="flex gap-4 xl:gap-8 text-[0.9375rem]">
         {
           nav.map((n) => (
             <li>

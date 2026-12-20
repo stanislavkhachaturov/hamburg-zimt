@@ -129,7 +129,7 @@ export const legalPages = {
 
 export const nav = [
   { href: "/#history", label: "История" },
-  { href: "/#baking", label: "Выпечка" },
+  { href: "/#baking", label: "Наш ассортимент" },
   { href: "/#delivery", label: "Доставка" },
   { href: "/#order", label: "Как заказать" },
   { href: "/#faq", label: "Вопросы" },
