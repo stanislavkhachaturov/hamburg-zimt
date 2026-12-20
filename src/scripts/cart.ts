@@ -303,6 +303,7 @@ export function initCart() {
   }
 
   function show(next: Step) {
+    if (next !== "checkout") toggleLookup(false);
     step = next;
     for (const el of qa<HTMLElement>("[data-step]", root!)) el.hidden = el.dataset.step !== next;
     heading.textContent = next === "checkout" ? "Оформление заказа" : next === "done" ? "Заказ отправлен" : "Корзина";
@@ -317,10 +318,29 @@ export function initCart() {
       (el) => el.offsetParent !== null,
     );
 
+  const viewport = window.visualViewport;
+  const scrollArea = q<HTMLElement>(".cart-scroll");
+  function fitCart() {
+    if (root!.hidden || window.innerWidth >= 768) return;
+    root!.style.setProperty("--cart-y", (viewport?.pageTop ?? window.scrollY) + "px");
+    root!.style.setProperty("--cart-h", (viewport?.height ?? window.innerHeight) + "px");
+    if (document.activeElement !== addressInput) return;
+    const field = addressInput.getBoundingClientRect();
+    const area = scrollArea.getBoundingClientRect();
+    const space = Math.min(148, Math.max(0, area.height - field.height - 16));
+    options.style.maxHeight = Math.max(48,space) + "px";
+    if (field.bottom + space + 6 > area.bottom || field.top < area.top)
+      scrollArea.scrollTop += field.top - area.top - 8;
+  }
+  viewport?.addEventListener("resize", fitCart);
+  viewport?.addEventListener("scroll", fitCart);
+  window.addEventListener("resize", fitCart);
+
   function open() {
     if (step === "done" || step === "offline") show(count() ? "cart" : "cart");
     lastFocus = document.activeElement as HTMLElement | null;
     root!.hidden = false;
+    fitCart();
     document.documentElement.classList.add("cart-open");
     document.dispatchEvent(new CustomEvent("scroll-lock", { detail: true }));
     requestAnimationFrame(() => requestAnimationFrame(() => root!.classList.add("is-open")));
@@ -329,6 +349,7 @@ export function initCart() {
   }
 
   function close() {
+    toggleLookup(false);
     root!.classList.remove("is-open");
     document.documentElement.classList.remove("cart-open");
     document.dispatchEvent(new CustomEvent("scroll-lock", { detail: false }));
@@ -428,9 +449,15 @@ export function initCart() {
   const addressInput = q<HTMLInputElement>("#order-address");
   const options = q<HTMLElement>("#address-options");
   const summary = q<HTMLElement>("[data-quote]");
-  const optIn = q<HTMLInputElement>("#address-opt-in");
+  const optIn = q<HTMLButtonElement>("#address-opt-in");
   const hint = q<HTMLElement>("[data-address-status]");
-  const attribution = q<HTMLElement>("[data-address-source]");
+  const pickupNote = q<HTMLElement>("[data-pickup-note]");
+  let lookup = false;
+  function toggleLookup(enabled: boolean) {
+    lookup = enabled;
+    optIn.setAttribute("aria-pressed", String(enabled));
+    closeOptions();
+  }
   let pending: AbortController | undefined;
   let delay: number | undefined;
   let active = -1;
@@ -447,49 +474,60 @@ export function initCart() {
   }
   function suggest() {
     closeOptions();
-    if (!optIn.checked) {
-      const prefix = normalize(withoutPrefix(addressInput.value));
-      if (prefix && !/[,;0-9]/.test(prefix)) {
-        matches = places.filter(p => normalize(p).startsWith(prefix)).slice(0,7);
-        drawOptions();
-      }
-      return;
+    const raw = addressInput.value.trim();
+    const prefix = normalize(withoutPrefix(raw));
+    if (!prefix) return;
+    const towns = places.filter(p => normalize(p).startsWith(prefix)).slice(0,7);
+    matches = towns;
+    if (towns.length) return drawOptions();
+
+    const cut = raw.search(/(?:^|[\s,;])(?:кв(?:артира)?|подъезд|этаж|домофон|офис|телефон)(?=[.\s\d:№]|$)/i);
+    const parts = (cut < 0 ? raw : raw.slice(0,cut)).trim().replace(/[,;]+$/,"");
+    const extra = parts.match(/\d[а-яa-z]?\s*([,;]\s*\d+)$/i)?.[1] ?? "";
+    const text = (extra ? parts.slice(0,-extra.length) : parts).trim();
+    const tail = (extra ? ", кв. " + extra.slice(1).trim() : "") +
+      (cut < 0 ? "" : ", " + raw.slice(cut).replace(/^[\s,;]+/,"").replace(/^кв(?:артира)?\.?\s*(?=\d)/i,"кв. "));
+    const {city,address} = parseAddress(text);
+    if (city && normalize(withoutPrefix(text)) === normalize(city)) return;
+    const house = city && address !== text && address.match(/^(.+?)[,\s]+(?:(?:дом|д)\.?\s*)?(\d+[а-яa-z]?(?:\/\d+)?)$/i);
+    if (house && !/(?:^|\s)(?:корпус|корп|стр|к)\.?$/i.test(house[1])) {
+      const street = house[1].replace(/[,;]+$/,"").trim();
+      const formatted = city + ", " + street.charAt(0).toUpperCase() + street.slice(1) + ", д. " + house[2] + tail;
+      if (formatted !== raw && formatted.length <= 200) matches = [formatted];
     }
-    const query = addressInput.value.split(/(?:^|[\s,;])(?:кв(?:артира)?|подъезд|этаж|домофон|офис)(?=[.\s\d:№]|$)/i);
-    const text = query[0].trim();
-    if (text.length < 3 || query.length > 1 || /,\s*\d+\s*,\s*\d+/.test(text)) return;
+    drawOptions();
+    if (!lookup || text.length < 3 || !config.endpoint || !/[а-яё]/i.test(text)) return;
     delay = window.setTimeout(async () => {
       const current = new AbortController();
       pending = current;
-      const timeout = window.setTimeout(() => {
-        if (pending === current) {
-          current.abort();
-          hint.textContent = "Введите адрес вручную, подсказки не отвечают.";
-        }
-      }, 7000);
+      const timeout = window.setTimeout(() => current.abort(), 12000);
       try {
         const response = await fetch(config.endpoint,{
           method:"POST", headers:{"Content-Type":"text/plain;charset=UTF-8"},
-          body:JSON.stringify({action:"address",optIn:true,query:text}),signal:current.signal
+          body:JSON.stringify({action:"address",optIn:lookup,query:text}),signal:current.signal
         });
-        if (!response.ok) throw new Error();
+        if (!response.ok) return;
         const body = await response.json();
-        if (current.signal.aborted || pending !== current) return;
-        if (!Array.isArray(body.items)) throw new Error();
-        matches = body.items;
-        if (!matches.length) hint.textContent = "Нет подходящих подсказок. Можно ввести адрес вручную.";
-        drawOptions();
+        if (current.signal.aborted || pending !== current || !Array.isArray(body.items) || active >= 0) return;
+        const results = (body.items as string[]).filter(v => typeof v === "string" && v.includes(", ") &&
+          (!(tail || house) || /, (?:д|дом|влд|зд|стр)\.?\s*\d/i.test(v)))
+          .map(v => v + tail).filter(v => v.length <= 200 && v !== raw);
+        if (results.length) {
+          matches = results;
+          drawOptions();
+        }
       } catch {
-        if (!current.signal.aborted) hint.textContent = "Подсказки недоступны. Введите адрес вручную.";
+        // Keep local formatting available while offline.
       } finally {
         window.clearTimeout(timeout);
+        if (pending === current && !matches.length && !house && !tail)
+          hint.textContent = "Можно продолжить ввод вручную";
       }
-    },420);
+    },320);
   }
-  optIn.addEventListener("change", () => {
-    closeOptions();
-    attribution.hidden = !optIn.checked;
-    if (optIn.checked) addressInput.focus();
+  optIn.addEventListener("click", () => {
+    toggleLookup(!lookup);
+    addressInput.focus({preventScroll:true});
   });
   function drawOptions() {
     if (!matches.length) return;
@@ -514,7 +552,7 @@ export function initCart() {
     updateQuote();
   }
   options.addEventListener("mousedown", e => e.preventDefault());
-  addressInput.addEventListener("focus", suggest);
+  addressInput.addEventListener("focus", () => { fitCart(); suggest(); });
   addressInput.addEventListener("blur", closeOptions);
   addressInput.addEventListener("keydown", e => {
     if (e.isComposing) return;
@@ -547,6 +585,8 @@ export function initCart() {
     if (t.name === "delivery") {
       closeOptions();
       updateQuote();
+      pickupNote.hidden = t.value !== "pickup";
+      if (t.value === "pickup") toggleLookup(false);
       addressField.hidden = t.value !== "delivery";
       q<HTMLInputElement>("#order-address").required = t.value === "delivery";
     }
@@ -668,7 +708,8 @@ export function initCart() {
     items = {};
     save();
     form.reset();
-    attribution.hidden = true;
+    toggleLookup(false);
+    pickupNote.hidden = true;
     closeOptions();
     q<HTMLInputElement>("#order-address").required = false;
     addressField.hidden = true;

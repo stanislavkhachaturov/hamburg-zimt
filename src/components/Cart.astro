@@ -84,27 +84,27 @@ const config = { endpoint: orders.endpoint, minFillMs: orders.minFillMs, maxPerI
             <label class="choice"><input type="radio" name="delivery" value="delivery" required /> Доставка</label>
             <label class="choice"><input type="radio" name="delivery" value="pickup" /> Самовывоз</label>
           </div>
-          <p class="mt-1 text-sm text-wood-soft">Самовывоз из Винсадов бесплатный. Адрес сообщу по телефону.</p>
+          <p data-pickup-note hidden class="mt-1 text-sm text-wood-soft">Самовывоз из Винсадов бесплатный. Адрес сообщу по телефону.</p>
           <p class="field-error" data-error-for="delivery" hidden>Выберите доставку или самовывоз.</p>
         </fieldset>
 
         <div class="field" data-address-field hidden>
-          <label for="order-address">Адрес доставки</label>
-          <label class="choice text-sm">
-            <input id="address-opt-in" type="checkbox" />
-            <span>Разрешаю передать вводимую часть адреса в DaData для подсказок улиц и домов.
-              <a class="link-quiet" href="/soglasie-pd/#address-help" target="_blank" rel="noopener">Условия</a>
-            </span>
-          </label>
+          <div class="address-title">
+            <label for="order-address">Адрес доставки</label>
+            <div class="address-actions">
+              <button type="button" id="address-opt-in" aria-pressed="false" aria-describedby="lookup-info">Подсказки улиц</button>
+              <a class="link-quiet" href="/soglasie-pd/#address-help" target="_blank" rel="noopener" aria-label="Как работают подсказки DaData">ⓘ</a>
+              <span class="sr-only" id="lookup-info">Включить поиск по адресу до дома через DaData</span>
+            </div>
+          </div>
           <div class="address-box">
             <input id="order-address" name="address" type="text" maxlength="200"
               role="combobox" aria-controls="address-options" aria-autocomplete="list" aria-expanded="false"
               autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"
-              placeholder="Город или посёлок, улица, дом, кв." />
-            <ul id="address-options" role="listbox" aria-label="Адреса в зоне доставки" hidden></ul>
+              placeholder="Город, улица, дом, квартира" />
+            <ul id="address-options" role="listbox" aria-label="Варианты адреса" hidden></ul>
           </div>
           <p class="text-sm text-wood-soft" data-address-status aria-live="polite"></p>
-          <p class="text-sm text-wood-soft" data-address-source hidden>До часа от центра Винсадов без пробок · © openrouteservice.org by HeiGIT · © OpenStreetMap contributors</p>
           <p class="field-error" data-error-for="address" hidden>Укажите населённый пункт, улицу и номер дома.</p>
         </div>
 
@@ -173,10 +173,19 @@ const config = { endpoint: orders.endpoint, minFillMs: orders.minFillMs, maxPerI
 </script>
 
 <style>
+  .address-title, .address-actions { display:flex; align-items:center; gap:.45rem; flex-wrap:wrap }
+  .address-title { justify-content:space-between; font-size:.9375rem; font-weight:500 }
+  .address-actions {font-size:.83rem;color:var(--color-burgundy)}
+  .address-actions a, #address-opt-in {display:inline-flex; align-items:center; min-height:36px}
+  .address-actions a {font-size:1.05rem;text-decoration:none}
+  #address-opt-in {cursor:pointer;gap:.35rem}
+  #address-opt-in::before {content:""; width:1.7rem; height:1rem; border-radius:1rem; background:radial-gradient(circle at .5rem center,white .33rem,transparent .36rem) #a89c90}
+  #address-opt-in[aria-pressed=true]::before {background:radial-gradient(circle at 1.2rem center,white .33rem,transparent .36rem) var(--color-burgundy)}
+  [data-address-status]:empty {display:none}
   .address-box { position: relative; }
   .field #order-address {
     display:block; appearance:none; font-size: max(16px, 1rem);
-    line-height:normal; height:52px; padding-block:0; scroll-margin-block:4rem;
+    line-height:1.5; height:auto; padding-block:13px; scroll-margin-block:4rem;
   }
   #address-options {
     position:absolute; inset:calc(100% + 4px) 0 auto; z-index:5;
@@ -323,6 +332,12 @@ const config = { endpoint: orders.endpoint, minFillMs: orders.minFillMs, maxPerI
     overscroll-behavior: contain;
     padding-top: 1rem;
     padding-bottom: max(1.5rem, calc(env(safe-area-inset-bottom) + 1rem));
+  }
+  @media (max-width:767px) {
+    .cart-root.is-open {position:absolute; top:var(--cart-y,0px); height:var(--cart-h,100dvh); bottom:auto}
+    .cart-root.is-open .cart-panel {max-height:100%; transition:none}
+    .cart-scroll {overflow-anchor:none; -webkit-overflow-scrolling:auto}
+    .cart-form input, .cart-form textarea {font-size:max(16px,1rem)}
   }
   .cart-empty[hidden],
   .cart-summary[hidden] {
