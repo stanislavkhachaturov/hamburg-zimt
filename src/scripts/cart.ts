@@ -335,17 +335,18 @@ export function initCart() {
   viewport?.addEventListener("resize", fitCart);
   viewport?.addEventListener("scroll", fitCart);
   window.addEventListener("resize", fitCart);
+  window.addEventListener("scroll", fitCart, {passive:true});
 
   function open() {
     if (step === "done" || step === "offline") show(count() ? "cart" : "cart");
     lastFocus = document.activeElement as HTMLElement | null;
     root!.hidden = false;
-    fitCart();
     document.documentElement.classList.add("cart-open");
+    fitCart();
     document.dispatchEvent(new CustomEvent("scroll-lock", { detail: true }));
     requestAnimationFrame(() => requestAnimationFrame(() => root!.classList.add("is-open")));
     renderList();
-    panel!.focus();
+    panel!.focus({preventScroll:true});
   }
 
   function close() {
@@ -357,9 +358,9 @@ export function initCart() {
       root!.hidden = true;
       if (step === "done") show("cart");
     };
-    if (reduceMotion()) done();
+    if (reduceMotion() || window.innerWidth < 768) done();
     else window.setTimeout(done, 340);
-    (lastFocus && document.contains(lastFocus) && !lastFocus.closest("#cart-root") ? lastFocus : fab!.hidden ? document.body : fab!).focus?.();
+    (lastFocus && document.contains(lastFocus) && !lastFocus.closest("#cart-root") ? lastFocus : fab!.hidden ? document.body : fab!).focus?.({preventScroll:true});
   }
 
   fab.addEventListener("click", open);

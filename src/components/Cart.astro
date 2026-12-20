@@ -319,8 +319,32 @@ const config = { endpoint: orders.endpoint, minFillMs: orders.minFillMs, maxPerI
     padding-bottom: max(1.5rem, calc(env(safe-area-inset-bottom) + 1rem));
   }
   @media (max-width:767px) {
-    .cart-root.is-open {position:absolute; top:var(--cart-y,0px); height:var(--cart-h,100dvh); bottom:auto}
-    .cart-root.is-open .cart-panel {max-height:100%; transition:none}
+    /* Keep the underlying page laid out, but out of view during Safari keyboard transitions. */
+    :global(html.cart-open), :global(html.cart-open body) {
+      background:var(--color-cream) !important;
+      overscroll-behavior:none;
+    }
+    :global(html.cart-open body) {visibility:hidden}
+    :global(html.cart-open) .cart-root {visibility:visible}
+    .cart-root {
+      position:absolute;
+      top:var(--cart-y,0px);
+      height:var(--cart-h,100dvh);
+      bottom:auto;
+      background:var(--color-cream);
+    }
+    .cart-backdrop {display:none}
+    .cart-panel {
+      inset:0;
+      height:100%;
+      max-height:100%;
+      border:0;
+      transform:none;
+      transition:none;
+    }
+    .cart-head {padding-top:calc(.75rem + env(safe-area-inset-top, 0px)); flex-shrink:0}
+    .cart-head h2 {font-size:clamp(1.25rem,6.3vw,1.75rem)}
+    .cart-head button {flex-shrink:0;min-height:44px}
     .cart-scroll {overflow-anchor:none; -webkit-overflow-scrolling:auto}
     .cart-form input, .cart-form textarea {font-size:max(16px,1rem)}
   }
