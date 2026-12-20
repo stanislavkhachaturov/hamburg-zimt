@@ -12,7 +12,7 @@ import HowToOrder from "../components/sections/HowToOrder.astro";
 import Faq from "../components/sections/Faq.astro";
 import CookieConsent from "../components/CookieConsent.astro";
 import Cart from "../components/Cart.astro";
-import { site, serviceCitiesText } from "../config/site";
+import { site, deliveryAreaText } from "../config/site";
 
 const products = (await getCollection("products")).filter((p) => p.data.available).sort((a, b) => a.data.order - b.data.order);
 
@@ -51,7 +51,7 @@ const productsLd = {
         </p>
         <p class="measure mt-6 text-wood-soft">
           Я&nbsp;немка, около 20&nbsp;лет прожила в&nbsp;Гамбурге. Теперь пеку здесь, в&nbsp;Винсадах,
-          по&nbsp;родным рецептам: на&nbsp;настоящем сливочном масле и&nbsp;вручную. Привожу заказы в&nbsp;{serviceCitiesText}.
+          по&nbsp;родным рецептам: на&nbsp;настоящем сливочном масле и&nbsp;вручную. Привожу заказы во&nbsp;{deliveryAreaText}.
         </p>
       </div>
     </section>
