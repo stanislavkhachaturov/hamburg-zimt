@@ -114,6 +114,15 @@ const widths = [480, 800, Math.min(heroPhoto.width, 1200)];
     height: auto;
     filter: brightness(0) invert(1) drop-shadow(0 2px 10px rgb(20 10 8 / 0.55));
   }
+  @supports (mask-image: url("/images/logo-horizontal.png")) or (-webkit-mask-image: url("/images/logo-horizontal.png")) {
+    .hero-logo {filter:drop-shadow(0 2px 10px rgb(20 10 8 / .55))}
+    .hero-logo :global(span) {
+      background-color:var(--color-cream);
+      -webkit-mask: url("/images/logo-horizontal.png") center / contain no-repeat;
+      mask: url("/images/logo-horizontal.png") center / contain no-repeat;
+    }
+    .hero-logo :global(img) {opacity:0;filter:none}
+  }
   .hero-title {
     color: var(--color-cream);
     text-shadow: 0 2px 18px rgb(20 10 8 / 0.7);
