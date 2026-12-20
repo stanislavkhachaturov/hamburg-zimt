@@ -25,7 +25,7 @@ export function initMotion() {
       const target = document.querySelector<HTMLElement>(id);
       if (!target) return;
       e.preventDefault();
-      lenis.scrollTo(target, { offset: -16 });
+      lenis.scrollTo(target, { offset: 0 });
       target.focus({ preventScroll: true });
     });
   });

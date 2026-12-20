@@ -83,6 +83,10 @@ const widths = [480, 800, Math.min(heroPhoto.width, 1200)];
       color-mix(in srgb, #2a1a12 46%, transparent);
     pointer-events: none;
   }
+  .hero-actions {
+    position:relative;
+    top:clamp(0px, calc(50svh - 285px), 13svh);
+  }
   .hero-choose {background:var(--color-cream);color:var(--color-burgundy);gap:.8rem;min-height:56px;font-size:1.1rem}
   .hero-choose:hover {background:var(--color-cream-deep)}
   .hero-choose:focus-visible {outline-color:var(--color-cream)}
