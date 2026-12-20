@@ -108,9 +108,11 @@ const productsLd = {
       <section id="from-blog" class="bg-cream section-end" aria-labelledby="from-blog-title">
         <div class="wrap">
           <div class="pb-5 md:pb-8"><BrezelMark divider /></div>
-          <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3">
+          <div class="text-center">
             <h2 class="section-title" id="from-blog-title">Из блога пекарни</h2>
-            <a class="link-quiet text-burgundy whitespace-nowrap py-2" href="/blog/">Все статьи <span aria-hidden="true">→</span></a>
+            <p class="mt-4 md:mt-5">
+              <a class="link-quiet text-burgundy" href="/blog/">Все статьи <span aria-hidden="true">→</span></a>
+            </p>
           </div>
           <ul class="mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-1 pt-1 pb-4 scroll-px-1 md:mt-9 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible lg:gap-8">
             {latestPosts.map(post => (

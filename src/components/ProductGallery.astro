@@ -103,6 +103,14 @@ const multi = gallery.length > 1;
     display:block;position:absolute;inset:0;width:100%;height:100%;
     object-position:center!important;object-fit:contain;pointer-events:none;
   }
+  /* На телефоне кадр просмотра фиксированный, фото закрывает его целиком.
+     Позиция кадра та же, что у карточки, чтобы продукт оставался в кадре. */
+  @media (max-width: 767px) {
+    .canvas :global(img) {
+      object-fit: cover;
+      object-position: var(--lightbox-position, center) !important;
+    }
+  }
   .page,.progress:not(:empty),.retry {
     position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;
     background:rgb(40 20 12 / .85);color:var(--color-cream);padding:5px 14px;
@@ -175,6 +183,8 @@ const multi = gallery.length > 1;
       full.loading = "eager";
       full.fetchPriority = "high";
       full.alt = img.alt;
+      full.style.objectPosition = getComputedStyle(img).objectPosition;
+      canvas.style.setProperty("--lightbox-position", getComputedStyle(img).objectPosition);
       if (wide) {
         const sizes = "(min-width:1158px) 1100px, 95vw";
         copy.querySelectorAll("source").forEach(source => source.sizes = sizes);
