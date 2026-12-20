@@ -9,6 +9,11 @@ const cfg = require("./config");
 const catalog = require("./catalog.json");
 
 const products = new Map(catalog.map((p) => [p.id, p]));
+const { variants, quote } = require("./shipping.mjs");
+for (const id of variants) {
+  const p = products.get(id);
+  if (p) products.set(id + "-frozen", { ...p, id: id + "-frozen", title: p.title + " — допеку дома (заморожено)" });
+}
 const hits = new Map();
 let transport = null;
 
@@ -86,11 +91,13 @@ function validate(data) {
         break;
       }
       seen.add(p.id);
-      items.push({ id: p.id, title: p.title, unit: p.unit, price: p.price, qty, sum: p.price * qty });
+      items.push({ id: p.id, title: variants.includes(p.id) && data.city !== undefined ? p.title + " — готовая выпечка" : p.title, unit: p.unit, price: p.price, qty, sum: p.price * qty });
     }
   }
   const total = items.reduce((s, i) => s + i.sum, 0);
-  return { errors, order: { name, phone, delivery, address, comment, items, total } };
+  const city = delivery === "delivery" ? clean(data.city, 100).replace(/[\r\n]/g, " ") : "";
+  const shipping = quote(city, total, Number(data.minutes));
+  return { errors, order: { name, phone, delivery, city, shipping, address, comment, items, total } };
 }
 
 function newOrderId(now) {
@@ -111,6 +118,7 @@ function letter(record) {
     `Имя: ${o.name}`,
     `Телефон: ${o.phone}`,
     `Получение: ${o.delivery === "delivery" ? "доставка" : "самовывоз"}`,
+    ...(o.city ? [`Населённый пункт: ${o.city}`] : []),
     ...(o.address ? [`Адрес: ${o.address}`] : []),
     ...(o.comment ? [`Комментарий: ${o.comment}`] : []),
     "",
@@ -119,6 +127,10 @@ function letter(record) {
     "",
     `Итого без доставки: ${rub(o.total)}`,
     "",
+    ...(o.delivery === "delivery" ? (o.shipping ? [
+      `Доставка${o.shipping.estimate ? " (ориентировочно, уточнить маршрут)" : ""}: ${rub(o.shipping.fee)}`,
+      `Всего${o.shipping.estimate ? " ориентировочно" : ""}: ${rub(o.shipping.total)}`,
+    ] : ["Согласовать доставку по телефону"]) : []),
     "Покупатель отметил согласие на обработку персональных данных и ознакомление с условиями заказа.",
     "Перезвоните покупателю в течение дня.",
   ];
