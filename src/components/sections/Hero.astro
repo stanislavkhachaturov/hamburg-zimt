@@ -83,12 +83,12 @@ const widths = [480, 800, Math.min(heroPhoto.width, 1200)];
       color-mix(in srgb, #2a1a12 46%, transparent);
     pointer-events: none;
   }
-  /* На десктопе правый край фото светлее левого и обрывается по границе экрана.
-     Короткий переход к тому же цвету, что сверху и снизу. На телефоне край не трогаем. */
+  /* Левый край тёмный из самой фотографии: узкая неровная кромка подноса.
+     Справа та же ширина и плотность, без широкой ровной полосы. На телефоне край не трогаем. */
   @media (min-width: 768px) {
     .hero::after {
       background:
-        linear-gradient(to left, #5c3b1e 0, transparent 8rem),
+        linear-gradient(to left, rgb(32 18 12 / 0.73) 0, rgb(42 26 18 / 0.5) 0.7rem, rgb(42 26 18 / 0.26) 1.7rem, rgb(42 26 18 / 0.1) 2.55rem, transparent 3.4rem),
         linear-gradient(to bottom, #5c3b1e 0, transparent 7rem),
         linear-gradient(to top, #5c3b1e 0, transparent 8rem),
         color-mix(in srgb, #2a1a12 46%, transparent);
