@@ -4,7 +4,7 @@ import prataCyrillic from "@fontsource/prata/files/prata-cyrillic-400-normal.wof
 import prataLatin from "@fontsource/prata/files/prata-latin-400-normal.woff2?url";
 import onestCyrillic from "@fontsource-variable/onest/files/onest-cyrillic-wght-normal.woff2?url";
 import onestLatin from "@fontsource-variable/onest/files/onest-latin-wght-normal.woff2?url";
-import { contacts, site, serviceCities, deliveryAreaText, searchVerification } from "../config/site";
+import { contacts, site, serviceCities, searchVerification } from "../config/site";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -14,7 +14,7 @@ const jsonLd = {
   email: contacts.email.address,
   description: site.description,
   address: { "@type": "PostalAddress", addressLocality: "Винсады", addressRegion: "Ставропольский край", addressCountry: "RU" },
-  areaServed: [{ "@type": "AdministrativeArea", name: "Кавказские Минеральные Воды" }, ...serviceCities.map((name) => ({ "@type": "City", name }))],
+  areaServed: serviceCities.map((name) => ({ "@type": "City", name })),
   servesCuisine: "Немецкая",
   ...(Astro.site ? { url: Astro.site.href, image: new URL("/og.jpg", Astro.site).href } : {}),
 };
