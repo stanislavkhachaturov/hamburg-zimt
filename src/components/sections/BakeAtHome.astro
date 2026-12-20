@@ -1,7 +1,10 @@
 ---
 // Замороженные заготовки Franzbrötchen. Текст из поста «Franzbrötchen — немного немецкого уюта».
 import Photo from "../Photo.astro";
-import { priceNote, links } from "../../config/site";
+import { getEntry } from "astro:content";
+import { links, formatRub } from "../../config/site";
+
+const buns = await getEntry("products", "franzbroetchen");
 
 interface Props {
   tone?: "cream" | "red";
@@ -33,7 +36,8 @@ const red = tone === "red";
         я&nbsp;уже сделала за&nbsp;вас, вам останется лишь испечь булочки в&nbsp;домашней духовке.
       </p>
       <p class="mt-6 text-sm text-wood-soft">
-        {priceNote}
+        Заготовки стоят столько&nbsp;же, сколько готовые булочки{buns && <>: {formatRub(buns.data.price)} {buns.data.unit.per}</>}. Сроки уточним
+        по&nbsp;телефону.
         <a class="link-quiet ml-1 text-wood" href={links.phone} data-goal="call">Позвонить</a>
       </p>
     </div>

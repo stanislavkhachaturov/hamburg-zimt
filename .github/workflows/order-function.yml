@@ -1,0 +1,103 @@
+name: Функция приёма заказов
+
+# Проверяет функцию на каждом пуше, который её касается. Выкладка в Yandex Cloud Functions —
+# только вручную: Actions → «Функция приёма заказов» → Run workflow → deploy: да.
+# Секреты и переменные: docs/order-notifications-setup.md в хранилище проекта.
+on:
+  push:
+    paths:
+      - "functions/order/**"
+      - "src/data/products.json"
+      - "scripts/order-function-catalog.mjs"
+      - ".github/workflows/order-function.yml"
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: "Выложить новую версию функции в Яндекс Облако"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: order-function
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Проверка функции
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Прайс функции совпадает с products.json
+        run: |
+          node scripts/order-function-catalog.mjs
+          git diff --exit-code functions/order/catalog.json || {
+            echo "::error::functions/order/catalog.json устарел: запустите npm run order-function:catalog и закоммитьте"
+            exit 1
+          }
+      - name: Тесты
+        run: npm run order-function:test
+
+  deploy:
+    name: Выкладка в Yandex Cloud Functions
+    needs: test
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      YC_FOLDER_ID: ${{ vars.YC_FOLDER_ID }}
+      YC_FUNCTION_NAME: ${{ vars.YC_ORDER_FUNCTION_NAME || 'order' }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Проверить настройки
+        env:
+          HAS_KEY: ${{ secrets.YC_SA_JSON_CREDENTIALS != '' }}
+          HAS_SMTP: ${{ secrets.SMTP_PASSWORD != '' }}
+        run: |
+          missing=()
+          [[ "$HAS_KEY" == "true" ]] || missing+=("секрет YC_SA_JSON_CREDENTIALS")
+          [[ "$HAS_SMTP" == "true" ]] || missing+=("секрет SMTP_PASSWORD")
+          [[ -n "$YC_FOLDER_ID" ]] || missing+=("переменная YC_FOLDER_ID")
+          if ((${#missing[@]})); then
+            echo "::error::Не заданы: ${missing[*]}"
+            exit 1
+          fi
+      - name: Установить yc
+        run: |
+          curl -sSL https://storage.yandexcloud.net/yandexcloud-yc/install.sh | bash -s -- -i "$HOME/yc" -n
+          echo "$HOME/yc/bin" >> "$GITHUB_PATH"
+      - name: Войти сервисным аккаунтом
+        env:
+          YC_SA_JSON_CREDENTIALS: ${{ secrets.YC_SA_JSON_CREDENTIALS }}
+        run: |
+          printf '%s' "$YC_SA_JSON_CREDENTIALS" > "$RUNNER_TEMP/sa.json"
+          yc config set service-account-key "$RUNNER_TEMP/sa.json"
+          yc config set folder-id "$YC_FOLDER_ID"
+          rm "$RUNNER_TEMP/sa.json"
+      - name: Создать функцию и новую версию
+        env:
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+        run: |
+          yc serverless function get --name "$YC_FUNCTION_NAME" >/dev/null 2>&1 || yc serverless function create --name "$YC_FUNCTION_NAME" >/dev/null
+          # Вывод скрыт: в нём переменные окружения версии, в том числе пароль
+          yc serverless function version create \
+            --function-name "$YC_FUNCTION_NAME" \
+            --runtime nodejs22 \
+            --entrypoint index.handler \
+            --memory 128m \
+            --execution-timeout 15s \
+            --source-path functions/order \
+            --environment "SMTP_PASSWORD=${SMTP_PASSWORD}" >/dev/null
+          # Сайт вызывает функцию без входа; чужие сайты отсекает проверка Origin в коде
+          yc serverless function allow-unauthenticated-invoke --name "$YC_FUNCTION_NAME" >/dev/null
+          {
+            echo "### Функция ${YC_FUNCTION_NAME} обновлена"
+            echo
+            echo "Адрес вызова для переменной PUBLIC_ORDER_ENDPOINT: https://functions.yandexcloud.net/$(yc serverless function get --name "$YC_FUNCTION_NAME" --format json | jq -r .id)"
+          } >> "$GITHUB_STEP_SUMMARY"

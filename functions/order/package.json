@@ -1,0 +1,17 @@
+{
+  "name": "hamburg-zimt-order-function",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Приём заказов из корзины сайта: Yandex Cloud Functions, Node.js 22",
+  "main": "index.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test.mjs",
+    "dev": "DRY_RUN=1 ALLOWED_ORIGINS=http://127.0.0.1:4321,http://localhost:4321 node dev-server.mjs"
+  },
+  "dependencies": {
+    "nodemailer": "^10.6.8"
+  }
+}

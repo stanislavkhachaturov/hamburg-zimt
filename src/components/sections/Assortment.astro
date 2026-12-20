@@ -3,7 +3,8 @@
 import type { CollectionEntry } from "astro:content";
 import Photo from "../Photo.astro";
 import ProductFacts from "../ProductFacts.astro";
-import { priceNote, links } from "../../config/site";
+import AddToCart from "../AddToCart.astro";
+import { deliveryNote, frozenPriceNote } from "../../config/site";
 
 interface Props {
   products: CollectionEntry<"products">[];
@@ -69,13 +70,16 @@ const { products, startRed = false } = Astro.props;
                     <li>{c}</li>
                   ))}
                 </ul>
-                <ProductFacts facts={p.facts} class="mt-7 border-t rule pt-5" />
-                <p class="mt-6 text-sm text-wood-soft">
-                  {priceNote}
-                  <a class="link-quiet ml-1 text-wood" href={links.phone} data-goal="call">
-                    Позвонить
-                  </a>
-                </p>
+                <AddToCart
+                  id={entry.id}
+                  title={p.title}
+                  price={p.price}
+                  per={p.unit.per}
+                  note={p.facts.preparation !== undefined ? frozenPriceNote : undefined}
+                  class="mt-8 border-t rule pt-6"
+                />
+                <ProductFacts facts={p.facts} class="mt-8 border-t rule pt-5" />
+                <p class="mt-6 text-sm text-wood-soft">{deliveryNote}</p>
               </div>
             </div>
           </div>

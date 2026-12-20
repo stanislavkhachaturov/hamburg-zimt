@@ -42,7 +42,9 @@
     background: var(--color-cream);
   }
   html.menu-open,
-  html.menu-open body {
+  html.menu-open body,
+  html.cart-open,
+  html.cart-open body {
     overflow: hidden;
   }
   .hero-shell {

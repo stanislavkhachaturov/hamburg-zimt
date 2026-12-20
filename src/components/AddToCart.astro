@@ -1,0 +1,81 @@
+---
+// Цена, единица продажи и кнопка «В корзину» в карточке. После добавления кнопка становится счётчиком − / +.
+// Без JavaScript корзины нет: видна только цена, заказ по телефону и в WhatsApp.
+import { formatRub } from "../config/site";
+
+interface Props {
+  id: string;
+  title: string;
+  price: number;
+  per: string;
+  note?: string;
+  class?: string;
+}
+const { id, title, price, per, note, class: cls = "" } = Astro.props;
+---
+
+<div class:list={["add-to-cart", cls]} data-cart-item={id}>
+  <p class="flex flex-wrap items-baseline gap-x-2">
+    <span class="font-display text-[1.75rem] leading-none md:text-[2rem]">{formatRub(price)}</span>
+    <span class="text-[0.9375rem] text-wood-soft">{per}</span>
+  </p>
+  {note && <p class="mt-2 text-[0.9375rem] text-wood-soft">{note}</p>}
+  <div class="add-to-cart-controls mt-5" data-cart-controls hidden>
+    <button type="button" class="btn btn-primary add-to-cart-btn" data-cart-add>В корзину</button>
+    <div class="qty" data-cart-stepper role="group" aria-label={`${title}: количество в корзине`} hidden>
+      <button type="button" class="btn btn-secondary qty-btn" data-cart-dec aria-label={`Убрать одну позицию: ${title}`}>−</button>
+      <output class="qty-value" data-cart-qty aria-live="polite">1</output>
+      <button type="button" class="btn btn-secondary qty-btn" data-cart-inc aria-label={`Добавить ещё: ${title}`}>+</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .add-to-cart-controls {
+    min-height: 52px;
+  }
+  .add-to-cart-btn {
+    min-width: 12rem;
+  }
+  .qty {
+    display: inline-flex;
+    align-items: stretch;
+  }
+  .qty[hidden] {
+    display: none;
+  }
+  .qty-btn {
+    width: 52px;
+    padding: 0;
+    font-size: 1.375rem;
+    line-height: 1;
+  }
+  .qty-value {
+    display: inline-flex;
+    min-width: 3.5rem;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+  :global(.cart-pulse) {
+    animation: cart-pulse 420ms ease-out;
+  }
+  @keyframes cart-pulse {
+    0% {
+      transform: scale(1);
+    }
+    40% {
+      transform: scale(1.06);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.cart-pulse) {
+      animation: none;
+    }
+  }
+</style>

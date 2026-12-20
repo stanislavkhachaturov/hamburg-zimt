@@ -1,6 +1,6 @@
 ---
 import OrderButtons from "../OrderButtons.astro";
-import { contacts, links, priceNote, legalPages } from "../../config/site";
+import { contacts, links, deliveryNote, legalPages } from "../../config/site";
 
 interface Props {
   tone?: "cream" | "red";
@@ -9,12 +9,12 @@ const { tone = "cream" } = Astro.props;
 const red = tone === "red";
 
 const steps = [
-  { title: "Позвоните или напишите", text: "По\u00A0телефону или в\u00A0WhatsApp." },
+  { title: "Оформите заказ", text: "В\u00A0корзине на\u00A0сайте, по\u00A0телефону или в\u00A0WhatsApp." },
   {
     title: "Расскажите, что хотите",
     text: "Какую выпечку, сколько и\u00A0к\u00A0какому дню. Готовые булочки или заготовки «допеки дома».",
   },
-  { title: "Договоримся о\u00A0деталях", text: priceNote },
+  { title: "Договоримся о\u00A0деталях", text: deliveryNote },
   { title: "Получите заказ", text: "С\u00A0доставкой или самовывозом." },
 ];
 ---
@@ -48,7 +48,7 @@ const steps = [
         Электронная почта: <a class="link-quiet text-wood" href={links.email}>{contacts.email.address}</a>
       </p>
       <p class="mt-4 max-w-[46ch] text-[0.8125rem] leading-snug text-wood-soft">
-        Позвонив или написав, вы&nbsp;сообщаете имя и&nbsp;телефон. Как мы их используем:
+        Позвонив, написав или оформив заказ на&nbsp;сайте, вы&nbsp;сообщаете имя и&nbsp;телефон. Как мы их используем:
         <a class="link-quiet text-[0.8125rem] text-wood" href={legalPages.policy.href}>политика обработки персональных данных</a>,
         <a class="link-quiet text-[0.8125rem] text-wood" href={legalPages.consent.href}>согласие</a>.
       </p>
