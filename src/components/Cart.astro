@@ -36,6 +36,7 @@ const config = { endpoint: orders.endpoint, minFillMs: orders.minFillMs, maxPerI
 <button type="button" id="cart-fab" class="cart-fab btn btn-primary" aria-controls="cart-panel" aria-haspopup="dialog" hidden>
   Корзина
   <span class="cart-badge" data-cart-count aria-hidden="true">0</span>
+  <span class="cart-light" aria-hidden="true">Корзина<span class="cart-badge">0</span></span>
   <span class="sr-only" data-cart-count-label></span>
 </button>
 
@@ -163,6 +164,42 @@ const config = { endpoint: orders.endpoint, minFillMs: orders.minFillMs, maxPerI
 <script>
   import { initCart } from "../scripts/cart";
   initCart();
+
+  const fab = document.querySelector<HTMLButtonElement>("#cart-fab");
+  const darkBlocks = Array.from(document.querySelectorAll<HTMLElement>(".on-burgundy"));
+  if (fab && darkBlocks.length) {
+    const count = fab.querySelector("[data-cart-count]")!;
+    const mirror = fab.querySelector(".cart-light .cart-badge")!;
+    const syncCount = () => { mirror.textContent = count.textContent; };
+    syncCount();
+    new MutationObserver(syncCount).observe(count, {childList:true, characterData:true, subtree:true});
+
+    let pending = false;
+    const updateTone = () => {
+      pending = false;
+      if (fab.hidden) return;
+      const center = fab.offsetTop + fab.offsetHeight / 2;
+      // Запас в 6 пикселей с каждой стороны исключает дрожание у границы.
+      const margin = fab.classList.contains("over-burgundy") ? -6 : 6;
+      const light = darkBlocks.some(block => {
+        const rect = block.getBoundingClientRect();
+        return rect.top + margin <= center && rect.bottom - margin >= center;
+      });
+      fab.classList.toggle("over-burgundy",light);
+    };
+    const schedule = () => {
+      if (pending || fab.hidden) return;
+      pending = true;
+      requestAnimationFrame(updateTone);
+    };
+    const sizes = new ResizeObserver(schedule);
+    sizes.observe(fab);
+    sizes.observe(document.body);
+    window.addEventListener("scroll", schedule, {passive:true});
+    window.addEventListener("resize", schedule);
+    window.addEventListener("pageshow", schedule);
+    schedule();
+  }
 </script>
 
 <style>
@@ -206,6 +243,22 @@ const config = { endpoint: orders.endpoint, minFillMs: orders.minFillMs, maxPerI
       transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
       background-color 160ms ease;
   }
+  .cart-fab {
+    overflow:hidden;
+    outline:1px solid rgb(246 236 223 / .35);
+    outline-offset:-1px;
+  }
+  .cart-fab:focus-visible {outline:3px solid var(--color-crust);outline-offset:3px}
+  .cart-light {
+    position:absolute;inset:0;pointer-events:none;
+    display:flex;align-items:center;justify-content:center;
+    padding:inherit;gap:inherit;border-radius:inherit;
+    background:var(--color-cream);color:var(--color-burgundy);
+    clip-path:inset(100% 0 0);
+    transition:clip-path 240ms cubic-bezier(.25,.65,.3,1);
+  }
+  .cart-light .cart-badge {background:var(--color-burgundy);color:var(--color-cream)}
+  .over-burgundy .cart-light {clip-path:inset(0)}
   .cart-fab.is-visible {
     opacity: 1;
     transform: none;
@@ -539,6 +592,7 @@ const config = { endpoint: orders.endpoint, minFillMs: orders.minFillMs, maxPerI
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .cart-light,
     .cart-fab,
     .cart-backdrop,
     .cart-panel {

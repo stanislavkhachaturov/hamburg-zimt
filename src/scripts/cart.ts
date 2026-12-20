@@ -278,10 +278,24 @@ export function initCart() {
   function renderList() {
     const focusId = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>("li[data-id]")?.dataset.id;
     const focusKind = (document.activeElement as HTMLElement | null)?.matches("[data-row-inc]") ? "inc" : "dec";
-    listEl.replaceChildren();
+    // Сохраняем строки и уже декодированные фотографии при изменении количества.
+    for (const row of Array.from(listEl.querySelectorAll<HTMLLIElement>("li[data-id]"))) {
+      if (!items[row.dataset.id!]) row.remove();
+    }
+    let index = 0;
     for (const p of list) {
       const n = items[p.id];
-      if (n) listEl.append(rowHtml(p, n, true));
+      if (!n) continue;
+      const row = listEl.children.item(index++) as HTMLLIElement | null;
+      if (!row || row.dataset.id !== p.id) {
+        listEl.insertBefore(rowHtml(p,n,true), row);
+        continue;
+      }
+      const qty = row.querySelector<HTMLOutputElement>(".qty-value")!;
+      if (qty.textContent === String(n)) continue;
+      qty.textContent = String(n);
+      row.querySelector(".cart-line-total")!.textContent = rub(p.price * n);
+      row.querySelector<HTMLButtonElement>("[data-row-inc]")!.disabled = n >= config.maxPerItem;
     }
     const empty = count() === 0;
     q<HTMLElement>("[data-cart-empty]").hidden = !empty;
