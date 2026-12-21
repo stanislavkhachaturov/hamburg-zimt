@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "postbuild": "node scripts/check-product-seo.mjs",
     "preview": "astro preview",
     "logos": "node scripts/prepare-logos.mjs",
     "order-function:catalog": "node scripts/order-function-catalog.mjs",

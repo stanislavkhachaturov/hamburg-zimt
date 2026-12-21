@@ -27,7 +27,7 @@ const crumbs = breadcrumbJsonLd(pageUrl, [
 ]);
 ---
 
-<Base title={`${page.title} — ${site.name}`} description={page.description}>
+<Base title={`${page.title} — ${site.name}`} description={page.description} shareImage={productLd.image}>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(productLd)} />
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(crumbs)} />
   <Header />

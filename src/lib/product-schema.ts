@@ -11,22 +11,28 @@ const plain = (text: string) => text.replace(/\u00a0/g, " ");
 
 export async function productJsonLd(entry: CollectionEntry<"products">, pageUrl: URL, path: string) {
   const src = Object.entries(photos).find(([file]) => file.endsWith(`/${entry.data.photo.file}`))?.[1].default;
-  const image = src ? await getImage({ src, width: Math.min(src.width, 1200), format: "jpg" }) : null;
+  if (!src) throw new Error("Нет фотографии товара: " + entry.data.photo.file);
+  const image = await getImage({ src, width: Math.min(src.width, 1200), format: "jpg" });
+  const url = new URL(path, pageUrl).href;
   return {
     "@context": "https://schema.org",
     "@type": "Product",
+    "@id": url + "#product",
+    mainEntityOfPage: url,
+    sku: entry.id,
     name: plain(entry.data.title),
     alternateName: entry.data.name,
     description: plain([entry.data.lead, ...entry.data.description].join(" ")),
-    image: image ? new URL(image.src, pageUrl).href : undefined,
+    image: new URL(image.src, pageUrl).href,
     brand: { "@type": "Brand", name: site.name },
-    url: new URL(path, pageUrl).href,
+    url,
     offers: {
       "@type": "Offer",
       price: entry.data.price,
       priceCurrency: "RUB",
-      availability: "https://schema.org/InStock",
-      url: new URL(path, pageUrl).href,
+      availability: entry.data.available ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      seller: { "@id": new URL("/#bakery", pageUrl).href },
+      url,
       hasMerchantReturnPolicy: {
         "@type": "MerchantReturnPolicy",
         applicableCountry: "RU",

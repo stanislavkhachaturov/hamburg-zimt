@@ -6,7 +6,10 @@ import onestCyrillic from "@fontsource-variable/onest/files/onest-cyrillic-wght-
 import onestLatin from "@fontsource-variable/onest/files/onest-latin-wght-normal.woff2?url";
 import { contacts, site, serviceCities, searchVerification } from "../config/site";
 
+const origin = Astro.site ?? new URL("https://www.hamburg-zimt.ru/");
 const jsonLd = {
+  "@id": new URL("/#bakery", origin).href,
+  logo: new URL("/images/logo-round.png", origin).href,
   "@context": "https://schema.org",
   "@type": "Bakery",
   name: site.name,
@@ -26,9 +29,10 @@ interface Props {
   description: string;
   themeColor?: string;
   htmlClass?: string;
+  shareImage?: string;
 }
 const { title, description, themeColor = "#f6ecdf", htmlClass } = Astro.props;
-const ogImage = Astro.site ? new URL("/og.jpg", Astro.site).href : "/og.jpg";
+const ogImage = Astro.props.shareImage ?? new URL("/og.jpg", origin).href;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 ---
 
@@ -53,9 +57,12 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    {!Astro.props.shareImage && <>
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+    </>}
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <slot name="head" />

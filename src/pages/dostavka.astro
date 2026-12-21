@@ -1,4 +1,5 @@
 ---
+import { rates } from "../../functions/order/shipping.mjs";
 import DeliveryRates from "../components/DeliveryRates.astro";
 import Base from "../layouts/Base.astro";
 import Header from "../components/Header.astro";
@@ -9,6 +10,31 @@ import { deliveryAreaText, legalPages, profiles, serviceCities, site } from "../
 import { breadcrumbJsonLd } from "../lib/product-schema";
 
 const pageUrl = Astro.site ?? new URL("https://www.hamburg-zimt.ru/");
+// Только подтверждённые тарифы, с теми же порогами, что в корзине.
+const deliveryLd = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "@id": new URL("/dostavka/#service", pageUrl).href,
+  name: "Доставка выпечки по КМВ",
+  provider: { "@id": new URL("/#bakery", pageUrl).href },
+  offers: rates.filter(r => !r.minutes).flatMap(({fee, free, places}) =>
+    [false, true].map(isFree => ({
+      "@type": "Offer",
+      name: "Доставка — " + places.join(", "),
+      areaServed: places.map(name => ({ "@type": "Place", name })),
+      priceSpecification: {
+        "@type": "PriceSpecification",
+        priceCurrency: "RUB",
+        price: isFree ? 0 : fee,
+        eligibleTransactionVolume: {
+          "@type": "PriceSpecification",
+          priceCurrency: "RUB",
+          ...(isFree ? { minPrice: free } : { maxPrice: free - 0.01 }),
+        },
+      },
+    }))
+  ),
+};
 const crumbs = breadcrumbJsonLd(pageUrl, [
   { name: "Главная", path: "/" },
   { name: "Доставка", path: "/dostavka/" },
@@ -23,6 +49,7 @@ const profileLinks = [
   title={`Доставка выпечки по КМВ — ${site.name}`}
   description="Доставка немецкой выпечки во все города и посёлки КМВ. Самовывоз из Винсадов. Тарифы и условия бесплатной доставки."
 >
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(deliveryLd)} />
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(crumbs)} />
   <Header />
   <main id="main" tabindex="-1" class="wrap pb-28 pt-12 md:pb-36 md:pt-20">
