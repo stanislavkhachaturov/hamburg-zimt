@@ -5,6 +5,7 @@ export const bakeryPhotos = {
   "franzbroetchen-winter": { file: "franzbroetchen-winter.jpg", alt: "Гамбургские булочки с корицей на деревянном подносе у окна", position: "50% 95%" },
   "franzbroetchen-wrap": { file: "franzbroetchen-wrap.jpg", alt: "Булочка с корицей в индивидуальной упаковке", position: "50% 60%" },
   "brezel-wrap": { file: "brezel-wrap.jpg", alt: "Брецель в прозрачной упаковке с этикеткой пекарни", position: "50% 60%" },
+  "mandeln-pack": { file: "gebrannte-mandeln-pack.jpg", alt: "Прозрачный пакет с карамелизованным миндалём и бумажной этикеткой на красной коробке", position: "50% 42%" },
   "mandeln-caramel": { file: "mandeln-caramel.jpg", alt: "Миндаль в карамели с корицей крупным планом", position: "50% 50%" },
   "franzbroetchen-curl": { file: "franzbroetchen-curl.jpg", alt: "Тонкие слои теста с корицей и кристаллами сахара", position: "55% 50%" },
   "brezel-box": { file: "brezel-box.jpg", alt: "Брецели в крафтовой коробке с бечёвкой и этикеткой пекарни", position: "50% 85%" },
@@ -16,7 +17,7 @@ export const productPhotos: Record<string, PhotoKey[]> = {
   franzbroetchen: ["franzbroetchen-board", "franzbroetchen-curl", "franzbroetchen-winter", "franzbroetchen-oven", "franzbroetchen-wrap"],
   brezel: ["brezel-open", "brezel-box", "brezel-wrap"],
   vanillekipferl: ["vanillekipferl-box"],
-  "gebrannte-mandeln": ["mandeln-caramel"],
+  "gebrannte-mandeln": ["mandeln-pack"],
 };
 
 export const articlePhotos: Record<string, PhotoKey> = {
