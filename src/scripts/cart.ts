@@ -693,7 +693,7 @@ export function initCart() {
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok || !body.ok) throw new Error(body.error || `HTTP ${res.status}`);
-      showDone(String(body.orderId), body.total ?? payload.total, payload.delivery, payload.city);
+      showDone(String(body.orderId ?? "").trim(), body.total ?? payload.total, payload.delivery, payload.city);
     } catch (err) {
       formError.textContent =
         err instanceof Error && /Слишком|Проверьте|Корзина/.test(err.message)
@@ -708,7 +708,16 @@ export function initCart() {
   });
 
   function showDone(orderId: string, sum: number, method: string, city: string) {
-    q<HTMLElement>("[data-done-number]").textContent = `№\u00A0${orderId}`;
+    const number = orderId ? `№\u00A0${orderId}` : "";
+    const numberLabel = q<HTMLElement>("[data-done-number]");
+    numberLabel.textContent = number;
+    if (numberLabel.parentElement) numberLabel.parentElement.hidden = !number;
+    const chat = q<HTMLAnchorElement>('[data-step="done"] a[data-goal="whatsapp"]');
+    if (chat) {
+      const url = new URL(chat.href);
+      url.searchParams.set("text", `Здравствуйте! У меня вопрос по заказу${number ? " " + number : ""}.`);
+      chat.href = url.href.replace(/\+/g, "%20");
+    }
     const done = q<HTMLUListElement>("[data-done-list]");
     done.replaceChildren();
     for (const p of list) if (items[p.id]) done.append(rowHtml(p, items[p.id], false));
